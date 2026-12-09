@@ -4,20 +4,20 @@
 
 | Gate | Result | Evidence |
 |---|---|---|
-| Functional acceptance | Incomplete | Mock no-op and policy checks only |
+| Functional acceptance | Partial | CLI mock, evidence registry, mock DAG |
 | Security/isolation | BLOCKED | No target runtime/isolation tests |
 | Reliability/recovery | BLOCKED | No supervisor/cancel/restart/reap |
 | Performance/resource bounds | NOT TESTED | No worker runtime |
 | Supply chain/licensing | CONDITIONAL | No runtime deps; audit incomplete |
-| Data lifecycle/privacy | BLOCKED | No persistence/retention |
+| Data lifecycle/privacy | BLOCKED | No persistent store/retention |
 | Packaging/install/upgrade/rollback | Incomplete | Package metadata; clean install not tested |
 | Observability/operator docs | Incomplete | Minimal event model and draft docs |
-| Usability/first run | Incomplete | Mock CLI only |
+| Usability/first run | Partial | Mock CLI; DAG/evidence currently Python API |
 
 | Configuration | Status |
 |---|---|
-| Assistant Python 3.13 test environment | 9 unit tests passed; not product support |
-| GitHub Actions Python 3.11/3.12/3.13 | CI run 48250537088 passed |
+| Assistant Python 3.13 test environment | 20 unit tests passed; not product support |
+| GitHub Actions Python 3.11/3.12/3.13 | CI run 48250642882 passed |
 | GitHub Codespaces | Unknown / untested |
 | Linux/WSL2/macOS/Windows target | Unknown / untested |
 | Claude Code / Codex / Antigravity | Unknown / untested |

@@ -1,7 +1,11 @@
 # Phase 4 — Diagnostics and capability profiles
 
-**Status: NOT STARTED; seed domain types only.**
+**Status: PARTIAL; not operational discovery.**
 
-No executable discovery, diagnostic runner, profile registry, canonical fingerprint, expiry service, history store or invalidation engine exists.
+Implemented:
+- Canonical SHA-256 configuration fingerprint with secret-like field rejection.
+- In-memory evidence registry with provenance, evidence level, observed/expiry times and limitations.
+- Configuration-scoped invalidation.
+- Verified evidence lookup rejects expired records and does not promote Declared/Observed evidence.
 
-Next: define canonical non-secret fingerprint; separate operational evidence from task-quality results; implement bounded/cancellable diagnostics; record provenance/scope/environment/version/result/time/expiry/limitations; test determinism, invalidation, contradictory evidence, stale-security refusal and secret non-disclosure.
+Not implemented: executable discovery, diagnostic runner, profile persistence, environment/version probes, automated evidence refresh, contradictory evidence resolution, or OS/security probes. The registry is in-memory and is not a security authority; dispatch policy still denies real workers.
