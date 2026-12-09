@@ -22,7 +22,7 @@ CI: [run 48272315425](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/ru
 
 Implementation: `src/delegate/strict_json.py`; tests: `tests/test_strict_json.py`.
 
-The parser accepts raw bytes only; applies the payload-byte ceiling before decoding; decodes UTF-8 strictly; checks container nesting before invoking the JSON decoder; rejects duplicate decoded object names; rejects NaN/Infinity and numeric overflow to non-finite float; and applies object-member, array-item, string-character and numeric-token ceilings. Errors use stable codes and do not include submitted payload content.
+The parser accepts raw bytes only; applies the payload-byte ceiling before decoding; decodes UTF-8 strictly; checks container nesting before invoking the JSON decoder; rejects duplicate decoded object names; rejects NaN/Infinity and numeric overflow to non-finite float; rejects unpaired Unicode surrogate escapes while accepting valid surrogate pairs; and applies object-member, array-item, string-character and numeric-token ceilings. Errors use stable codes and do not include submitted payload content.
 
 **Important limitation:** the default limits below are conservative prototype defaults, not accepted normative PEBC limits. They require review against the contract's maximum job size, provider limits and deployment resource budgets before formal acceptance. CI success proves the current implementation's unit behavior, not that these values are suitable for every deployment.
 
@@ -51,7 +51,7 @@ The parser accepts raw bytes only; applies the payload-byte ceiling before decod
 | PARSE-010 | String/member/array/numeric-token limits | Reject over-limit input | PASS — CI 48272315425 | individual boundary tests |
 | PARSE-011 | Error does not reflect submitted payload | Bounded diagnostic | PASS — CI 48272315425 | malformed payload redaction test |
 
-Additional coverage: duplicate names that become equal after JSON escape decoding, delimiters inside strings, escaped quotes/backslashes, bytes-only API and invalid limit configuration. All five jobs in CI run 48272315425 completed successfully.
+Additional coverage: duplicate names that become equal after JSON escape decoding, delimiters inside strings, escaped quotes/backslashes, unpaired-surrogate rejection, valid surrogate-pair acceptance, bytes-only API and invalid limit configuration. All five jobs in CI run 48272315425 completed successfully.
 
 ## Semantic and conformance tests
 

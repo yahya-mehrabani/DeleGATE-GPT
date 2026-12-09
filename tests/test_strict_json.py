@@ -57,6 +57,14 @@ def test_numeric_overflow_to_infinity_is_rejected():
     rejects(b'{"n":1e999}', "NON_FINITE_NUMBER")
 
 
+def test_unpaired_surrogate_escape_is_rejected():
+    rejects(b'{"value":"\\ud800"}', "INVALID_UNICODE_SCALAR")
+
+
+def test_valid_surrogate_pair_escape_is_accepted():
+    assert loads_strict_json(b'{"value":"\\ud83d\\ude00"}') == {"value": "😀"}
+
+
 def test_payload_at_byte_limit_is_accepted():
     payload = b'{"a":1}'
     assert loads_strict_json(payload, limits=ParserLimits(max_payload_bytes=len(payload))) == {"a": 1}

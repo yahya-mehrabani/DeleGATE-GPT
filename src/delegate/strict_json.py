@@ -88,6 +88,13 @@ def _check_nesting_depth(text: str, maximum: int) -> None:
                 depth -= 1
 
 
+def _check_string(value: str, limits: ParserLimits) -> None:
+    if len(value) > limits.max_string_chars:
+        raise StrictJSONError("MAX_STRING_CHARS_EXCEEDED", "JSON string exceeds the configured character limit")
+    if any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+        raise StrictJSONError("INVALID_UNICODE_SCALAR", "JSON string contains an unpaired surrogate")
+
+
 def loads_strict_json(
     payload: bytes,
     *,
@@ -165,12 +172,10 @@ def loads_strict_json(
     while pending:
         current = pending.pop()
         if isinstance(current, str):
-            if len(current) > limits.max_string_chars:
-                raise StrictJSONError("MAX_STRING_CHARS_EXCEEDED", "JSON string exceeds the configured character limit")
+            _check_string(current, limits)
         elif isinstance(current, dict):
             for key, item in current.items():
-                if len(key) > limits.max_string_chars:
-                    raise StrictJSONError("MAX_STRING_CHARS_EXCEEDED", "JSON object member name exceeds the configured character limit")
+                _check_string(key, limits)
                 pending.append(item)
         elif isinstance(current, list):
             if len(current) > limits.max_array_items:
