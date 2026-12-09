@@ -2,11 +2,13 @@
 
 - **Status:** Proposed; not accepted as a project-wide architecture decision
 - **Date:** 2026-12-09
-- **Context:** Codespaces diagnostic report, schema v1
+- **Context:** Codespaces diagnostic report, schema v1, plus Docker info metadata
 
 ## Context
 
-The target Codespaces reports Docker 29.9.2-2 installed and daemon-reachable, using cgroup v2/cgroupfs. Daemon security metadata reports AppArmor default, seccomp builtin and cgroupns. However, the current process shares user, mount, PID and network namespace identifiers with PID 1, reports Seccomp=0 and NoNewPrivs=0, and the inspected CPU/memory cgroup limits are unlimited. Effective capabilities are zero. Rootless mode, userns remapping, worker-container configuration and Docker API exposure remain unknown.
+The target Codespaces reports Docker 29.9.2-2 installed and daemon-reachable, using cgroup v2/cgroupfs. Daemon security metadata reports AppArmor default, seccomp builtin and cgroupns. A follow-up reports `runc` as default runtime and `overlayfs` as storage driver. The supplied SecurityOptions do not contain `name=rootless` or `name=userns`; this is no positive evidence of rootless/userns-remap, but does not fully establish daemon privilege or endpoint ownership.
+
+The current process shares user, mount, PID and network namespace identifiers with PID 1, reports Seccomp=0 and NoNewPrivs=0, and the inspected CPU/memory cgroup limits are unlimited. Effective capabilities are zero. Docker endpoint exposure and effective worker-container configuration remain unknown.
 
 The host diagnostic is observational and did not launch containers or test isolation. It cannot certify the Docker daemon or any future worker.
 
@@ -29,4 +31,4 @@ The host diagnostic is observational and did not launch containers or test isola
 
 ## Revisit when
 
-Rootless/userns and daemon exposure are understood, the runtime broker's privilege model is documented, enforceable worker limits are demonstrated, and a disposable canary plan has explicit pass/fail criteria and cleanup guarantees.
+Docker endpoint and daemon privilege model are understood, the runtime broker's privilege model is documented, enforceable worker limits are demonstrated, and a disposable canary plan has explicit pass/fail criteria and cleanup guarantees.

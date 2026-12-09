@@ -16,12 +16,12 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 | P1-04 | 1 | Track C methodology | READY | Methodology draft |
 | P1-05 | 1 | Cross-track synthesis | READY | Draft with unresolved gaps |
 | P1-GATE | 1 | Exit gate | BLOCKED | Missing corpus, charter, operational checks |
-| P2-01 | 2 | Architecture/threat model | IN_PROGRESS | Proposal only; host profile and ADR-0001 added |
+| P2-01 | 2 | Architecture/threat model | IN_PROGRESS | Proposal only; host profile and ADR-0001 drafted |
 | P2-GATE | 2 | Acceptance | BLOCKED | Charter/ADRs unaccepted |
 | P3-01 | 3 | Mock-only execution | PASSED | No-op mock |
 | P3-02 | 3 | Fail-closed policy | PASSED | Real dispatch denied |
 | P3-03 | 3 | Process supervisor/agent adapters | BLOCKED | Not implemented |
-| P3-04 | 3 | Isolation and canaries | BLOCKED | Docker daemon details incomplete; no threat-modelled canary authorization |
+| P3-04 | 3 | Isolation and canaries | BLOCKED | Docker endpoint/privilege model incomplete; no threat-modelled canary authorization |
 | P3-GATE | 3 | Execution gate | BLOCKED | Mock is not real secure execution |
 | P4-01 | 4 | Config fingerprint/evidence registry | PASSED | Secret-field rejection, freshness and invalidation tests |
 | P4-02 | 4 | Real diagnostics/profile persistence | IN_PROGRESS | Codespaces report reviewed and host profile documented; persistence remains unimplemented |
