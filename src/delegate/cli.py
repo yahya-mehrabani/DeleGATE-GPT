@@ -17,7 +17,7 @@ def _jsonable(value):
     if hasattr(value, "isoformat"):
         return value.isoformat()
     if isinstance(value, tuple):
-        return [_jsonable(v) for v in value]
+        return [_jsonable(item) for item in value]
     if isinstance(value, dict):
         return {k: _jsonable(v) for k, v in value.items()}
     if isinstance(value, list):
