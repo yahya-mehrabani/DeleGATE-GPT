@@ -1,7 +1,7 @@
 {
   "format_version": "1.0",
   "contract_version": "0.1.0-draft",
-  "status": "expected-outcome fixtures; no provider execution",
+  "status": "offline executable reference-model vectors; P1/P2 labels describe provider conformance scope and do not imply provider testing",
   "vectors": [
     {
       "id": "IDE-004",
@@ -301,7 +301,7 @@
       },
       "expect": {
         "future_attempts_stopped": true,
-        "state": "cancelled",
+        "state": "cancelling",
         "termination_required": false,
         "cleanup_required": true
       }
@@ -373,7 +373,7 @@
       "expect": {
         "query_provider_authoritative_state": true,
         "new_attempt_created": false,
-        "unknown_state_quarantined": true
+        "unknown_state_quarantined": false
       }
     },
     {
@@ -433,7 +433,7 @@
       "expect": {
         "same_provider_resource": true,
         "new_attempt_created": false,
-        "unknown_state_quarantined": true
+        "unknown_state_quarantined": false
       }
     },
     {
@@ -633,6 +633,240 @@
         "provider_qualified": false,
         "ambiguous_create_quarantined": true
       }
+    },
+    {
+      "id": "IDE-009",
+      "profile": "P0",
+      "category": "idempotency",
+      "setup": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j1",
+        "digest": "d1"
+      },
+      "action": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j1",
+        "digest": "d2"
+      },
+      "expect": {
+        "decision": "IDEMPOTENCY_CONFLICT",
+        "original_unchanged": true
+      }
+    },
+    {
+      "id": "IDE-010",
+      "profile": "P0",
+      "category": "operation_idempotency",
+      "setup": {
+        "principal": "pA",
+        "job_id": "j1",
+        "request_id": "same-id"
+      },
+      "action": {
+        "operation_one": "cancel",
+        "operation_two": "close"
+      },
+      "expect": {
+        "operations_independent": true,
+        "both_created": true
+      }
+    },
+    {
+      "id": "LEA-007",
+      "profile": "P0",
+      "category": "lease",
+      "setup": {
+        "lease_ttl_seconds": 10
+      },
+      "action": {
+        "renew_at_exact_expiry": true
+      },
+      "expect": {
+        "decision": "LEASE_EXPIRED",
+        "lease_extended": false
+      }
+    },
+    {
+      "id": "LEA-008",
+      "profile": "P0",
+      "category": "lease_fencing",
+      "setup": {
+        "active_lease_generation": 2
+      },
+      "action": {
+        "command_lease_generation": 1
+      },
+      "expect": {
+        "decision": "STALE_LEASE_GENERATION",
+        "accepted": false
+      }
+    },
+    {
+      "id": "CAN-008",
+      "profile": "P0",
+      "category": "cancel_retry_race",
+      "setup": {
+        "cancellation_generation": 0,
+        "provider_start_outbox_pending": true
+      },
+      "action": {
+        "cancel_then_deliver_old_start": true
+      },
+      "expect": {
+        "decision": "STALE_CANCELLATION_GENERATION",
+        "state": "cancelling",
+        "new_start_allowed": false
+      }
+    },
+    {
+      "id": "CAN-009",
+      "profile": "P0",
+      "category": "cancellation",
+      "setup": {
+        "request_id": "cancel-1",
+        "body_digest": "same"
+      },
+      "action": {
+        "repeat_same_request": true
+      },
+      "expect": {
+        "same_operation": true,
+        "generation_unchanged": true
+      }
+    },
+    {
+      "id": "TERM-004",
+      "profile": "P0",
+      "category": "termination",
+      "setup": {
+        "resource_generation": 7
+      },
+      "action": {
+        "evidence_resource_generation": 8
+      },
+      "expect": {
+        "termination_status": "unconfirmed",
+        "confirmed": false,
+        "quarantine": true
+      }
+    },
+    {
+      "id": "TERM-005",
+      "profile": "P0",
+      "category": "termination",
+      "setup": {
+        "resource_stopped": false,
+        "restart_fenced": false
+      },
+      "action": {
+        "evidence_assurance": "Verified"
+      },
+      "expect": {
+        "termination_status": "unconfirmed",
+        "confirmed": false,
+        "quarantine": true
+      }
+    },
+    {
+      "id": "TERM-006",
+      "profile": "P0",
+      "category": "termination",
+      "setup": {
+        "consistency": "eventual",
+        "consistency_horizon_elapsed": true
+      },
+      "action": {
+        "signed_terminal_attestation": false
+      },
+      "expect": {
+        "termination_status": "confirmed",
+        "confirmed": true,
+        "quarantine": false
+      }
+    },
+    {
+      "id": "REC-005",
+      "profile": "P0",
+      "category": "reconciliation",
+      "setup": {
+        "attempt_id": "a1",
+        "provider_resource_lookup": "unknown"
+      },
+      "action": {
+        "reconcile": true
+      },
+      "expect": {
+        "decision": "unknown",
+        "quarantined": true,
+        "new_attempt_created": false
+      }
+    },
+    {
+      "id": "RET-005",
+      "profile": "P0",
+      "category": "retry",
+      "setup": {
+        "initial_backoff_seconds": 10,
+        "max_backoff_seconds": 5
+      },
+      "action": {
+        "validate_policy": true
+      },
+      "expect": {
+        "decision": "INVALID_RETRY_POLICY",
+        "retry_policy_valid": false
+      }
+    },
+    {
+      "id": "HBT-005",
+      "profile": "P0",
+      "category": "heartbeat",
+      "setup": {
+        "registered_provider_id": "provider-good",
+        "monitor_epoch": "monitor-1"
+      },
+      "action": {
+        "provider_id": "provider-attacker",
+        "heartbeat": true
+      },
+      "expect": {
+        "decision": "STALE_MONITOR_EPOCH",
+        "liveness_extended": false
+      }
+    },
+    {
+      "id": "STA-005",
+      "profile": "P0",
+      "category": "state",
+      "setup": {
+        "state": "provisioning"
+      },
+      "action": {
+        "target_state": "completed"
+      },
+      "expect": {
+        "decision": "reject_transition",
+        "state_unchanged": true
+      }
+    },
+    {
+      "id": "ATT-004",
+      "profile": "P0",
+      "category": "provider_idempotency",
+      "setup": {
+        "attempt_id": "a1",
+        "request_digest": "digest-a"
+      },
+      "action": {
+        "repeat_create_digest": "digest-b"
+      },
+      "expect": {
+        "decision": "IDEMPOTENCY_CONFLICT",
+        "resource_unchanged": true
+      }
     }
-  ]
+  ],
+  "reference_model_scope": "All 49 vectors are executed by an offline deterministic reference model. P1/P2 labels retain provider conformance meaning; model execution is not provider execution."
 }

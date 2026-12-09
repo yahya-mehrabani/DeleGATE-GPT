@@ -56,6 +56,18 @@ jobs:
           python-version: "3.12"
       - run: python scripts/validate-lifecycle-vectors.py
 
+  lifecycle-reference-model:
+    name: PEBC lifecycle reference model — executable vectors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e .
+      - run: python scripts/validate-lifecycle-vectors.py
+      - run: python scripts/run-lifecycle-reference-model.py
+
   jcs-interoperability:
     name: RFC 8785 JCS — Python / Node.js byte and digest parity
     runs-on: ubuntu-latest
