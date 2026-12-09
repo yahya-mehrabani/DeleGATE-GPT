@@ -17,11 +17,16 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 | P1-05 | 1 | Cross-track synthesis | READY | Draft with unresolved gaps |
 | P1-GATE | 1 | Exit gate | BLOCKED | Missing corpus, charter, operational checks |
 | P2-01 | 2 | Architecture/threat model | IN_PROGRESS | Proposal only; host profile and ADR-0001 drafted |
-| P2-GATE | 2 | Acceptance | BLOCKED | Charter/ADRs unaccepted |
+| P2-02 | 2 | Draft provider-neutral Execution Broker Contract | PASSED (design draft) | Contract and proposed ADR-0002 documented; no runtime or provider implementation; acceptance review pending |
+| P2-03 | 2 | Canonical JSON Schema for PEBC messages | PASSED (draft artifact) | Draft 2020-12 schema and positive/negative vectors in schemas/pebc/v0.1.0; dual-validator check pending |
+| P2-04 | 2 | Provider conformance test suite | PASSED (draft catalog) | Language-neutral catalog with P0–P3 profiles, expected outcomes and evidence requirements; no provider executed |
+| P2-05 | 2 | Execution threat model | PASSED (initial draft) | Trust domains, adversary, assets, 20 threat paths, controls and test traceability; provider-specific review pending |
+| P2-06 | 2 | Cross-artifact consistency and acceptance review | READY | Reconcile schema with PEBC, run two independent validators, review threat model against concrete deployment; explicit approval required |
+| P2-GATE | 2 | Accept architecture/contracts/schema/suite/threat model | BLOCKED | Drafts are not accepted; explicit project review/approval pending |
 | P3-01 | 3 | Mock-only execution | PASSED | No-op mock |
 | P3-02 | 3 | Fail-closed policy | PASSED | Real dispatch denied |
 | P3-03 | 3 | Process supervisor/agent adapters | BLOCKED | Not implemented |
-| P3-04 | 3 | Isolation and canaries | BLOCKED | socket-group membership, endpoint locality and daemon privilege model incomplete; no threat-modelled canary authorization |
+| P3-04 | 3 | Isolation and canaries | BLOCKED | Docker socket access exists in Codespaces process trust domain; daemon placement/privilege not fully resolved; no threat-modelled canary authorization |
 | P3-GATE | 3 | Execution gate | BLOCKED | Mock is not real secure execution |
 | P4-01 | 4 | Config fingerprint/evidence registry | PASSED | Secret-field rejection, freshness and invalidation tests |
 | P4-02 | 4 | Real diagnostics/profile persistence | IN_PROGRESS | Codespaces report reviewed and host profile documented; persistence remains unimplemented |
@@ -32,25 +37,13 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 
 CI run 48250903056 passed on hosted runners for Python 3.11, 3.12 and 3.13. Local test count before the diagnostics-only addition: 22 passed. The host report was supplied by the user; no container or isolation test was executed. This is not a security certification.
 
+## Historical diagnostic follow-ups
+- Docker socket: current process confirmed in GID 990, matching the socket's root:990 mode 0660; process has a group-permission path to socket access.
+- Daemon namespace comparison: visible dockerd is in user/PID/mount/network namespaces distinct from current process and PID 1; host-root privilege and exact placement remain unknown.
+- SO_PEERCRED: peer PID 414 matches visible dockerd for this Unix socket connection; no immediate proxy evidence, but ultimate daemon placement remains unknown.
+- /proc and cgroup: dockerd PPid 1, NSpid 414, namespace links unavailable, cgroup v2 path /init; does not establish host-root authority or VM-host placement.
+- Codespaces research: observations most consistent with Docker-outside-of-Docker, but exact topology remains unverified. In-Codespace broker is not an acceptable worker security boundary while raw socket access exists.
+- PEBC v0.1.0-draft: provider-neutral contract drafted; no broker or adapter implemented.
 
-| P3-04 follow-up | 3 | Isolation and canaries | BLOCKED | Current process is confirmed in Docker socket group GID 990 and has a group-permission path to socket access; endpoint locality and daemon privilege model remain unknown; no canary authorization |
-
-
-| P3-04 follow-up 2 | 3 | Resolve Docker daemon topology and privilege model | IN_PROGRESS | Visible dockerd EUID=0, no rootless/userns marker, current-process identity UID/GID maps; rootful is leading hypothesis but daemon namespace/map comparison and endpoint locality remain unresolved; no canary authorization |
-
-
-| P3-04 follow-up 3 | 3 | Determine Docker socket peer and daemon topology | IN_PROGRESS | dockerd is confirmed in distinct user/PID/mount/network namespaces; UID/GID map contents match current process but namespace identity differs; host-root privilege and endpoint topology remain unknown; next read-only SO_PEERCRED check; no canary authorization |
-
-
-| P3-04 follow-up 4 | 3 | Identify direct Docker socket peer | PASSED | SO_PEERCRED peer PID 414 matches the visible dockerd process for this connection; daemon placement and host-root privilege remain unknown; Docker backend still unqualified; no canary authorization |
-
-
-| P3-04 follow-up 5 | 3 | Inspect daemon procfs and cgroup placement | PASSED | /proc/414 reports dockerd, PPid 1, NSpid 414, identity UID/GID maps, unavailable namespace links and cgroup /init; evidence does not resolve daemon placement or host-root privilege; no canary authorization |
-
-
-| P3-04 follow-up 6 | 3 | Research Codespaces VM/devcontainer/Docker topology and broker trust boundary | PASSED (documentary research) | Official GitHub docs reviewed; observations are consistent with Docker-outside-of-Docker but exact daemon placement remains unverified; in-Codespace broker rejected as a security boundary while raw socket access exists; recommend external broker + per-job VM/microVM; mock-only remains |
-
-
-| P2-02 | 2 | Draft provider-neutral Execution Broker Contract | PASSED (design draft) | Contract and proposed ADR-0002 documented; no runtime or provider implementation; acceptance review pending |
-| P2-03 | 2 | Review contract schema, conformance tests and threat-model gates | READY | Depends on project review of contract v0.1.0-draft |
-| P3-05 | 3 | Implement trusted broker and provider adapter | BLOCKED | Must wait for accepted contract, separately trusted broker deployment, provider qualification and explicit authorization; mock-only remains |
+## Current safety gate
+Mock-only remains the sole permitted execution mode. No provider test, container, VM, agent, canary, escape test or hostile workload was run in this increment. P3 security qualification requires separate written scope, disposable target and explicit authorization.

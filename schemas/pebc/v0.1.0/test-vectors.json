@@ -1,0 +1,69 @@
+{
+  "schema_version": "0.1.0-draft",
+  "schema": "pebc.schema.json",
+  "vectors": [
+    {
+      "id": "JOB-VALID-001",
+      "target": "#/$defs/job_spec",
+      "expect": "valid",
+      "instance": {
+        "schema_version": "0.1.0-draft",
+        "job_id": "job:0123456789abcdef",
+        "idempotency_key": "idem-0123456789abcdef",
+        "task": {"objective": "Review a bounded change", "instructions": "Inspect the supplied snapshot and report findings.", "acceptance_criteria": ["Return a findings report"]},
+        "worker_profile": {"family": "mock", "version": "1"},
+        "workspace": {"snapshot_ref": "snapshot://sha256/abc", "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa", "mount_mode": "read_only"},
+        "effects": [],
+        "resources": {"cpu_millicores": 500, "memory_bytes": 536870912, "pids": 64, "writable_bytes": 10485760, "artifact_bytes": 1048576, "wall_time_seconds": 300},
+        "network": {"mode": "deny_all", "rules": []},
+        "credentials": [],
+        "artifacts": {"allowed_paths": ["report.md"], "max_files": 1, "max_total_bytes": 1048576, "retention_seconds": 86400},
+        "verification": {"required_checks": ["manifest_digest"], "verifier_policy_ref": "verifier-policy:v1"},
+        "policy": {"decision_id": "decision:0123456789abcdef", "policy_version": "1", "approval_scope": ["mock.execute"], "expires_at": "2030-01-01T00:00:00Z"},
+        "provenance": {"requester_id": "principal:test", "created_at": "2026-12-09T00:00:00Z", "correlation_id": "corr:0123456789abcdef"}
+      }
+    },
+    {
+      "id": "JOB-INVALID-001",
+      "target": "#/$defs/job_spec",
+      "expect": "invalid",
+      "reason": "Missing mandatory hard resource ceilings",
+      "instance": {
+        "schema_version": "0.1.0-draft",
+        "job_id": "job:0123456789abcdef",
+        "idempotency_key": "idem-0123456789abcdef",
+        "task": {"objective": "x", "instructions": "y", "acceptance_criteria": ["z"]},
+        "worker_profile": {"family": "mock", "version": "1"},
+        "workspace": {"snapshot_ref": "snapshot://x", "digest": "sha256:aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa"},
+        "effects": [],
+        "resources": {"cpu_millicores": 500, "memory_bytes": 1000, "pids": 10, "writable_bytes": 1000, "artifact_bytes": 1000},
+        "network": {"mode": "deny_all", "rules": []},
+        "credentials": [],
+        "artifacts": {"allowed_paths": ["out.txt"], "max_files": 1, "max_total_bytes": 1000, "retention_seconds": 60},
+        "verification": {"required_checks": ["x"], "verifier_policy_ref": "v1"},
+        "policy": {"decision_id": "decision:0123456789abcdef", "policy_version": "1", "approval_scope": ["mock.execute"], "expires_at": "2030-01-01T00:00:00Z"},
+        "provenance": {"requester_id": "test", "created_at": "2026-12-09T00:00:00Z", "correlation_id": "corr:0123456789abcdef"}
+      }
+    },
+    {
+      "id": "JOB-INVALID-002",
+      "target": "#/$defs/job_spec",
+      "expect": "invalid",
+      "reason": "Unknown field must not be silently accepted",
+      "instance": {"unexpected_privileged_mode": true}
+    },
+    {
+      "id": "NETWORK-INVALID-001",
+      "target": "#/$defs/network_policy",
+      "expect": "invalid",
+      "reason": "Deny-all mode cannot carry allow rules",
+      "instance": {"mode": "deny_all", "rules": [{"destination": "example.com", "protocol": "https", "ports": [443]}]}
+    },
+    {
+      "id": "PROBLEM-VALID-001",
+      "target": "#/$defs/problem",
+      "expect": "valid",
+      "instance": {"code": "POLICY_REJECTED", "retryable": false, "correlation_id": "corr:0123456789abcdef", "summary": "Request denied by policy"}
+    }
+  ]
+}

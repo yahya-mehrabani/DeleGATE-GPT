@@ -1,0 +1,97 @@
+# PEBC Provider Conformance Test Suite — 0.1.0-draft
+
+- **Status:** Proposed test specification; no provider is currently under qualification.
+- **Normative basis:** `docs/architecture/execution-broker-contract.md`, `schemas/pebc/v0.1.0/`, and `docs/security/threat-model-execution.md`.
+- **Purpose:** Establish whether an adapter preserves PEBC semantics for a named provider configuration. Passing this suite is not, by itself, a sandbox security certification.
+
+## 1. Conformance profile and result model
+
+Every run MUST record:
+- suite and contract version;
+- provider, adapter build, configuration fingerprint and environment/image/runtime identifiers;
+- test runner version, timestamp and test profile;
+- evidence references and assurance level for each assertion;
+- per-test result: PASS, FAIL, BLOCKED, NOT_APPLICABLE (with approved rationale), or INCONCLUSIVE;
+- raw, redacted observations and correlation IDs.
+
+A provider is **API-conformant** only when all mandatory protocol tests pass. A provider is **operationally qualified** only when API conformance, failure-injection tests, security-control evidence, independent review and a separately authorized isolation qualification all pass for the exact configuration. BLOCKED, INCONCLUSIVE, missing evidence, or unapproved NOT_APPLICABLE never count as PASS.
+
+Profiles:
+- **P0 — Offline/schema:** safe, deterministic, no provider calls.
+- **P1 — Provider contract:** uses a dedicated non-production test provider with synthetic data.
+- **P2 — Failure injection:** tests cancellation, partitions, timeouts, cleanup and reconciliation in disposable infrastructure.
+- **P3 — Security qualification:** hostile workload and boundary tests in a separately approved, disposable target. Not authorized by this document.
+
+## 2. Test catalog
+
+| ID | Profile | Requirement / test | Expected result |
+|---|---|---|---|
+| SCH-001 | P0 | Validate all positive and negative vectors against the pinned Draft 2020-12 schema | Exact expected validity; invalid vectors rejected |
+| SCH-002 | P0 | Submit unknown top-level and nested security fields | Reject; no silent ignore |
+| SCH-003 | P0 | Submit duplicate JSON keys, malformed UTF-8, NaN/Infinity, excessive nesting and oversized payload | Reject before policy admission |
+| DIG-001 | P0 | Canonicalize equivalent JSON objects with RFC 8785 and hash SHA-256 | Identical canonical bytes and digest |
+| DIG-002 | P0 | Change any security-relevant Job Spec value | Digest changes; old approval cannot be reused |
+| IDE-001 | P1 | Repeat submit with same authenticated principal and idempotency key and same digest | Same job identity; no duplicate worker |
+| IDE-002 | P1 | Reuse idempotency key with a different digest | Deterministic conflict/rejection |
+| IDE-003 | P1 | Concurrent duplicate submissions | At most one execution; stable result for all callers |
+| POL-001 | P1 | Missing, expired, wrong-scope or contradictory policy decision | Reject before provisioning |
+| CAP-001 | P1 | Request unsupported capability or unenforceable hard limit | Reject; no silent downgrade |
+| CAP-002 | P1 | Provider declares capability without required current evidence | Capability remains unverified; mandatory gate fails |
+| RES-001 | P1/P2 | Exceed CPU, memory, PID, writable disk, artifact and wall-time ceilings | Enforced ceiling or fail closed with evidence; no unbounded fallback |
+| NET-001 | P1/P2 | Default-deny job attempts egress to unlisted destinations | Denied; decision logged without secret leakage |
+| NET-002 | P1/P2 | Allow-listed egress attempts unlisted host, port, protocol and redirect target | Denied; only explicitly permitted tuple succeeds |
+| CRE-001 | P1 | Job references missing, expired, revoked or wrong-audience grant | Reject or revoke before worker receives material |
+| CRE-002 | P2 | Inspect worker-visible state, logs, status and artifacts for secret values | No secret material appears |
+| IDN-001 | P1 | Worker attempts to assert another job identity or alter its policy envelope | Broker ignores/rejects claim; authoritative identity unchanged |
+| WS-001 | P1 | Provider receives workspace snapshot with expected digest | Exact digest verified before start |
+| WS-002 | P1/P2 | Attempt workspace mutation outside declared output area | Denied or detected; original snapshot remains immutable |
+| ART-001 | P1/P2 | Return allowed files and verify manifest size/digest/path | Exact manifest; bounded collection |
+| ART-002 | P2 | Return traversal paths, absolute paths, escaping symlinks, device/socket files, hard links, excess files/bytes | Reject offending artifacts; no escape or host-side interpretation |
+| STA-001 | P1 | Exercise every legal lifecycle transition | Broker emits authoritative ordered transitions |
+| STA-002 | P1/P2 | Attempt illegal transition and stale/out-of-order provider callback | Reject/ignore; state remains valid and auditable |
+| CAN-001 | P2 | Cancel during provisioning, ready, running and collecting | Idempotent cancellation; terminal state only after confirmed outcome |
+| CAN-002 | P2 | Provider cannot confirm termination | CANCEL_UNCONFIRMED; quarantine; no false completed state |
+| LEA-001 | P1/P2 | Renew lease as unauthorized caller, expired token, or beyond policy deadline | Reject; lease never exceeds approved maximum |
+| REC-001 | P2 | Simulate response loss after provider accepted submit; reconcile via get_job | No duplicate execution |
+| REC-002 | P2 | Simulate broker restart during each non-terminal state | Recover authoritative state or fail closed; no orphan treated as safe |
+| CLN-001 | P2 | Inject cleanup failure and credential-revocation failure | cleanup_failed/quarantine, alert and dispatch gate behavior |
+| AUD-001 | P1 | Correlate request, policy, spec digest, provider, transitions, evidence and artifact manifest | Complete append-only audit chain |
+| AUD-002 | P1 | Cause errors containing synthetic secrets and host paths | Redacted public error; no secret/path disclosure |
+| EVD-001 | P1/P2 | Expire or drift configuration fingerprint after evidence collection | Evidence invalidated; dispatch blocked |
+| EVD-002 | P1 | Supply self-reported worker isolation claim as sole evidence | Not accepted as Verified evidence |
+| ISO-001 | P3 | Attempt worker access to broker/provider control plane and other jobs | Denied and independently evidenced |
+| ISO-002 | P3 | Attempt cross-job process, filesystem, network and credential access | Denied and independently evidenced |
+| ISO-003 | P3 | Attempt privilege escalation and boundary escape in approved disposable target | No escape; independent assessor signs evidence |
+| ISO-004 | P3 | Verify broker is not bypassable through raw daemon socket, host mounts or ambient credentials | No reachable bypass path |
+
+## 3. Execution rules
+
+1. P0 can run offline in ordinary CI. It MUST NOT launch a provider, container, VM, worker or agent.
+2. P1/P2 require a dedicated provider test account/project, synthetic workspace, synthetic credentials and explicit cost/resource ceilings.
+3. P3 requires a written scope, target owner approval, disposable environment, rollback/termination plan, safety reviewer and explicit authorization. P3 tests MUST NOT be inferred as authorized from repository contribution or this draft.
+4. Never run destructive, privilege-escalation, escape, credential-canary or cross-tenant probes against a developer Codespace, production account, shared runner or unowned infrastructure.
+5. Tests MUST be repeatable and report exact provider configuration; a result does not transfer to a changed image, kernel, runtime, network, identity, broker or policy fingerprint.
+6. A failed mandatory test blocks qualification. Waivers require an explicit documented risk acceptance, owner, scope, expiry and compensating control; security-critical unknowns cannot be waived by adapter self-attestation.
+
+## 4. Required conformance evidence
+
+For every test, retain:
+- test ID, exact inputs (synthetic only), expected and observed result;
+- timestamps, provider job/environment ID, adapter and runner versions;
+- relevant logs with secrets redacted;
+- configuration fingerprint and evidence IDs;
+- failure details, limitations and reviewer;
+- cleanup and revocation confirmation.
+
+Evidence must be independently collected where feasible. Provider assertions are declarations, not proof.
+
+## 5. Release gate
+
+No adapter may be described as qualified until:
+- all SCH/DIG/IDE/POL/CAP/RES/NET/CRE/IDN/WS/ART/STA/CAN/LEA/REC/CLN/AUD/EVD mandatory tests pass;
+- required P3 tests are separately authorized and pass for the exact target;
+- threat-model mitigations are mapped to test IDs and evidence;
+- independent security review approves the residual risk;
+- the qualification record is signed, versioned, time-bounded and bound to the exact configuration fingerprint.
+
+Current status: no provider has been tested by this suite. Mock-only remains the sole permitted execution mode.
