@@ -66,3 +66,12 @@ Official GitHub documentation describes a Codespace as a development container r
 Architectural decision proposal: do not treat a broker inside the current Codespace as a security boundary while processes in that trust domain can access the raw Docker socket. Keep the control plane and broker outside the worker trust domain. For untrusted coding agents, prefer a separately administered execution service or per-job ephemeral VM/microVM; Docker may be used inside the VM as a convenience layer. Keep mock-only execution and real dispatch denied until a chosen provider is independently qualified.
 
 See `docs/research/codespaces-runtime-architecture.md` for official sources, evidence correlation, options and proposed trust architecture. No container, agent, canary, permission change or escape test was performed.
+
+
+## Follow-up: provider-neutral Execution Broker Contract — 2026-12-09
+
+The next architecture increment is contract-first. Docker-specific runtime implementation is paused. A draft logical contract is documented in `docs/architecture/execution-broker-contract.md`, with proposed ADR-0002 in `docs/decisions/ADR-0002-provider-neutral-execution-broker-contract.md`.
+
+The draft covers immutable Job Specifications; task/effect/resource/network/credential envelopes; worker identity and trust domains; submit/status/cancel/lease/artifact/close/capability operations; lifecycle states; immutable workspace snapshots and bounded untrusted artifacts; evidence assurance/freshness/fingerprints; typed errors, retries, cancellation and cleanup; audit; provider conformance and versioning.
+
+No runtime service, adapter, JSON schema, or provider implementation is created in this increment. Mock-only remains the sole permitted execution mode. The draft is not an accepted ADR and does not qualify any provider.

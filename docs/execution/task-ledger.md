@@ -49,3 +49,8 @@ CI run 48250903056 passed on hosted runners for Python 3.11, 3.12 and 3.13. Loca
 
 
 | P3-04 follow-up 6 | 3 | Research Codespaces VM/devcontainer/Docker topology and broker trust boundary | PASSED (documentary research) | Official GitHub docs reviewed; observations are consistent with Docker-outside-of-Docker but exact daemon placement remains unverified; in-Codespace broker rejected as a security boundary while raw socket access exists; recommend external broker + per-job VM/microVM; mock-only remains |
+
+
+| P2-02 | 2 | Draft provider-neutral Execution Broker Contract | PASSED (design draft) | Contract and proposed ADR-0002 documented; no runtime or provider implementation; acceptance review pending |
+| P2-03 | 2 | Review contract schema, conformance tests and threat-model gates | READY | Depends on project review of contract v0.1.0-draft |
+| P3-05 | 3 | Implement trusted broker and provider adapter | BLOCKED | Must wait for accepted contract, separately trusted broker deployment, provider qualification and explicit authorization; mock-only remains |
