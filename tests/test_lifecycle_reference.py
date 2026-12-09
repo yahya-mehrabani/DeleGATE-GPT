@@ -35,7 +35,9 @@ def _seed_retry_wait_model() -> tuple[LifecycleReferenceModel, object, object]:
     job = model.admit("principal-A", "submit-key", "job-retry-race", "spec-digest").job
     attempt = model.reserve_attempt(job.job_id)
     model.provider_create(attempt.attempt_id, "spec-digest", "provider", "resource-1", 1)
-    model.mark_running(job.job_id, attempt.attempt_id)
+    model.mark_ready(job.job_id, attempt.attempt_id, mandatory_gates_passed=True)
+    model.issue_lease(job.job_id, attempt.attempt_id, "lease-verifier", now_tick=0, ttl_seconds=60)
+    model.mark_running(job.job_id, attempt.attempt_id, now_tick=1)
     model.mark_retry_wait(job.job_id, attempt.attempt_id, "PROVIDER_UNAVAILABLE")
     evidence = TerminationEvidence(
         job_id=job.job_id,
@@ -158,6 +160,8 @@ def test_lease_renewal_replay_is_idempotent_and_exact_expiry_is_denied():
     model = LifecycleReferenceModel()
     job = model.admit("p", "k", "job-lease-replay", "digest").job
     attempt = model.reserve_attempt(job.job_id)
+    model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
+    model.mark_ready(job.job_id, attempt.attempt_id, mandatory_gates_passed=True)
     model.issue_lease(job.job_id, attempt.attempt_id, "token-verifier", now_tick=0, ttl_seconds=30)
 
     first = model.renew_lease(

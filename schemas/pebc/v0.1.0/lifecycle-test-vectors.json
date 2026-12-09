@@ -867,7 +867,59 @@
         "decision": "IDEMPOTENCY_CONFLICT",
         "resource_unchanged": true
       }
+    },
+    {
+      "id": "RDY-001",
+      "profile": "P0",
+      "category": "prestart_gate",
+      "setup": {
+        "state": "provisioning",
+        "mandatory_gates_passed": false
+      },
+      "action": {
+        "mark_ready": true
+      },
+      "expect": {
+        "decision": "PRESTART_GATES_FAILED",
+        "state": "provisioning",
+        "worker_not_started": true
+      }
+    },
+    {
+      "id": "RDY-002",
+      "profile": "P0",
+      "category": "prestart_lease",
+      "setup": {
+        "state": "ready",
+        "mandatory_gates_passed": true,
+        "lease_issued": false
+      },
+      "action": {
+        "launch": true
+      },
+      "expect": {
+        "decision": "LEASE_REQUIRED",
+        "state": "ready",
+        "worker_not_started": true
+      }
+    },
+    {
+      "id": "RDY-003",
+      "profile": "P0",
+      "category": "prestart_lease",
+      "setup": {
+        "state": "ready",
+        "lease_expires_at": 5
+      },
+      "action": {
+        "launch_at_tick": 5
+      },
+      "expect": {
+        "decision": "LEASE_EXPIRED",
+        "state": "ready",
+        "worker_not_started": true
+      }
     }
   ],
-  "reference_model_scope": "All 49 vectors are executed by an offline deterministic reference model. P1/P2 labels retain provider conformance meaning; model execution is not provider execution."
+  "reference_model_scope": "All 52 vectors are executed by an offline deterministic reference model. P1/P2 labels describe provider conformance scope and do not imply provider testing."
 }
