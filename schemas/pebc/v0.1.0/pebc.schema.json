@@ -232,7 +232,8 @@
           "then": {
             "properties": {
               "rules": {
-                "maxItems": 0
+                "maxItems": 0,
+                "type": "array"
               }
             }
           }
@@ -248,7 +249,8 @@
           "then": {
             "properties": {
               "rules": {
-                "minItems": 1
+                "minItems": 1,
+                "type": "array"
               }
             }
           }
