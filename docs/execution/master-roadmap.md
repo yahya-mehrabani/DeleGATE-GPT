@@ -22,13 +22,13 @@ The baseline tree contained only README.md and LICENSE. No source, package stack
 Propose a modular monolith with distinct orchestration, deterministic policy, agent adapter, model/provider identity, runtime supervisor, workspace provisioner, isolation provider, evidence registry, diagnostics, evaluation and audit. Mock-only until isolation is operationally verified. Python 3.11+ is a reversible prototype experiment, not an accepted stack.
 
 ## Codespaces diagnostic conclusion
-The report confirms a reachable Docker daemon, cgroup v2/cgroupfs, default runtime runc and overlayfs storage. Daemon security metadata lists AppArmor default, seccomp builtin and cgroupns, but does not show rootless/userns markers. The current diagnostic process reports Seccomp=0, NoNewPrivs=0, namespace identifiers equal to PID 1, and unlimited CPU/memory cgroup values. Docker endpoint and daemon privilege model remain unknown. See `docs/architecture/isolation/codespaces-host-profile.md` and proposed ADR-0001.
+The report confirms a reachable Docker daemon, cgroup v2/cgroupfs, default runtime runc and overlayfs storage. Daemon security metadata lists AppArmor default, seccomp builtin and cgroupns, but does not show rootless/userns markers. The current diagnostic process reports Seccomp=0, NoNewPrivs=0, namespace identifiers equal to PID 1, and unlimited CPU/memory cgroup values. Docker uses a Unix-domain socket endpoint; socket ownership/access and daemon privilege model remain unknown. See `docs/architecture/isolation/codespaces-host-profile.md` and proposed ADR-0001.
 
 ## Validation and controls
 Deterministic tests independent of provider credentials; CI Python 3.11–3.13; static review of process args, environment allowlists, paths, policy and redaction. Security probes only in disposable enforced isolation. CI does not establish Codespaces isolation. Work on this branch; user authorized push, but no merge, tag, release or deployment.
 
 ## Next user action
-Identify only the Docker endpoint scheme (unix/tcp/ssh) without printing its hostname or socket path. Do not run containers, install/configure privileged Docker, change kernel settings, or start real agents. The report also shows one untracked item; inspect and preserve it locally before any cleanup.
+Inspect Docker socket ownership and effective access without printing its path or changing permissions. Do not run containers, install/configure privileged Docker, change kernel settings, or start real agents. The report also shows one untracked item; inspect and preserve it locally before any cleanup.
 
 ## Blockers
 Accepted charter/register absent; Docker isolation backend unqualified; endpoint/daemon privilege model unknown; no real-agent or isolation canary tests; research corpus absent; installed CLI versions/auth/ToS/quota unknown; no subagents available (work is sequential).

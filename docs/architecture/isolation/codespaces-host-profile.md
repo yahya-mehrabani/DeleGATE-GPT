@@ -31,7 +31,7 @@ The most important distinction is between (a) the security posture of the curren
 | Docker runtime | `runc` | OCI runtime selected by the daemon; not itself a stronger sandbox |
 | Docker storage | `overlayfs` | Storage driver; not an isolation guarantee |
 | Docker rootless/userns | No `name=rootless` or `name=userns` marker in the supplied SecurityOptions | No positive evidence of rootless mode or userns-remap; absence is not a complete daemon privilege audit |
-| Docker endpoint | Not yet inspected | Local versus remote/shared endpoint remains unknown |
+| Docker endpoint | `unix` scheme | Docker CLI uses a Unix-domain socket endpoint; this does not establish socket ownership, permissions, daemon privilege, or whether the socket is a forwarded/shared endpoint |
 | Podman | unavailable | No Podman path currently observed |
 | Agent CLIs | Claude Code, Codex CLI, Antigravity CLI unavailable | No local CLI adapter smoke test is currently possible |
 | Devcontainer config | absent | No repository-owned devcontainer policy was detected |
@@ -39,8 +39,8 @@ The most important distinction is between (a) the security posture of the curren
 
 ## What this evidence does not establish
 
-- Whether the Docker daemon is rootless, uses user-namespace remapping, or is a remote/shared daemon.
-- Whether the current user can create privileged containers, mount sensitive host paths, or access the Docker socket from a worker process.
+- Whether the Docker daemon is rootless, uses user-namespace remapping, or is shared/forwarded behind the Unix socket.
+- Who owns the Docker socket, its effective permissions/group access, and whether a worker process could access it; whether the current user can create privileged containers or mount sensitive host paths.
 - Which daemon flags, default seccomp profile, or effective AppArmor profile a future worker would receive.
 - Whether worker containers can access host services, metadata endpoints, sibling containers, or credentials.
 - Whether cgroup limits can be delegated and enforced for nested worker containers.
@@ -71,7 +71,7 @@ Before a disposable, non-hostile canary is considered, collect read-only Docker 
 
 - whether `rootless` or `userns` appears in daemon security options;
 - default runtime and storage driver (now observed: `runc` and `overlayfs`);
-- whether the Docker API endpoint is local/shared and how access is granted;
+- socket ownership, mode/group access, and whether the Unix socket is local to this Codespace or forwarded/shared;
 - whether the intended broker can enforce non-privileged containers and resource limits.
 
 Then review the threat model and define the canary's exact scope, cleanup, expected controls, and abort conditions. No escape payloads, hostile workloads, or real agents should be run as part of this metadata step.
@@ -79,7 +79,7 @@ Then review the threat model and define the canary's exact scope, cleanup, expec
 ## Gate outcome
 
 - Host diagnostics: **PASSED** (report received and reviewed).
-- Docker metadata review: **PARTIAL** (runtime and storage driver known; endpoint/privilege model unknown).
+- Docker metadata review: **PARTIAL** (runtime/storage and Unix-socket scheme known; socket ownership/access and daemon privilege model unknown).
 - Docker backend qualification: **NOT PASSED / INSUFFICIENT EVIDENCE**.
 - Isolation canary: **NOT AUTHORIZED YET**.
 - Real interactive or unattended agent dispatch: **DENIED**.
