@@ -79,7 +79,8 @@
       },
       "expect": {
         "durable_bindings": 1,
-        "max_attempts_started": 1
+        "new_attempts_created": 0,
+        "same_job": true
       }
     },
     {

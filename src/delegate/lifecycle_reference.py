@@ -895,7 +895,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
             return model.admit("pA", "same-key", "job-race", "digest").job.job_id
         with ThreadPoolExecutor(max_workers=8) as pool:
             jobs = list(pool.map(submit, range(int(setup["concurrent_requests"]))))
-        return {"durable_bindings": len(model._idempotency), "max_attempts_started": len(model.jobs["job-race"].attempts), "same_job": len(set(jobs)) == 1}
+        return {"durable_bindings": len(model._idempotency), "new_attempts_created": len(model.jobs["job-race"].attempts), "same_job": len(set(jobs)) == 1}
     if vector_id == "ATT-001":
         job = admit()
         first = model.reserve_attempt(job.job_id)
@@ -914,6 +914,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
     if vector_id == "ATT-002":
         job = admit()
         first = model.reserve_attempt(job.job_id)
+        model.provider_create(first.attempt_id, job.spec_digest, "provider", "resource", 1)
         model.mark_running(job.job_id, first.attempt_id)
         model.mark_retry_wait(job.job_id, first.attempt_id, "PROVIDER_UNAVAILABLE")
         try:
@@ -924,6 +925,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
     if vector_id == "RET-001":
         job = admit()
         attempt = model.reserve_attempt(job.job_id)
+        model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
         model.mark_running(job.job_id, attempt.attempt_id)
         model.mark_retry_wait(job.job_id, attempt.attempt_id, action["failure_code"])
         allowed = model.can_retry(job.job_id, failure_code=action["failure_code"], max_attempts=setup["max_attempts"], retryable_failure_codes=setup["retryable_failure_codes"], now_tick=1, deadline_tick=100)
@@ -933,6 +935,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
     if vector_id == "RET-003":
         job = admit()
         attempt = model.reserve_attempt(job.job_id)
+        model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
         model.mark_running(job.job_id, attempt.attempt_id)
         model.mark_retry_wait(job.job_id, attempt.attempt_id, setup["failure_code"])
         allowed = model.can_retry(job.job_id, failure_code=setup["failure_code"], max_attempts=3, retryable_failure_codes=[setup["failure_code"]], now_tick=1, deadline_tick=100)
