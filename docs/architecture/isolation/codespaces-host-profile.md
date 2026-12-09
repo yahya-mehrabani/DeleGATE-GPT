@@ -84,3 +84,10 @@ Then review the threat model and define the canary's exact scope, cleanup, expec
 - Isolation canary: **NOT AUTHORIZED YET**.
 - Real interactive or unattended agent dispatch: **DENIED**.
 - Mock-only workflows: **REMAIN ALLOWED**.
+
+
+## Follow-up: socket group membership confirmed
+
+The user supplied the result `process_in_socket_group_990=true`. This confirms that the current Codespaces process belongs to numeric group GID `990`. Combined with the observed Docker socket owner/mode `root:990` / `0660`, the process has a group-permission path to read/write the Docker socket. Treat Docker API access from this process as a high-trust capability; depending on daemon privilege and endpoint topology, it may provide broad host control. This does **not** prove the daemon is rootful, that the socket is local rather than forwarded/shared, or that a separately launched worker inherits this access. Never expose the socket, its containing directory, or equivalent daemon credentials to an untrusted worker. Docker remains unqualified; real dispatch remains denied.
+
+Next read-only evidence: establish whether the Unix socket is local to this Codespace or forwarded/shared, and document the daemon privilege model. Do not run containers or agents as part of this metadata step.

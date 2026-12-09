@@ -14,3 +14,9 @@
 - Next: inspect socket ownership/access without printing its path, then review the threat model and canary plan.
 - Real agent dispatch remains denied. No containers, agents, hostile workloads, escape tests, or canaries were run.
 - No merge, tag, release or deployment.
+
+
+- Follow-up result: `process_in_socket_group_990=true`. The current process belongs to GID `990` and, with socket mode `0660` / GID `990`, has a group-permission path to Docker socket read/write access.
+- Remaining unknowns: whether the Unix socket is local or forwarded/shared; daemon privilege model; whether worker processes would inherit socket access.
+- Updated next step: read-only investigation of endpoint locality and daemon privilege. No containers, agents, canaries, or permission changes.
+- Gate unchanged: Docker backend unqualified; real dispatch denied.

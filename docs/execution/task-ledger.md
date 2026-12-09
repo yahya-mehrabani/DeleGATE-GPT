@@ -31,3 +31,6 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 | P8 | 8 | Release readiness | BLOCKED | Critical gates unresolved |
 
 CI run 48250903056 passed on hosted runners for Python 3.11, 3.12 and 3.13. Local test count before the diagnostics-only addition: 22 passed. The host report was supplied by the user; no container or isolation test was executed. This is not a security certification.
+
+
+| P3-04 follow-up | 3 | Isolation and canaries | BLOCKED | Current process is confirmed in Docker socket group GID 990 and has a group-permission path to socket access; endpoint locality and daemon privilege model remain unknown; no canary authorization |

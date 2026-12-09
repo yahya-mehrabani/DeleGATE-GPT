@@ -32,3 +32,8 @@ The host diagnostic is observational and did not launch containers or test isola
 ## Revisit when
 
 Unix-socket group membership/access and daemon privilege model are understood, the runtime broker's privilege model is documented, enforceable worker limits are demonstrated, and a disposable canary plan has explicit pass/fail criteria and cleanup guarantees.
+
+
+## Follow-up evidence — 2026-12-09
+
+The supplied check `process_in_socket_group_990=true` confirms that the current process belongs to GID `990`. Given the socket's observed owner/mode `root:990` / `0660`, this process has a group-permission path to Docker socket read/write access. Treat this as a high-trust capability. It does not by itself establish daemon privilege, endpoint locality, or whether separately launched workers inherit socket access. The raw socket and equivalent daemon credentials must never enter the worker trust boundary. This finding reinforces the proposed trusted runtime broker requirement; it does not qualify Docker as an isolation boundary. Real dispatch remains denied.

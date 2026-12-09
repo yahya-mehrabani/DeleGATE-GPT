@@ -32,3 +32,8 @@ Check whether the current process belongs to numeric group GID 990, without prin
 
 ## Blockers
 Accepted charter/register absent; Docker isolation backend unqualified; endpoint/daemon privilege model unknown; no real-agent or isolation canary tests; research corpus absent; installed CLI versions/auth/ToS/quota unknown; no subagents available (work is sequential).
+
+
+## Follow-up: Docker socket group access
+
+The user confirmed `process_in_socket_group_990=true`. Since the socket is `root:990` with mode `0660`, the current process has a group-permission path to Docker socket read/write access. Endpoint locality (local versus forwarded/shared), daemon privilege model, and worker-process inheritance remain unknown. Treat the current process's Docker API access as high trust; never expose the raw socket to workers. The backend remains unqualified and real dispatch remains blocked. The next safe step is read-only clarification of endpoint locality and daemon privilege, not container or agent execution.
