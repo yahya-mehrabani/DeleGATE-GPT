@@ -40,3 +40,6 @@ CI run 48250903056 passed on hosted runners for Python 3.11, 3.12 and 3.13. Loca
 
 
 | P3-04 follow-up 3 | 3 | Determine Docker socket peer and daemon topology | IN_PROGRESS | dockerd is confirmed in distinct user/PID/mount/network namespaces; UID/GID map contents match current process but namespace identity differs; host-root privilege and endpoint topology remain unknown; next read-only SO_PEERCRED check; no canary authorization |
+
+
+| P3-04 follow-up 4 | 3 | Identify direct Docker socket peer | PASSED | SO_PEERCRED peer PID 414 matches the visible dockerd process for this connection; daemon placement and host-root privilege remain unknown; Docker backend still unqualified; no canary authorization |

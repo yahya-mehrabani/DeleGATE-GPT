@@ -57,3 +57,12 @@ The latest read-only result shows that the visible `dockerd` has different user,
 The daemon's effective UID 0 is scoped to its own user namespace in the evidence available. Host-root authority is **not established**. The earlier description of the daemon as "likely rootful" should therefore be treated as an unverified hypothesis, not a finding. Endpoint topology and locality remain unknown.
 
 The updated gate is: daemon namespace separation **confirmed**; daemon host-root privilege **unknown**; endpoint topology **unknown**; current process socket access via GID 990 **confirmed**; Docker remains unqualified and real dispatch/canaries remain blocked. A read-only Unix-socket `SO_PEERCRED` check (no Docker API request) is the next useful discriminator.
+
+
+## Follow-up evidence — direct Unix-socket peer — 2026-12-09
+
+The user queried `SO_PEERCRED` on the configured Unix socket without sending a Docker API request. The peer credentials were PID 414, UID 0, GID 0, and the peer PID matched the single visible `dockerd` process.
+
+This confirms that, for this connection, the immediate Unix-socket peer was the visible `dockerd` process; a separate user-space proxy is not indicated as the immediate acceptor. It does not reveal whether the daemon is on the Codespaces VM host or in a separate managed service/container. UID/GID 0 is not proof of host-root authority because user-namespace scope remains relevant.
+
+Current process socket access via GID 990 remains confirmed. Daemon namespace separation from the Codespaces process remains confirmed. Daemon placement and host privilege remain unknown. Docker remains unqualified; no canary or real dispatch is authorized.

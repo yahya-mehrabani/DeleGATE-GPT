@@ -47,3 +47,8 @@ A second read-only inspection found a visible `dockerd` process with effective U
 ## Follow-up: daemon namespace comparison
 
 The latest user-provided inspection confirms the visible `dockerd` is in user, PID, mount and network namespaces distinct from both the current Codespaces process and PID 1. Its UID/GID map contents match the current process, but this does not make the user namespaces identical. This is consistent with a separate host-side or service-side daemon environment, but does not identify the exact topology. EUID 0 is scoped to the daemon's own namespace in the evidence available; host-root privilege is not established. Endpoint locality remains unknown. The next safe discriminator is a read-only Unix-socket `SO_PEERCRED` check without sending a Docker API request. Docker remains unqualified; real dispatch and canaries remain blocked.
+
+
+## Follow-up: direct Docker socket peer
+
+The user queried `SO_PEERCRED` on the configured Unix socket. Peer PID 414, UID 0 and GID 0 were returned; PID 414 matched the visible `dockerd` process. Thus the direct peer accepting this connection is the visible daemon, with no evidence of an immediate user-space proxy for this connection. This does not establish whether the daemon is on the VM host or in a managed service/container, and UID 0 does not prove host-root authority. The daemon remains namespace-separated from the Codespaces process. Docker backend remains unqualified; real dispatch and canaries remain blocked.

@@ -145,3 +145,32 @@ The socket is not reported as an exact mount point and its covering mount is Ove
 - Real worker dispatch and isolation canary: **DENIED / NOT AUTHORIZED**.
 
 Next safe check: query Unix-socket peer credentials (`SO_PEERCRED`) on the configured endpoint without sending an HTTP/API request, then compare the peer PID/UID/GID with the visible `dockerd` process and its namespace identifiers. A matching peer PID would show the socket connects directly to that visible process in this namespace view; a different peer would suggest an intermediary, but even that does not alone identify the ultimate daemon host.
+
+
+## Follow-up: Unix-socket peer credentials — 2026-12-09
+
+The user connected to the configured Unix socket and queried `SO_PEERCRED` without sending a Docker API request. Result: peer PID `414`, UID `0`, GID `0`; the peer PID matched the one visible `dockerd` process.
+
+### Interpretation
+
+At the time of this check, the process accepting the Unix-socket connection was the same process identified as `dockerd` in the current /proc view. This is direct-peer evidence and makes a separate user-space proxy as the immediate socket acceptor unlikely for this connection. It does not identify whether that daemon runs on the Codespaces VM host, in a separate service/container, or in another managed environment. It also does not establish host-root authority: the reported UID/GID and the daemon's EUID are scoped by the relevant user-namespace credential mappings, and daemon host privilege has not been proven.
+
+Combined evidence:
+- Current Codespaces process has group-permission access to the socket via GID 990 (socket mode `0660`, owner `root:990`).
+- Socket peer PID equals the visible `dockerd` PID.
+- `dockerd` is in user/PID/mount/network namespaces distinct from the current process and PID 1.
+- The daemon UID/GID map contents match the current process's maps, while user namespace identity differs.
+- Docker SecurityOptions do not report rootless/userns markers.
+- Exact daemon placement and host privilege remain unknown.
+
+### Gate update
+
+- Direct socket peer is visible `dockerd`: **CONFIRMED FOR THIS CONNECTION**.
+- A user-space proxy as the immediate peer: **NO EVIDENCE; UNLIKELY FOR THIS CONNECTION**.
+- Daemon namespace separation from Codespaces process: **CONFIRMED**.
+- Daemon host-root privilege: **UNKNOWN**.
+- Daemon placement (VM host vs managed service/container): **UNKNOWN**.
+- Current process socket access: **CONFIRMED**.
+- Docker backend qualification: **NOT PASSED**; real worker dispatch and isolation canaries remain denied.
+
+A remaining read-only step is to characterize the daemon's namespace relationship to the host/initial namespace and its cgroup/container placement, if visible and permitted. Do not infer the host's identity or privilege from UID 0 alone.

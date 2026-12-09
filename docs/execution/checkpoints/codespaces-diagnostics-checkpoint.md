@@ -43,3 +43,13 @@
 - Endpoint topology/locality remains unknown.
 - Next: read-only Unix-socket peer credential inspection using `SO_PEERCRED`, without sending a Docker API request.
 - Gate unchanged: Docker unqualified; no canary or real dispatch.
+
+
+## Follow-up — Unix socket peer credentials — 2026-12-09
+
+- `SO_PEERCRED` returned peer PID 414, UID 0, GID 0.
+- Peer PID matched the single visible `dockerd` process.
+- Interpretation: the direct peer accepting this connection was the visible daemon; no immediate user-space proxy is indicated for this connection.
+- This does not distinguish VM-host daemon from managed service/container placement, nor establish host-root authority.
+- Daemon namespace separation and current-process GID-990 socket access remain confirmed.
+- Gate: Docker remains unqualified; real dispatch and canaries remain blocked.
