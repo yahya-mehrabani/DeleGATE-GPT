@@ -11,9 +11,9 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 | P0-05 | 0 | Protect local uncommitted changes | BLOCKED | Local checkout inaccessible |
 | P0-06 | 0 | Create roadmap/ledger/checkpoint | PASSED | docs/execution |
 | P1-01 | 1 | Inventory expected 33 reports | PASSED | None in repository |
-| P1-02 | 1 | Track A | IN_PROGRESS | Draft synthesis; no CLI execution |
-| P1-03 | 1 | Track B | IN_PROGRESS | Draft synthesis; partial due diligence |
-| P1-04 | 1 | Track C | READY | Methodology draft |
+| P1-02 | 1 | Track A source research | IN_PROGRESS | Draft synthesis and official-source notes; no CLI execution |
+| P1-03 | 1 | Track B project due diligence | IN_PROGRESS | Draft synthesis; partial due diligence |
+| P1-04 | 1 | Track C methodology | READY | Methodology draft |
 | P1-05 | 1 | Cross-track synthesis | READY | Draft with unresolved gaps |
 | P1-GATE | 1 | Exit gate | BLOCKED | Missing corpus, charter, operational checks |
 | P2-01 | 2 | Architecture/threat model | IN_PROGRESS | Proposal only |
@@ -26,4 +26,4 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 | P4–P7 | 4–7 | Diagnostics, MVP, evaluation, onboarding | NOT_STARTED | Prerequisite gates |
 | P8 | 8 | Release readiness | BLOCKED | Critical gates unresolved |
 
-CI run 48249818314 succeeded on hosted runners for Python 3.11, 3.12 and 3.13, including editable install and pytest. This is not a Codespaces/isolation claim.
+CI run 48250537088 succeeded on hosted runners for Python 3.11, 3.12 and 3.13. Local test count: 9 passed. This is not a Codespaces/isolation claim.

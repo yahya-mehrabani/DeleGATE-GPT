@@ -16,8 +16,8 @@
 
 | Configuration | Status |
 |---|---|
-| Assistant Python 3.13 test environment | 8 unit tests passed; not product support |
-| GitHub Actions Python 3.11/3.12/3.13 | CI passed |
+| Assistant Python 3.13 test environment | 9 unit tests passed; not product support |
+| GitHub Actions Python 3.11/3.12/3.13 | CI run 48250537088 passed |
 | GitHub Codespaces | Unknown / untested |
 | Linux/WSL2/macOS/Windows target | Unknown / untested |
 | Claude Code / Codex / Antigravity | Unknown / untested |
