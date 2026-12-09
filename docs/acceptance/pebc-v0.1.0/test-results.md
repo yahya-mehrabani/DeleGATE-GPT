@@ -40,16 +40,16 @@ The parser accepts raw bytes only; applies the payload-byte ceiling before decod
 | Test ID | Input / condition | Expected outcome | Result | Evidence |
 |---|---|---|---|---|
 | PARSE-001 | Duplicate key at root | Reject | PASS — CI 48272315425 | `test_duplicate_key_at_root_is_rejected` |
-| PARSE-002 | Duplicate key nested | Reject | IMPLEMENTED — CI pending | `test_duplicate_key_in_nested_object_is_rejected` |
-| PARSE-003 | Malformed/truncated UTF-8 | Reject before JSON parse | IMPLEMENTED — CI pending | parametrized malformed UTF-8 vectors |
-| PARSE-004 | Invalid continuation/overlong/surrogate UTF-8 | Reject before JSON parse | IMPLEMENTED — CI pending | parametrized malformed UTF-8 vectors |
-| PARSE-005 | NaN, Infinity, -Infinity and overflow to infinity | Reject | IMPLEMENTED — CI pending | constant and overflow tests |
-| PARSE-006 | Payload exactly at byte limit | Accept if otherwise valid | IMPLEMENTED — CI pending | exact-boundary test |
-| PARSE-007 | Payload one byte over limit | Reject before parse | IMPLEMENTED — CI pending | over-limit test |
-| PARSE-008 | Nesting at configured maximum | Accept | IMPLEMENTED — CI pending | exact-depth test |
-| PARSE-009 | Nesting one level over maximum | Reject before parse | IMPLEMENTED — CI pending | over-depth test |
-| PARSE-010 | String/member/array/numeric-token limits | Reject over-limit input | IMPLEMENTED — CI pending | individual boundary tests |
-| PARSE-011 | Error does not reflect submitted payload | Bounded diagnostic | IMPLEMENTED — CI pending | malformed payload redaction test |
+| PARSE-002 | Duplicate key nested | Reject | PASS — CI 48272315425 | `test_duplicate_key_in_nested_object_is_rejected` |
+| PARSE-003 | Malformed/truncated UTF-8 | Reject before JSON parse | PASS — CI 48272315425 | parametrized malformed UTF-8 vectors |
+| PARSE-004 | Invalid continuation/overlong/surrogate UTF-8 | Reject before JSON parse | PASS — CI 48272315425 | parametrized malformed UTF-8 vectors |
+| PARSE-005 | NaN, Infinity, -Infinity and overflow to infinity | Reject | PASS — CI 48272315425 | constant and overflow tests |
+| PARSE-006 | Payload exactly at byte limit | Accept if otherwise valid | PASS — CI 48272315425 | exact-boundary test |
+| PARSE-007 | Payload one byte over limit | Reject before parse | PASS — CI 48272315425 | over-limit test |
+| PARSE-008 | Nesting at configured maximum | Accept | PASS — CI 48272315425 | exact-depth test |
+| PARSE-009 | Nesting one level over maximum | Reject before parse | PASS — CI 48272315425 | over-depth test |
+| PARSE-010 | String/member/array/numeric-token limits | Reject over-limit input | PASS — CI 48272315425 | individual boundary tests |
+| PARSE-011 | Error does not reflect submitted payload | Bounded diagnostic | PASS — CI 48272315425 | malformed payload redaction test |
 
 Additional coverage: duplicate names that become equal after JSON escape decoding, delimiters inside strings, escaped quotes/backslashes, bytes-only API and invalid limit configuration. All five jobs in CI run 48272315425 completed successfully.
 
