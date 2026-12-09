@@ -101,3 +101,23 @@ The lifecycle draft has the right safety intent: idempotency, explicit attempt i
 ## Current decision
 
 **P2A-05: NOT PASSED — REMEDIATION REQUIRED.** This review found no basis to start Python Interface design or real worker dispatch. Mock-only remains the sole permitted execution mode. P2A-GATE remains BLOCKED.
+
+
+## Post-review draft remediation status (after baseline fc5cd0c)
+
+The following proposed text/schema changes are now recorded in the PEBC lifecycle contract and schema at commit bd7559081daaeb952cbc750ef01c55ad4c86c3fc and schema follow-up d5de07221c152f8ee76756e85d6ce07d449611af:
+
+| Finding | Draft change | Remaining closure evidence |
+|---|---|---|
+| LCR-001 | quorum-backed broker_epoch, per-job lease_generation, provider fencing, no quorum = fail closed | P0 reference-model tests and P1/P2 provider partition/failover tests |
+| LCR-002 | durable outbox, attempt_id provider idempotency key and reconciliation | provider duplicate-create and crash-window tests |
+| LCR-003 | CAS on state_version/cancellation_generation; retry/cancel race outcomes | executable interleaving model and provider race tests |
+| LCR-004 | attempt/resource-generation-bound termination evidence; accepted/pending/delete request is not proof | provider-specific authoritative termination evidence and eventual-consistency tests |
+| LCR-005 | operation request IDs bound to principal/job/operation/body digest; API signatures updated | executable replay/conflict tests and transport identity profile |
+| LCR-006 | monitor_epoch, sequence and payload-digest semantics; worker heartbeat untrusted | monitor authentication/replay tests |
+| LCR-007 | termination_status, evidence references, cleanup_status and retry_wait deadline path | state-model tests and API consumer conformance |
+| LCR-008 | schema conditionals enforce retry-code cardinality for max_attempts | semantic test for initial_backoff <= max_backoff and retry eligibility remains open |
+
+**CI:** final schema/vector/Unit/JCS run [48315497387](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48315497387) passed 7/7 jobs; 51 unit tests passed on each Python version; both JSON Schema validators passed; 35 lifecycle fixtures passed structural integrity checks.
+
+**Decision remains CONDITIONAL FAIL / REMEDIATION REQUIRED:** new requirements are currently normative draft text and fixture definitions. The deterministic P0 reference model is not implemented/executed; P1/P2 provider tests are not run; a separate human reviewer has not signed this lifecycle review. No provider qualification or dispatch approval follows from green CI.

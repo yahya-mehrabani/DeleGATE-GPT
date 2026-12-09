@@ -130,3 +130,17 @@ Per-vector digests, byte lengths and full canonical UTF-8 hex/Base64 are recorde
 ## P2A-05 independent lifecycle review status
 
 The independent lifecycle review of baseline fc5cd0c is recorded in docs/architecture/lifecycle-independent-review.md. It found CONDITIONAL FAIL / REMEDIATION REQUIRED (3 Critical, 4 High, 1 Medium findings). The draft contract and schema now include proposed fencing, provider-side idempotency, cancellation arbitration and termination evidence semantics. The additional LCR vectors are expected outcomes only. This file records CI and design evidence, not provider security qualification.
+
+
+## P2A-05 lifecycle review and schema CI — PASS (structural validation only)
+
+- Source commit: d5de07221c152f8ee76756e85d6ce07d449611af
+- CI run: [48315497387](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48315497387)
+- Workflow conclusion: SUCCESS — 7/7 jobs.
+- Python unit matrix: 51 passed on Python 3.11, 51 passed on Python 3.12, 51 passed on Python 3.13.
+- JSON Schema: Python jsonschema PASS; Ajv 2020-12 PASS.
+- JCS Python/Node canonical byte and SHA-256 parity: PASS.
+- Lifecycle fixture integrity: PASS — 35 vectors, unique IDs and allowed profile values.
+- The CI run validates the revised schema and fixture structure. It does NOT run the lifecycle reference model (not yet implemented), a broker, a provider, lease partition/failover, retry/cancellation race, heartbeat authentication, termination proof or cleanup. P1/P2 provider conformance remains NOT RUN.
+
+The first review commit exposed Ajv strict-mode typing errors in the new retry-policy conditionals. Explicit array/numeric types were added in follow-up schema commits; the final run above passed both independent validators. This records the corrected final outcome rather than hiding the intermediate failures.
