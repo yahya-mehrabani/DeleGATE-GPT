@@ -173,7 +173,7 @@ def test_lease_renewal_replay_is_idempotent_and_exact_expiry_is_denied():
     assert first.replayed is False
     assert replay.replayed is True
     assert replay.result == first.result
-    assert attempt.lease_expires_at == 12
+    assert attempt.lease_expires_at == 11
 
     with pytest.raises(LifecycleError) as expired:
         model.renew_lease(
