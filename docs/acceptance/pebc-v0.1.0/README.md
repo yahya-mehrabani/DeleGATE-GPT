@@ -16,7 +16,7 @@ This directory is the controlled evidence bundle for formal acceptance of PEBC, 
 |---|---|---|
 | Parser/schema test results | PARTIAL — schema and strict parser unit suites passed; prototype limits remain provisional | [test-results.md](test-results.md) |
 | RFC 8785 JCS interoperability | PASS — 9/9 vectors; cross-byte and SHA-256 parity | [jcs-interoperability-report.md](jcs-interoperability-report.md) |
-| Network security decision | OPEN | [network-security-decision.md](network-security-decision.md) |
+| Network security decision | PROPOSED — P2A-04 design complete; independent review/formal acceptance pending; no provider tests | [network-security-decision.md](network-security-decision.md); [ADR-0004](../../decisions/ADR-0004-egress-security-enforcement.md) |
 | Critical/High risk register | INCOMPLETE | [risk-register.md](risk-register.md) |
 | Broker/provider topology | NOT SELECTED | [topology-decision.md](topology-decision.md) |
 | Formal acceptance | NOT ACCEPTED | [formal-acceptance.md](formal-acceptance.md) |

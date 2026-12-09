@@ -53,9 +53,9 @@ Required evidence: successful pinned CI run, retained machine-readable output, a
 
 ### WS-3 — Network security decision (P0)
 
-Resolve IDNA2008 normalization; DNS/CNAME/multiple A/AAAA answers, rebinding and connection-time pinning; IPv4/IPv6/mapped forms and zone IDs; private/link-local/unique-local/multicast/unspecified/reserved and provider metadata ranges; redirects and every-hop revalidation; proxies/CONNECT/DoH; UDP/QUIC and direct-IP access; authorized destination tuple; and privacy-safe decision logging.
+**P2A-04 design output completed as a proposed decision.** See the Acceptance Package network-security-decision.md and proposed ADR-0004. The decision defines a two-layer boundary (external network deny plus separately administered Egress Gateway), exact destination tuples, IDNA2008/IP normalization, complete A/AAAA/CNAME validation, connection-time pinning, IANA registry-based address classification, metadata/control-plane deny routes, NAT64 constraints, redirect/CONNECT behavior, UDP/QUIC denial, audit privacy and fail-closed behavior.
 
-Egress remains deny-by-default. Enforcement must be outside worker control; application-layer checks alone are insufficient.
+The conformance catalog now maps NET-001..NET-016 to P0/P1/P2/P3 test profiles. These are specifications, not executed provider tests. The TLS pass-through limitation is explicit: CONNECT authority/IP/port can be enforced, but encrypted inner HTTP Host/path cannot be inspected without TLS termination. Independent security review and formal ADR/PEBC acceptance remain pending.
 
 ### WS-4 — Lifecycle and identity semantics (P0/P1)
 

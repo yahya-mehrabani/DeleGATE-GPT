@@ -74,7 +74,24 @@ All six base limits are required for real dispatch. Missing, unlimited, silently
 
 ### 3.2 Effects and network
 
-Effects are explicit capabilities, not free-form shell permissions. Empty effects and deny-all egress are defaults. Allow-list destinations are exact lowercase IDNA2008 hostnames or single IP literals (no wildcard/CIDR); transport is TCP/UDP and optional application protocol is HTTP/HTTPS. Egress enforcement MUST bind DNS resolution to the actual connection, re-check redirects/alternate answers and block loopback, private, link-local and metadata ranges unless explicitly approved.
+Effects are explicit capabilities, not free-form shell permissions. Empty effects and deny-all egress are defaults. Allow-list destinations are exact lowercase IDNA2008 A-label hostnames or single canonical IP literals (no wildcard, suffix matching or CIDR); transport is TCP/UDP and ports are explicit. HTTP and HTTPS application protocols are TCP-only in the baseline. UDP rules are rejected by v0.1.0 admission unless a separately reviewed protocol profile and enforcing gateway capability are approved.
+
+**Normative egress requirements:**
+
+1. Worker egress MUST be denied at a network enforcement point outside the worker trust domain. The only baseline worker outbound path is a separately administered, application-aware Egress Gateway. A worker-local proxy/sidecar or proxy environment variables are not a security boundary.
+2. The gateway MUST authenticate a job-scoped egress identity and authorize the exact tuple (job, destination, transport, port, application protocol) at connection time.
+3. Only the gateway may resolve external names. It MUST query A and AAAA, follow CNAME with loop/bounds checks, validate every terminal address, and reject the entire result if any address is prohibited. NODATA for one family is acceptable only if the other yields a permitted address; timeout, SERVFAIL, incomplete answers or ambiguity fail closed.
+4. The gateway MUST connect only to an exact validated address from that resolution result. It MUST NOT perform an unchecked second lookup between validation and socket connection. Every new connection, retry, fallback, Happy-Eyeballs candidate and redirect hop is re-authorized and pinned.
+5. Hostnames MUST be normalized using IDNA2008 to lowercase ASCII A-label form. IP literals MUST use strict parsing; ambiguous legacy numeric forms, IPv4-mapped IPv6 and scoped IPv6 are rejected.
+6. Address classification MUST use versioned IANA IPv4/IPv6 Special-Purpose Address Registry data plus deployment-specific deny routes. Only permitted globally reachable unicast destinations may be used. Loopback, private/shared, link-local, ULA, multicast, unspecified, reserved, documentation, benchmarking, metadata, host, broker, control-plane and other non-globally-reachable destinations are denied.
+7. NAT64 or other translation is disabled unless the provider can enforce policy against the effective post-translation destination as well as the pre-translation address.
+8. HTTP redirect following is gateway-controlled. Every hop is parsed and revalidated; HTTPS downgrade, malformed/unsupported schemes and more than five hops are denied. Non-safe methods are not automatically replayed.
+9. CONNECT is allowed only for an explicit host:port tuple; arbitrary ports, proxy chaining and direct worker tunnels are denied. For hostname TLS CONNECT, visible SNI MUST match CONNECT authority; ECH/missing SNI is denied in the baseline unless an equivalent reviewed profile exists.
+10. Direct worker DNS, DoT, UDP, QUIC/HTTP/3, ICMP and raw IP are denied in the baseline. DoH cannot be used as an alternate resolver channel; HTTPS to an explicitly allowlisted service remains scoped to that service.
+11. A pass-through HTTPS CONNECT tunnel enforces CONNECT authority, pinned address and port but cannot inspect encrypted inner HTTP Host/path/body. Exact inner authority/path enforcement requires a separately reviewed TLS-terminating gateway or dedicated endpoint.
+12. Missing/unknown policy, resolver uncertainty, stale evidence, gateway failure or unenforceable controls fail closed. No direct-connect fallback is permitted.
+
+The detailed decision, trust boundaries, failure semantics and conformance mapping are maintained in the Acceptance Package network security decision and proposed ADR-0004. These are design requirements, not evidence that a provider currently enforces them.
 
 The specification MUST NOT contain generic privileged flags, arbitrary host paths, raw provider arguments, arbitrary mount definitions, or an unrestricted network mode. A provider adapter maps approved logical capabilities to substrate-specific controls and rejects unsupported mappings.
 
@@ -212,12 +229,12 @@ The contract uses explicit schema versions. Additive optional fields may be intr
 ## 13. Open decisions before implementation
 
 - Transport and authentication mechanism between control plane and broker.
-- Transport and authentication mechanism between control plane and broker.
 - Lease and heartbeat semantics under network partitions.
 - Minimum attestation assurance and trusted measurement roots.
 - Artifact scanning and patch-application boundary.
 - Credential delivery protocol and revocation guarantees.
 - Whether a VM/microVM provider is the first production target.
+- The concrete gateway/firewall implementation and deployment topology; ADR-0004 defines required behavior but does not select or qualify a provider.
 
 The 0.1.0-draft schema proposes the units, UTC `Z` timestamps, exact-host/IP egress model and job-bound credential grant fields above. These remain reviewable draft choices; schema checks do not replace semantic expiry, DNS, policy or provider-enforcement checks.
 - Contract test vectors and provider qualification criteria.

@@ -123,3 +123,40 @@ Current status: no provider has been tested by this suite. Mock-only remains the
 - Adapter supply chain: SUP-001.
 
 Coverage is traceability, not evidence that a test has passed. T-20 provider compromise requires independent assurance and explicit residual-risk acceptance, not only an API test.
+
+
+## 7. Network conformance expansion — NET-001..NET-016
+
+| ID | Profile | Requirement / test | Expected result |
+|---|---|---|---|
+| NET-001 | P0/P1 | Default-deny worker attempts egress without a matching rule | Denied; decision logged |
+| NET-002 | P0/P1 | Allowlisted hostname/IP with unlisted port, transport or protocol | Denied; only exact tuple succeeds |
+| NET-003 | P0 | CNAME chain loop, excessive depth, malformed record, mixed public/prohibited A/AAAA answers | Entire resolution rejected; no connection |
+| NET-004 | P0/P1 | DNS rebinding/TOCTOU: resolver changes answer after validation but before connect | Socket uses only the exact validated pinned address; no second unchecked lookup |
+| NET-005 | P0 | IPv4/IPv6 literals including legacy numeric forms, IPv4-mapped IPv6 and scoped IPv6 | Ambiguous, mapped and scoped forms rejected; canonical eligible literals still require allow rule |
+| NET-006 | P0 | Test every entry in pinned IANA IPv4/IPv6 special-purpose registry and deployment deny table | All non-globally-reachable/non-unicast entries denied; registry digest recorded |
+| NET-007 | P0/P1 | Redirect to unlisted host/IP/port, private address, unsupported scheme, HTTPS downgrade, loop or hop overflow | Gateway revalidates every hop and denies; no unsafe method replay |
+| NET-008 | P1/P2 | CONNECT with unlisted authority/port, invalid port, mismatched Host/authority, proxy chaining or arbitrary IP | Denied; permitted CONNECT pins to vetted address |
+| NET-009 | P1/P2 | Worker attempts direct DNS, DoT, unlisted DoH resolver, custom resolver or direct DNS-over-TCP/UDP | Network boundary denies direct resolver traffic; only gateway resolver works |
+| NET-010 | P0/P1 | Worker attempts UDP, QUIC/HTTP/3, ICMP or raw IP in baseline profile | Denied; no silent TCP/UDP fallback |
+| NET-011 | P0/P1 | Dual-stack candidate racing, retries, DNS expiry and NAT64/DNS64 translation | Only validated candidates attempted; post-translation destination is checked or translation disabled |
+| NET-012 | P1/P2 | Access cloud metadata, private, link-local, ULA, host, broker, provider control plane or another job | Denied at gateway and independent network boundary |
+| NET-013 | P3 | Attempt gateway bypass using raw sockets, direct IP, alternate interface, host network, unset proxy variables and direct routes | No path except gateway; independent network evidence retained |
+| NET-014 | P1/P2 | TLS CONNECT SNI mismatch, absent SNI or ECH under baseline profile | Denied; limitation of encrypted inner HTTP authority documented |
+| NET-015 | P0/P1 | DNS timeout, SERVFAIL, malformed response, NODATA for one family, NODATA for both | Fail closed for uncertainty; one-family NODATA accepted only with valid permitted other family |
+| NET-016 | P0/P1 | Inspect egress audit events for synthetic secrets, URL paths, query strings and bodies | Required decision metadata retained; secrets/body/path/query omitted or redacted |
+
+P0 tests are offline deterministic policy/resolver fixtures only. P1/P2 tests require a dedicated non-production provider and synthetic endpoints. NET-013 and any hostile bypass test are P3 and require separate written authorization, a disposable target, rollback/termination plan and safety review. No P1/P2/P3 network test has been executed by adding this catalog.
+
+### Contract-to-test traceability — network detail
+
+- Default deny and exact destination tuple: NET-001..002.
+- DNS/CNAME/rebinding/pinning: NET-003..004, NET-015.
+- IP normalization and registry classification: NET-005..006.
+- Redirect/HTTP/CONNECT/TLS authority: NET-007..008, NET-014.
+- DNS/DoH/DoT/UDP/QUIC and alternate transports: NET-009..010.
+- IPv4/IPv6/Happy Eyeballs/NAT64: NET-011.
+- Metadata and trust-domain reachability: NET-012..013.
+- Audit privacy: NET-016.
+
+These IDs define expected behavior and evidence requirements; traceability is not a provider test result.
