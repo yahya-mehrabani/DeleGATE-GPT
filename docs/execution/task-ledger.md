@@ -43,7 +43,7 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 | ID | Phase | Task | Status | Evidence / blocker |
 |---|---:|---|---|---|
 | P2A-01 | 2A | Establish controlled, auditable Acceptance Package and gate | PASSED (scaffold only) | Acceptance package exists; no acceptance implied |
-| P2A-02 | 2A | Implement strict parser tests | PASSED (unit implementation/CI) | 47 unit tests passed on Python 3.11/3.12/3.13; CI run 48272627283. Default limits remain provisional and require review before formal acceptance |
+| P2A-02 | 2A | Implement strict parser tests | PASSED (unit implementation/CI) | 49 unit tests passed on Python 3.11/3.12/3.13; CI run 48272627283. Default limits remain provisional and require review before formal acceptance |
 | P2A-03 | 2A | Verify RFC 8785 JCS and cross-implementation SHA-256 interoperability | NOT_STARTED | No implementation/vector run recorded |
 | P2A-04 | 2A | Decide DNS, redirect, IPv4/IPv6, private/link-local and metadata-access semantics | BLOCKED | Network decision open |
 | P2A-05 | 2A | Reconcile lease, retry, attempt identity, idempotency, state and termination semantics | NOT_STARTED | Detailed semantic review and tests pending |
