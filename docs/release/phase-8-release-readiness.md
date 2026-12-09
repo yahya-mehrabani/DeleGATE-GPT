@@ -1,0 +1,26 @@
+# Phase 8 — Release readiness
+
+**Status: NOT READY.**
+
+| Gate | Result | Evidence |
+|---|---|---|
+| Functional acceptance | Incomplete | Mock no-op and policy checks only |
+| Security/isolation | BLOCKED | No target runtime/isolation tests |
+| Reliability/recovery | BLOCKED | No supervisor/cancel/restart/reap |
+| Performance/resource bounds | NOT TESTED | No worker runtime |
+| Supply chain/licensing | CONDITIONAL | No runtime deps; audit incomplete |
+| Data lifecycle/privacy | BLOCKED | No persistence/retention |
+| Packaging/install/upgrade/rollback | Incomplete | Package metadata; clean install not tested |
+| Observability/operator docs | Incomplete | Minimal event model and draft docs |
+| Usability/first run | Incomplete | Mock CLI only |
+
+| Configuration | Status |
+|---|---|
+| Assistant Python 3.13 test environment | 8 unit tests passed; not product support |
+| GitHub Actions Python 3.11/3.12/3.13 | CI passed |
+| GitHub Codespaces | Unknown / untested |
+| Linux/WSL2/macOS/Windows target | Unknown / untested |
+| Claude Code / Codex / Antigravity | Unknown / untested |
+| Docker Rootless/seccomp | Documentary only; not tested with DeleGATE |
+
+No release/deployment. No production-readiness or security-certification claim.
