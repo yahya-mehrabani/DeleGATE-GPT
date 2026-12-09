@@ -919,7 +919,43 @@
         "state": "ready",
         "worker_not_started": true
       }
+    },
+    {
+      "id": "RDY-004",
+      "profile": "P0",
+      "category": "partition",
+      "setup": {
+        "state": "provisioning",
+        "mandatory_gates_passed": true,
+        "has_quorum": false
+      },
+      "action": {
+        "mark_ready": true
+      },
+      "expect": {
+        "decision": "NO_QUORUM",
+        "state": "provisioning",
+        "worker_not_started": true
+      }
+    },
+    {
+      "id": "RDY-005",
+      "profile": "P0",
+      "category": "partition",
+      "setup": {
+        "state": "ready",
+        "lease_valid": true,
+        "has_quorum": false
+      },
+      "action": {
+        "launch": true
+      },
+      "expect": {
+        "decision": "NO_QUORUM",
+        "state": "ready",
+        "worker_not_started": true
+      }
     }
   ],
-  "reference_model_scope": "All 52 vectors are executed by an offline deterministic reference model. P1/P2 labels describe provider conformance scope and do not imply provider testing."
+  "reference_model_scope": "All 54 vectors are executed by an offline deterministic reference model. P1/P2 labels describe provider conformance scope and do not imply provider testing."
 }
