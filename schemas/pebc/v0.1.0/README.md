@@ -36,3 +36,10 @@ Schema validation does not enforce principal binding, lease monotonicity, retry 
 ## Independent lifecycle review
 
 The lifecycle review is in docs/architecture/lifecycle-independent-review.md. It found CONDITIONAL FAIL / REMEDIATION REQUIRED for baseline fc5cd0c. New lifecycle vectors include broker epoch fencing, provider create idempotency, cancellation/retry races, heartbeat monitor epochs and termination evidence. Current CI checks schema and fixture integrity; it does not execute broker/provider lifecycle behavior.
+
+
+## P2A-05B executable reference model
+
+The runtime-independent semantic model is in `src/delegate/lifecycle_reference.py`. The 54 lifecycle expected-outcome vectors are executed by `scripts/run-lifecycle-reference-model.py` and covered by `tests/test_lifecycle_reference.py`.
+
+CI PASS means offline deterministic model behavior matches the fixtures. It does not execute provider APIs or prove quorum storage, real provider fencing, cryptographic attestation, cleanup or process termination. P1/P2 conformance remains NOT RUN.

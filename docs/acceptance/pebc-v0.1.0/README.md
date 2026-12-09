@@ -29,7 +29,9 @@ This directory is the controlled evidence bundle for formal acceptance of PEBC, 
 - JCS vectors: `schemas/pebc/v0.1.0/jcs-vectors.json`
 - Network P0 fixtures: `schemas/pebc/v0.1.0/network-test-vectors.json` (design fixtures; no provider enforcement execution)
 - Lifecycle semantics: `docs/architecture/lifecycle-semantics.md`
-- Lifecycle fixtures: `schemas/pebc/v0.1.0/lifecycle-test-vectors.json` (P0 integrity only; no provider execution)
+- Lifecycle fixtures: `schemas/pebc/v0.1.0/lifecycle-test-vectors.json` (54/54 pass in offline reference model; P1/P2 provider tests not run)
+- Lifecycle reference model: `docs/architecture/lifecycle-reference-model.md`
+- Independent lifecycle review: `docs/architecture/lifecycle-independent-review.md` (baseline CONDITIONAL FAIL; human re-review pending)
 - Conformance catalog: `docs/architecture/provider-conformance-suite.md`
 - Threat model: `docs/security/threat-model-execution.md`
 - Cross-artifact review: `docs/architecture/cross-artifact-review.md`
@@ -52,3 +54,8 @@ Python Interface remains NOT STARTED and gated. Real worker dispatch remains DEN
 ## Lifecycle review status
 
 The independent lifecycle review of baseline fc5cd0c is recorded in docs/architecture/lifecycle-independent-review.md. It found 3 Critical, 4 High and 1 Medium findings. Proposed contract/schema/vector amendments are recorded, but P2A-05 remains IN_PROGRESS pending deterministic reference-model tests, further independent review and P1/P2 provider failure-injection.
+
+
+## P2A-05B reference-model result
+
+The deterministic offline model executed all 54 lifecycle vectors successfully. Final CI [48332640998](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48332640998) passed 8/8 jobs and 111 unit tests on Python 3.11, 3.12 and 3.13. This is model-level semantic evidence only; it does not prove provider enforcement, a distributed quorum store, real termination or production readiness. P2A-05 and the package gate remain open/blocked pending independent human review, P1/P2 provider evidence, topology and risk/approval closure.

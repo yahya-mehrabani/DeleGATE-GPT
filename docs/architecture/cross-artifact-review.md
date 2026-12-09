@@ -55,3 +55,10 @@ The review of baseline fc5cd0c found CONDITIONAL FAIL / REMEDIATION REQUIRED:
 - Medium: retry-policy cross-field constraints.
 
 The current draft defines proposed normative remediation and adds IDE-008, ATT-003, REC-004, LEA-005/006, CAN-006/007, HBT-003/004, TERM-001..003 and STA-004/RET-004. These vectors remain expected outcomes until executed by a deterministic reference model. P1/P2 provider failure-injection remains NOT RUN. The review is a separate document-level pass, not an independent human security approval.
+
+
+## P2A-05B — executable lifecycle reference model
+
+The offline reference model and runner are committed at `src/delegate/lifecycle_reference.py` and `scripts/run-lifecycle-reference-model.py`. All 54 vectors pass, with focused tests for state-version CAS arbitration, broker epoch/quorum loss, provider-create replay, lease expiry, heartbeat replay, termination evidence and readiness/lease-before-launch.
+
+Final CI evidence: [48332640998](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48332640998), 8/8 jobs passed, 111 unit tests per Python version. This is model-level evidence only. Independent human re-review and P1/P2 provider testing remain outstanding; P2A-05 and P2A-GATE are not passed.

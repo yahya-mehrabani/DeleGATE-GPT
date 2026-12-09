@@ -118,29 +118,28 @@ Per-vector digests, byte lengths and full canonical UTF-8 hex/Base64 are recorde
 - **Acceptance:** independent security review and formal ADR/PEBC approval remain pending; P2A-GATE remains BLOCKED.
 
 
-## P2A-05 lifecycle fixture validation
 
-- Lifecycle semantic baseline: docs/architecture/lifecycle-semantics.md.
-- Contract and schema changes: retry_policy is part of immutable Job Spec; lease renewal is attempt-bound and duration-based; heartbeat is a distinct provider-monitor message; status includes attempt/lease/heartbeat metadata and retry_wait/cancelling states.
-- Lifecycle expected-outcome fixtures: 21 vectors covering idempotency, attempt identity, retry, lease, heartbeat, cancellation, state transitions, cleanup and reconciliation.
-- CI run: [48288961455](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48288961455) — lifecycle fixture integrity passed; Python unit tests, Python JSON Schema, Ajv 2020-12 and JCS parity also passed.
-- Important limitation: fixture-integrity CI checks structure and unique IDs only. It does not execute lifecycle semantics, a broker, provider, worker, cancellation, termination or cleanup. P1/P2 conformance remains NOT RUN.
+## P2A-05B executable lifecycle reference model — PASS (offline semantic scope)
 
+- Model: `src/delegate/lifecycle_reference.py`
+- Fixture runner: `scripts/run-lifecycle-reference-model.py`
+- Unit tests: `tests/test_lifecycle_reference.py`
+- Vectors: `schemas/pebc/v0.1.0/lifecycle-test-vectors.json`
+- Source commit: `ba4eb912d8ce4d942cd881c53344362aab77a336`
+- CI: [48332640998](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48332640998)
+- Workflow: **8/8 jobs PASS**.
+- Reference-model runner: **54/54 vectors PASS** (P0=46, P1=1, P2=7; P1/P2 labels do not imply provider testing).
+- Unit test matrix: **111 passed** on Python 3.11, **111 passed** on Python 3.12 and **111 passed** on Python 3.13.
+- Schema validators: Python jsonschema PASS; Ajv 2020-12 PASS.
+- JCS canonical-byte and SHA-256 parity: PASS.
+- Lifecycle fixture integrity: 54 unique vectors with valid profile values.
 
-## P2A-05 independent lifecycle review status
+### Coverage
 
-The independent lifecycle review of baseline fc5cd0c is recorded in docs/architecture/lifecycle-independent-review.md. It found CONDITIONAL FAIL / REMEDIATION REQUIRED (3 Critical, 4 High, 1 Medium findings). The draft contract and schema now include proposed fencing, provider-side idempotency, cancellation arbitration and termination evidence semantics. The additional LCR vectors are expected outcomes only. This file records CI and design evidence, not provider security qualification.
+Principal-scoped idempotency, operation-body replay conflicts, concurrent duplicate admission, attempt identity, provider-create replay, retry allowlists/backoff, quorum/epoch/lease/cancellation fencing, readiness gates, lease-before-launch, heartbeat monitor epochs/replay, retry/cancellation CAS arbitration, termination evidence, cleanup/quarantine and reconciliation after response loss.
 
+### Explicit limitations
 
-## P2A-05 lifecycle review and schema CI — PASS (structural validation only)
+The reference model is pure Python and in-memory. Its lock serializes operations only inside one process; it does not prove durable database linearizability, a production transactional outbox, broker split-brain prevention, provider-side fencing, external provider idempotency, attestation authenticity or actual process/resource termination. No provider API, network endpoint, broker service, worker, container or VM was called or started. P1/P2 provider failure-injection remains **NOT RUN**.
 
-- Source commit: d5de07221c152f8ee76756e85d6ce07d449611af
-- CI run: [48315497387](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48315497387)
-- Workflow conclusion: SUCCESS — 7/7 jobs.
-- Python unit matrix: 51 passed on Python 3.11, 51 passed on Python 3.12, 51 passed on Python 3.13.
-- JSON Schema: Python jsonschema PASS; Ajv 2020-12 PASS.
-- JCS Python/Node canonical byte and SHA-256 parity: PASS.
-- Lifecycle fixture integrity: PASS — 35 vectors, unique IDs and allowed profile values.
-- The CI run validates the revised schema and fixture structure. It does NOT run the lifecycle reference model (not yet implemented), a broker, a provider, lease partition/failover, retry/cancellation race, heartbeat authentication, termination proof or cleanup. P1/P2 provider conformance remains NOT RUN.
-
-The first review commit exposed Ajv strict-mode typing errors in the new retry-policy conditionals. Explicit array/numeric types were added in follow-up schema commits; the final run above passed both independent validators. This records the corrected final outcome rather than hiding the intermediate failures.
+**Gate effect:** P2A-05B passes at the offline reference-model level. P2A-05 remains IN_PROGRESS pending independent human re-review and provider-specific P1/P2 tests. P2A-GATE remains BLOCKED.

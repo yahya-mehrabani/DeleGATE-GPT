@@ -11,7 +11,7 @@ The baseline tree contained only README.md and LICENSE. No source, package stack
 | 0 | Repository discovery/bootstrap | PASSED for available read-only discovery; one untracked item remains unidentified |
 | 1 | Research and three Track syntheses | CONDITIONAL: partial documentary research; 33 expected reports absent |
 | 2 | Architecture/contracts/threat model | IN PROGRESS: design artifacts drafted; formal acceptance delegated to Phase 2A |
-| 2A | PEBC Security Hardening & Formal Acceptance | BLOCKED: ADR-0004 approved; P2A-05 lifecycle review CONDITIONAL FAIL; reference model, provider evidence, topology, risk ownership and package sign-off pending |
+| 2A | PEBC Security Hardening & Formal Acceptance | BLOCKED: P2A-05B offline reference model passes; independent human re-review, P1/P2 provider evidence, topology, risk ownership and package sign-off pending |
 | 3 | Execution/isolation foundation | BLOCKED for real workers; mock-only |
 | 4 | Diagnostics/evidence registry | PARTIAL: target report and Docker metadata reviewed; persistence pending |
 | 5 | Delegation MVP | PARTIAL: mock DAG only |
@@ -39,3 +39,10 @@ P2A-04 is recorded as an accepted architecture decision in ADR-0004 and the Acce
 
 
 P2A-05 Independent Lifecycle Semantics Review: baseline fc5cd0c received CONDITIONAL FAIL with 3 Critical, 4 High and 1 Medium findings. Proposed amendments for broker fencing, provider idempotency, cancellation/retry arbitration, termination evidence, operation ID binding and monitor epochs are now in the contract/schema and 35 lifecycle fixtures. Final CI [48315497387](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48315497387) passed 7/7 jobs; 51 unit tests passed on each Python version, both schema validators and JCS passed, and lifecycle fixtures passed structural integrity. The P0 deterministic reference model and P1/P2 provider failure-injection remain NOT RUN. P2A-05 remains IN_PROGRESS / remediation required.
+
+
+## P2A-05B — Executable Lifecycle Reference Model
+
+The runtime-independent in-memory reference model is implemented in `src/delegate/lifecycle_reference.py`. All 54 lifecycle vectors execute through `scripts/run-lifecycle-reference-model.py`; focused tests cover CAS race arbitration, broker epoch/quorum fencing, provider-create replay, lease expiry, heartbeat replay, termination evidence and readiness/lease-before-launch.
+
+CI [48332640998](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48332640998) passed 8/8 jobs and 111 unit tests on Python 3.11, 3.12 and 3.13. This does not implement a broker, durable store, provider adapter or real execution. The original review remains CONDITIONAL FAIL pending Independent Human Review and P1/P2 provider failure-injection.

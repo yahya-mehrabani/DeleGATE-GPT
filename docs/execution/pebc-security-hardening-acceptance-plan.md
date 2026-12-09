@@ -59,7 +59,7 @@ The conformance catalog now maps NET-001..NET-016 to P0/P1/P2/P3 test profiles. 
 
 ### WS-4 — Lifecycle and identity semantics (P0/P1)
 
-P2A-05 draft is now recorded in docs/architecture/lifecycle-semantics.md, the PEBC contract, schema, conformance catalog and 21 deterministic expected-outcome fixtures. CI checks fixture integrity only; no provider lifecycle behavior is executed. Reconcile principal-scoped idempotency, same-key/different-spec behavior, concurrent submissions, job/attempt identity, bounded retries, lease/expiry/clock skew, heartbeat and reconciliation, state transitions, cancellation versus confirmed termination, idempotent close/cleanup, quarantine and credential revocation. Every rule maps to stable conformance IDs.
+P2A-05 semantics are recorded in the PEBC lifecycle contract/schema. P2A-05B adds a runtime-independent in-memory reference model, 54 executable expected-outcome vectors and focused race/boundary tests. CI proves the model and vector results only; no provider lifecycle behavior is executed. Independent human re-review and P1/P2 provider failure-injection remain required.
 
 ### WS-5 — Named risk ownership (P1)
 
@@ -118,3 +118,8 @@ Controlled artifacts are maintained under `docs/acceptance/pebc-v0.1.0/`:
 ## 7. Current status
 
 **BLOCKED.** P2A-02 strict parser unit tests passed in CI run [48272627283](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272627283). P2A-03 passed 9/9 golden vectors with exact cross-implementation canonical-byte and SHA-256 parity in CI run [48277936065](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48277936065); evidence artifact [16270985824](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48277936065/artifacts/16270985824). Network decision ADR-0004 is accepted. P2A-05 lifecycle semantics are drafted but require independent review. Topology-specific assurance, named owners/dates and digest-pinned package acceptance remain incomplete. Network semantics, topology-specific assurance, named owners/dates and formal acceptance remain incomplete.
+
+
+## P2A-05B result
+
+The offline lifecycle reference model passes all 54 vectors. CI run [48332640998](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48332640998) passed 8/8 jobs; 111 tests passed on Python 3.11, 3.12 and 3.13. P2A-05 remains IN_PROGRESS pending independent human re-review and provider-specific tests; P2A-GATE remains BLOCKED.

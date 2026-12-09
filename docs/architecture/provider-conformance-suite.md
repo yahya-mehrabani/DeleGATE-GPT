@@ -211,3 +211,14 @@ Machine-readable expected-outcome fixtures are in schemas/pebc/v0.1.0/lifecycle-
 | RET-004 | P1/P2 | Provider lacks create idempotency and stable attempt lookup | Provider not qualified; ambiguous create remains quarantined |
 
 P0 vectors are expected-outcome definitions until a deterministic reference model executes them. P1/P2 require a provider implementation and disposable failure-injection target. No real provider test is implied by these rows.
+
+
+## 10. P2A-05B offline lifecycle reference-model coverage
+
+The reference implementation `src/delegate/lifecycle_reference.py` executes all 54 lifecycle vectors through `scripts/run-lifecycle-reference-model.py`; the same fixtures are parametrized in `tests/test_lifecycle_reference.py`.
+
+The model covers principal-scoped idempotency, attempt identity, provider create replay, retry policy and backoff, quorum/epoch/lease/cancellation fencing, readiness gates, heartbeat monitor epochs, Retry/Cancellation CAS arbitration, termination evidence, cleanup/quarantine and reconciliation.
+
+CI [48332640998](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48332640998) passed 8/8 jobs; 54/54 vectors passed; 111 unit tests passed on Python 3.11/3.12/3.13.
+
+**Conformance boundary:** offline P1/P2-labelled vector simulation is not an external provider result. The in-memory lock does not prove distributed database linearizability or fencing, and the model does not call provider APIs. Provider P1/P2 failure-injection remains NOT RUN.

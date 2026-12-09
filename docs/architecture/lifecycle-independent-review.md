@@ -121,3 +121,23 @@ The following proposed text/schema changes are now recorded in the PEBC lifecycl
 **CI:** final schema/vector/Unit/JCS run [48315497387](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48315497387) passed 7/7 jobs; 51 unit tests passed on each Python version; both JSON Schema validators passed; 35 lifecycle fixtures passed structural integrity checks.
 
 **Decision remains CONDITIONAL FAIL / REMEDIATION REQUIRED:** new requirements are currently normative draft text and fixture definitions. The deterministic P0 reference model is not implemented/executed; P1/P2 provider tests are not run; a separate human reviewer has not signed this lifecycle review. No provider qualification or dispatch approval follows from green CI.
+
+
+## P2A-05B follow-up — offline reference-model evidence
+
+The baseline review result above remains **CONDITIONAL FAIL** as a record of the reviewed baseline `fc5cd0c`. Subsequent draft remediation and an executable offline model are now committed.
+
+CI [48332640998](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48332640998) passed 8/8 jobs. The reference runner passed 54/54 vectors (P0=46, P1=1, P2=7); the unit matrix passed 111 tests on each of Python 3.11, 3.12 and 3.13.
+
+| Finding | Offline model coverage now present | Remaining closure evidence |
+|---|---|---|
+| LCR-001 | Broker epoch, lease generation, quorum-loss denial and stale-command checks | Durable consensus store and real provider fencing / split-brain failure injection |
+| LCR-002 | Provider create replay by attempt ID/request digest and lost-response reconciliation | Provider duplicate-create and crash-window tests |
+| LCR-003 | State-version CAS race test for retry vs cancellation; cancellation-generation fencing | Distributed outbox race and provider-side cancellation/start failure injection |
+| LCR-004 | Attempt/resource-generation-bound termination predicate; eventual-consistency rejection rules | Provider-specific authenticated termination proof and consistency tests |
+| LCR-005 | Operation ID/body digest replay and conflict checks | Authenticated transport principal integration |
+| LCR-006 | Monitor epoch, sequence and payload-digest replay checks | Provider monitor authentication / restart testing |
+| LCR-007 | Explicit readiness, lease-before-launch, retry-wait deadline and transition checks | API consumer/provider conformance |
+| LCR-008 | Deterministic backoff bounds and invalid ordering test | Full Job Spec cross-field semantic validator in the production ingress path |
+
+**Disposition:** the offline model gives executable P0 evidence for the stated semantic rules, but LCR-001..008 are not formally closed. The lock is process-local, external operations are simulated, and provider evidence is represented as model input rather than verified against a trust root. A separate Independent Human Review of the revised artifacts and P1/P2 provider testing are mandatory before P2A-05 can be passed.

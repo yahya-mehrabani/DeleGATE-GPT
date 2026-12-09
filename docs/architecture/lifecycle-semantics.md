@@ -97,3 +97,32 @@ Heartbeat schema includes monitor_epoch. job_status exposes broker_epoch, lease_
 The review adds IDE-008, ATT-003, REC-004, CAN-006..007, LEA-005..006, HBT-003..004, TERM-001..003 and STA-004/RET-004. Their JSON fixtures define expected outcomes only. P0 reference-model tests must be added before the design review can pass; P1/P2 provider tests remain NOT RUN.
 
 Open implementation-profile decisions remain: transport identity format; quorum store and epoch issuance; provider enforcement of fencing; idempotent create/start and authoritative lookup; heartbeat monitor identity/epoch lifecycle; provider-specific termination proof and consistency guarantees; lease duration/clock-drift margins; cleanup/revocation guarantees. An unsupported or unproven mandatory control blocks provider qualification and real dispatch.
+
+
+## 10. P2A-05B — Executable Lifecycle Reference Model
+
+- Implementation: `src/delegate/lifecycle_reference.py`
+- Runner: `scripts/run-lifecycle-reference-model.py`
+- Tests: `tests/test_lifecycle_reference.py`
+- Fixtures: `schemas/pebc/v0.1.0/lifecycle-test-vectors.json`
+- CI: [48332640998](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48332640998)
+- Result: **54/54 vectors PASS; 8/8 CI jobs PASS; 111 tests PASS on each of Python 3.11, 3.12 and 3.13.**
+
+The model executes principal-scoped idempotency, job/attempt identity, provider-create replay, retry eligibility/backoff, lease expiry/renewal, broker epoch/quorum fencing, cancellation-generation fencing, heartbeat monitor epochs, retry/cancellation state-version arbitration, termination evidence acceptance, cleanup/quarantine and reconciliation.
+
+### Readiness and launch invariant
+
+A worker launch is modeled as legal only after all of the following hold for the same active attempt:
+1. Provider resource creation is recorded.
+2. Mandatory pre-start gates pass and the Job transitions from `provisioning` to `ready`.
+3. An attempt-bound lease verifier is issued.
+4. Launch arrives before lease expiry.
+5. The broker still has quorum and the attempt remains active.
+
+The model refuses readiness or launch without quorum. Lease authority is an injected logical tick, not wall-clock time.
+
+### Interpretation
+
+P2A-05B **passes at the offline reference-model level**. This does not mark P2A-05 formally passed. The reference model is in-memory and uses a process-local lock. It does not prove a distributed store is linearizable, an outbox survives crashes, provider fencing is enforced, provider idempotency exists, termination evidence is cryptographically authentic, or a real process/resource has stopped.
+
+The P1/P2 labels on seven vectors preserve provider-conformance classification; executing them against the offline model is not P1/P2 provider testing. Independent human re-review and provider-specific failure-injection remain required.
