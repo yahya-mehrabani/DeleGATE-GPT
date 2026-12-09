@@ -159,7 +159,7 @@ A Job is the immutable caller-visible request. An Attempt is one concrete provid
 - Immutable retry_policy contains max_attempts (1..5), retryable failure-code allowlist, initial/max delay and multiplier in thousandths. Default is one attempt and no retry.
 - Retry requires an allowlisted failure, remaining attempt budget, unexpired job deadline, policy re-approval of the same spec digest, confirmed termination, credential revocation and successful prior-attempt cleanup.
 - Never retry auth/authz/schema/policy failures, unsupported requirements, isolation/evidence failures, cancellation, idempotency conflict, ambiguous outcome, unconfirmed termination, cleanup or credential-revocation failures. Timeout is retryable only if explicitly allowlisted and termination is confirmed.
-- Backoff is deterministic: min(initial * multiplier^(attempt_number-1), max), multiplier in milli-units, rounded up to whole seconds. No implicit jitter in v0.1.0.
+- Backoff is deterministic: min(initial * (multiplier_milli / 1000)^(attempt_number-1), max), multiplier in milli-units, rounded up to whole seconds. No implicit jitter in v0.1.0.
 - Retries preserve job_id, idempotency_key and spec_digest but create a new attempt_id. Prior attempt records, artifacts and evidence remain immutable.
 
 ### 6.3 Lease and heartbeat

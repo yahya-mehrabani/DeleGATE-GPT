@@ -1045,7 +1045,8 @@
             "ARTIFACT_REJECTED",
             "COLLECTION_FAILED",
             "CLEANUP_FAILED",
-            "INTERNAL_ERROR"
+            "INTERNAL_ERROR",
+            "IDEMPOTENCY_CONFLICT"
           ]
         },
         "retryable": {

@@ -18,3 +18,16 @@ Schema validates structure/local constraints only. It does not prove policy appr
 Proposed offline network policy fixtures are in network-test-vectors.json; they are not executed test evidence. NET-001..NET-016 are specified in the provider conformance suite. No provider or network enforcement has been tested.
 
 Version 0.1.0-draft is not accepted. Changes to permission defaults, lifecycle guarantees, evidence meaning, identity or resource enforcement require renewed review.
+
+
+## P2A-05 lifecycle draft additions
+
+The draft schema now includes:
+- mandatory immutable retry_policy in each Job Spec;
+- retry_wait and cancelling Job states;
+- attempt_number, lease_generation and last_heartbeat_at status fields;
+- attempt-bound lease renewal using renewal_id and requested_duration_seconds (broker computes expiry);
+- a heartbeat message for authenticated provider-monitor observations;
+- IDEMPOTENCY_CONFLICT as a typed problem code.
+
+Schema validation does not enforce principal binding, lease monotonicity, retry eligibility, heartbeat authenticity or transition legality. Those remain semantic/provider obligations.
