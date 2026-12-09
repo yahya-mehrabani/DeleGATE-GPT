@@ -644,7 +644,8 @@
               "if": {
                 "properties": {
                   "max_attempts": {
-                    "minimum": 2
+                    "minimum": 2,
+                    "type": "integer"
                   }
                 }
               },
