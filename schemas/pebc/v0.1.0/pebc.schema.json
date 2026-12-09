@@ -36,6 +36,9 @@
     },
     {
       "$ref": "#/$defs/close_job_request"
+    },
+    {
+      "$ref": "#/$defs/heartbeat_request"
     }
   ],
   "$defs": {
@@ -327,7 +330,8 @@
         "artifacts",
         "verification",
         "policy",
-        "provenance"
+        "provenance",
+        "retry_policy"
       ],
       "properties": {
         "schema_version": {
@@ -571,6 +575,53 @@
               "$ref": "#/$defs/opaque_id"
             }
           }
+        },
+        "retry_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_attempts",
+            "retryable_failure_codes",
+            "initial_backoff_seconds",
+            "max_backoff_seconds",
+            "backoff_multiplier_milli"
+          ],
+          "properties": {
+            "max_attempts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "retryable_failure_codes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "PROVIDER_UNAVAILABLE",
+                  "PROVISION_FAILED",
+                  "START_FAILED",
+                  "WORKER_FAILED",
+                  "DEADLINE_EXCEEDED"
+                ]
+              }
+            },
+            "initial_backoff_seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "max_backoff_seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            "backoff_multiplier_milli": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 10000
+            }
+          },
+          "description": "Immutable retry policy. Semantic validation requires an empty retry list when max_attempts is 1 and initial_backoff_seconds <= max_backoff_seconds."
         }
       }
     },
@@ -611,8 +662,10 @@
           "enum": [
             "accepted",
             "provisioning",
+            "retry_wait",
             "ready",
             "running",
+            "cancelling",
             "collecting",
             "completed",
             "rejected",
@@ -650,6 +703,17 @@
         },
         "error": {
           "$ref": "#/$defs/problem"
+        },
+        "attempt_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lease_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "last_heartbeat_at": {
+          "$ref": "#/$defs/timestamp"
         }
       }
     },
@@ -685,8 +749,10 @@
       "required": [
         "message_type",
         "job_id",
+        "attempt_id",
         "lease_token",
-        "requested_expires_at"
+        "renewal_id",
+        "requested_duration_seconds"
       ],
       "properties": {
         "message_type": {
@@ -695,14 +761,22 @@
         "job_id": {
           "$ref": "#/$defs/opaque_id"
         },
+        "attempt_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
         "lease_token": {
           "type": "string",
           "minLength": 32,
           "maxLength": 512,
           "writeOnly": true
         },
-        "requested_expires_at": {
-          "$ref": "#/$defs/timestamp"
+        "renewal_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "requested_duration_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
         }
       }
     },
@@ -1032,6 +1106,50 @@
           "$ref": "#/$defs/opaque_id"
         }
       }
+    },
+    "heartbeat_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "job_id",
+        "attempt_id",
+        "sequence",
+        "observed_at",
+        "health",
+        "provider_instance_id"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "heartbeat"
+        },
+        "job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "health": {
+          "enum": [
+            "healthy",
+            "unhealthy",
+            "stopping"
+          ]
+        },
+        "provider_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        }
+      },
+      "description": "Authenticated provider-monitor message; worker-originated messages are not authoritative."
     }
   }
 }

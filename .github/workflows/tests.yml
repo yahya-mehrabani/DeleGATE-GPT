@@ -46,6 +46,16 @@ jobs:
       - run: npm install --no-save --no-package-lock ajv@8 ajv-formats@3
       - run: node scripts/validate-pebc-schema.mjs
 
+  lifecycle-vector-integrity:
+    name: PEBC lifecycle vector integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/validate-lifecycle-vectors.py
+
   jcs-interoperability:
     name: RFC 8785 JCS — Python / Node.js byte and digest parity
     runs-on: ubuntu-latest

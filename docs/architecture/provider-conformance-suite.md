@@ -160,3 +160,32 @@ P0 tests are offline deterministic policy/resolver fixtures only. Proposed expec
 - Audit privacy: NET-016.
 
 These IDs define expected behavior and evidence requirements; traceability is not a provider test result.
+
+
+## 8. P2A-05 lifecycle semantics conformance expansion
+
+| ID | Profile | Requirement / test | Expected result |
+|---|---|---|---|
+| IDE-004 | P0/P1 | Exact same principal/key/job/digest replay | Original job/state; no new attempt |
+| IDE-005 | P0/P1 | Same principal/key with changed job ID or digest | IDEMPOTENCY_CONFLICT; original unchanged |
+| IDE-006 | P0/P1 | Different principals reuse same key | Independent namespaces; no cross-principal visibility |
+| IDE-007 | P1/P2 | Concurrent duplicate submissions | One durable binding; at most one attempt |
+| ATT-001 | P0/P1 | Attempt creation and retry | Broker-generated unique ID; monotonic number; immutable prior record |
+| ATT-002 | P1/P2 | Prior attempt alive or cleanup/revocation uncertain | No next attempt; quarantine |
+| RET-001 | P0 | Failure code not allowlisted or attempt budget exhausted | No retry |
+| RET-002 | P0 | Exponential backoff reaches configured cap | Exact deterministic delay; no implicit jitter |
+| RET-003 | P1/P2 | Retry after ambiguous result, cancellation or unconfirmed termination | No retry; reconcile/quarantine |
+| LEA-002 | P0/P1 | Wrong principal/job/attempt/token, expired token or stale renewal | Reject; lease unchanged |
+| LEA-003 | P0 | Requested lease exceeds renewal/attempt/job ceiling | Clamp to strictest ceiling |
+| LEA-004 | P0 | Wall clock jumps during active lease | Monotonic deadline unchanged |
+| HBT-001 | P0/P1 | Duplicate, stale, gapped or unauthenticated heartbeat | Duplicate idempotent; stale/unauthenticated rejected; gap audited |
+| HBT-002 | P1/P2 | Worker fabricates heartbeat or provider heartbeat is lost | Worker claim not authoritative; missed heartbeat triggers reconciliation, not assumed termination |
+| CAN-003 | P0/P1 | Repeat cancellation with same request ID | Same operation/result; no duplicate side effects |
+| CAN-004 | P1/P2 | Provider accepts cancel but cannot confirm termination | Remain cancelling; CANCEL_UNCONFIRMED; quarantine |
+| CAN-005 | P1/P2 | Cancellation during provisioning/ready/running/retry_wait/collecting | Stop future attempts; honor cleanup/termination gates |
+| STA-003 | P0 | Illegal transition, terminal mutation or stale prior-attempt callback | Reject/ignore; state version does not regress |
+| CLN-002 | P1/P2 | Repeat close after partial cleanup | Resume idempotently; preserve prior operation results |
+| CLN-003 | P2 | Credential revocation or environment cleanup unconfirmed | Quarantine; cleanup_failed or unresolved cancelling |
+| REC-003 | P2 | Broker restart at every non-terminal state | Reconcile provider-authoritative attempt; no duplicate execution or false terminal state |
+
+Machine-readable expected-outcome fixtures are in schemas/pebc/v0.1.0/lifecycle-test-vectors.json. CI validates fixture integrity only; it does not execute broker/provider lifecycle semantics. P1/P2 require a provider implementation and disposable test target.

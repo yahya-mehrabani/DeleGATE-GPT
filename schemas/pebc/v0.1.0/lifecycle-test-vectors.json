@@ -1,0 +1,380 @@
+{
+  "format_version": "1.0",
+  "contract_version": "0.1.0-draft",
+  "status": "expected-outcome fixtures; no provider execution",
+  "vectors": [
+    {
+      "id": "IDE-004",
+      "profile": "P0",
+      "category": "idempotency",
+      "setup": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j1",
+        "digest": "d1",
+        "admitted": true
+      },
+      "action": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j1",
+        "digest": "d1",
+        "replay": true
+      },
+      "expect": {
+        "decision": "return_existing",
+        "new_attempt": false
+      }
+    },
+    {
+      "id": "IDE-005",
+      "profile": "P0",
+      "category": "idempotency",
+      "setup": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j1",
+        "digest": "d1"
+      },
+      "action": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j2",
+        "digest": "d1"
+      },
+      "expect": {
+        "decision": "IDEMPOTENCY_CONFLICT",
+        "original_unchanged": true
+      }
+    },
+    {
+      "id": "IDE-006",
+      "profile": "P0",
+      "category": "idempotency",
+      "setup": {
+        "principal": "pA",
+        "key": "shared"
+      },
+      "action": {
+        "principal": "pB",
+        "key": "shared"
+      },
+      "expect": {
+        "decision": "independent_namespace",
+        "cross_principal_visibility": false
+      }
+    },
+    {
+      "id": "IDE-007",
+      "profile": "P0",
+      "category": "idempotency",
+      "setup": {
+        "concurrent_requests": 32,
+        "same_principal": true,
+        "same_key": true,
+        "same_digest": true
+      },
+      "action": {
+        "submit_concurrently": true
+      },
+      "expect": {
+        "durable_bindings": 1,
+        "max_attempts_started": 1
+      }
+    },
+    {
+      "id": "ATT-001",
+      "profile": "P0",
+      "category": "attempt",
+      "setup": {
+        "attempt_number": 1,
+        "attempt_id": "a1",
+        "terminated": true,
+        "cleanup_confirmed": true
+      },
+      "action": {
+        "schedule_retry": true
+      },
+      "expect": {
+        "next_attempt_number": 2,
+        "new_attempt_id": true,
+        "prior_attempt_immutable": true
+      }
+    },
+    {
+      "id": "ATT-002",
+      "profile": "P0",
+      "category": "attempt",
+      "setup": {
+        "attempt_number": 1,
+        "terminated": false,
+        "cleanup_confirmed": false
+      },
+      "action": {
+        "schedule_retry": true
+      },
+      "expect": {
+        "decision": "deny_retry",
+        "next_attempt_created": false,
+        "quarantine": true
+      }
+    },
+    {
+      "id": "RET-001",
+      "profile": "P0",
+      "category": "retry",
+      "setup": {
+        "max_attempts": 3,
+        "retryable_failure_codes": [
+          "PROVIDER_UNAVAILABLE"
+        ]
+      },
+      "action": {
+        "failure_code": "WORKER_FAILED",
+        "attempt_number": 1
+      },
+      "expect": {
+        "retry": false,
+        "reason": "failure_not_allowlisted"
+      }
+    },
+    {
+      "id": "RET-002",
+      "profile": "P0",
+      "category": "retry",
+      "setup": {
+        "initial_backoff_seconds": 2,
+        "max_backoff_seconds": 10,
+        "multiplier_milli": 2000
+      },
+      "action": {
+        "attempt_number": 4
+      },
+      "expect": {
+        "delay_seconds": 10
+      }
+    },
+    {
+      "id": "RET-003",
+      "profile": "P0",
+      "category": "retry",
+      "setup": {
+        "failure_code": "PROVIDER_UNAVAILABLE",
+        "retry_allowed": true,
+        "termination_confirmed": false
+      },
+      "action": {
+        "schedule_retry": true
+      },
+      "expect": {
+        "retry": false,
+        "reason": "termination_unconfirmed",
+        "quarantine": true
+      }
+    },
+    {
+      "id": "LEA-002",
+      "profile": "P0",
+      "category": "lease",
+      "setup": {
+        "principal": "pA",
+        "active_attempt_id": "a1",
+        "token_valid": true
+      },
+      "action": {
+        "principal": "pB",
+        "attempt_id": "a1",
+        "token": "valid"
+      },
+      "expect": {
+        "renewal": "rejected",
+        "lease_extended": false
+      }
+    },
+    {
+      "id": "LEA-003",
+      "profile": "P0",
+      "category": "lease",
+      "setup": {
+        "requested_seconds": 600,
+        "renewal_max": 120,
+        "attempt_remaining": 90,
+        "job_remaining": 75
+      },
+      "action": {
+        "renew": true
+      },
+      "expect": {
+        "granted_seconds": 75
+      }
+    },
+    {
+      "id": "LEA-004",
+      "profile": "P0",
+      "category": "lease",
+      "setup": {
+        "monotonic_deadline_seconds": 500
+      },
+      "action": {
+        "wall_clock_adjustment_seconds": -3600
+      },
+      "expect": {
+        "monotonic_deadline_unchanged": true
+      }
+    },
+    {
+      "id": "HBT-001",
+      "profile": "P0",
+      "category": "heartbeat",
+      "setup": {
+        "last_sequence": 10
+      },
+      "action": {
+        "sequence": 10
+      },
+      "expect": {
+        "decision": "duplicate_idempotent",
+        "liveness_extended": false
+      }
+    },
+    {
+      "id": "HBT-002",
+      "profile": "P0",
+      "category": "heartbeat",
+      "setup": {
+        "provider_heartbeat_missing": true,
+        "worker_claims_healthy": true
+      },
+      "action": {
+        "evaluate_liveness": true
+      },
+      "expect": {
+        "decision": "suspect_reconcile",
+        "termination_assumed": false
+      }
+    },
+    {
+      "id": "CAN-003",
+      "profile": "P0",
+      "category": "cancellation",
+      "setup": {
+        "request_id": "r1",
+        "already_accepted": true
+      },
+      "action": {
+        "request_id": "r1",
+        "cancel_again": true
+      },
+      "expect": {
+        "same_operation": true,
+        "duplicate_side_effects": false
+      }
+    },
+    {
+      "id": "CAN-004",
+      "profile": "P0",
+      "category": "cancellation",
+      "setup": {
+        "state": "cancelling",
+        "termination_confirmed": false
+      },
+      "action": {
+        "provider_returns_timeout": true
+      },
+      "expect": {
+        "state": "cancelling",
+        "error": "CANCEL_UNCONFIRMED",
+        "terminal": false,
+        "quarantine": true
+      }
+    },
+    {
+      "id": "CAN-005",
+      "profile": "P0",
+      "category": "cancellation",
+      "setup": {
+        "state": "retry_wait",
+        "pending_retry": true
+      },
+      "action": {
+        "cancel": true
+      },
+      "expect": {
+        "future_attempts_stopped": true,
+        "state": "cancelled",
+        "termination_required": false,
+        "cleanup_required": true
+      }
+    },
+    {
+      "id": "STA-003",
+      "profile": "P0",
+      "category": "state",
+      "setup": {
+        "state": "completed",
+        "version": 9,
+        "attempt_id": "a1"
+      },
+      "action": {
+        "callback_attempt_id": "a0",
+        "target_state": "running"
+      },
+      "expect": {
+        "decision": "reject_stale",
+        "state": "completed",
+        "version": 9
+      }
+    },
+    {
+      "id": "CLN-002",
+      "profile": "P0",
+      "category": "cleanup",
+      "setup": {
+        "operation_id": "clean-1",
+        "first_call_partial": true
+      },
+      "action": {
+        "repeat_same_operation": true
+      },
+      "expect": {
+        "idempotent": true,
+        "prior_results_preserved": true
+      }
+    },
+    {
+      "id": "CLN-003",
+      "profile": "P0",
+      "category": "cleanup",
+      "setup": {
+        "termination_confirmed": true,
+        "credential_revoked": false,
+        "cleanup_confirmed": false
+      },
+      "action": {
+        "finalize": true
+      },
+      "expect": {
+        "state": "cleanup_failed",
+        "quarantine": true
+      }
+    },
+    {
+      "id": "REC-003",
+      "profile": "P0",
+      "category": "reconciliation",
+      "setup": {
+        "broker_restarted": true,
+        "provider_attempt_exists": true,
+        "response_lost": true
+      },
+      "action": {
+        "reconcile": true
+      },
+      "expect": {
+        "query_provider_authoritative_state": true,
+        "new_attempt_created": false,
+        "unknown_state_quarantined": true
+      }
+    }
+  ]
+}

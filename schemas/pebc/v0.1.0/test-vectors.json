@@ -71,6 +71,13 @@
           "requester_id": "principal:test",
           "created_at": "2026-12-09T00:00:00Z",
           "correlation_id": "corr:0123456789abcdef"
+        },
+        "retry_policy": {
+          "max_attempts": 1,
+          "retryable_failure_codes": [],
+          "initial_backoff_seconds": 0,
+          "max_backoff_seconds": 0,
+          "backoff_multiplier_milli": 1000
         }
       }
     },
