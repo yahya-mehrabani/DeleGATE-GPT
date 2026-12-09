@@ -45,13 +45,13 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 | P2A-01 | 2A | Establish controlled, auditable Acceptance Package and gate | PASSED (scaffold only) | Acceptance package exists; no acceptance implied |
 | P2A-02 | 2A | Implement strict parser tests | PASSED (unit implementation/CI) | 49 unit tests passed on Python 3.11/3.12/3.13; CI run 48272627283. Default limits remain provisional and require review before formal acceptance |
 | P2A-03 | 2A | Verify RFC 8785 JCS and cross-implementation SHA-256 interoperability | PASSED | 9/9 golden vectors; exact Python/Node canonical UTF-8 and SHA-256 parity; CI run 48277936065; evidence artifact 16270985824. Digest-envelope semantics remain open |
-| P2A-04 | 2A | Decide DNS, redirect, IPv4/IPv6, private/link-local and metadata-access semantics | PASSED (proposed design) | Proposed ADR-0004 and Acceptance Package network decision; NET-001..NET-016 defined. No provider/network enforcement tests run; independent review and formal acceptance pending |
-| P2A-05 | 2A | Reconcile lease, retry, attempt identity, idempotency, state and termination semantics | NOT_STARTED | Detailed semantic review and tests pending |
+| P2A-04 | 2A | Decide DNS, redirect, IPv4/IPv6, private/link-local and metadata-access semantics | PASSED (ADR accepted) | ADR-0004 formal approval reported 2026-12-09; approval metadata transcription pending. NET-001..NET-016 defined; no provider/network enforcement tests run |
+| P2A-05 | 2A | Reconcile lease, retry, attempt identity, idempotency, state and termination semantics | IN_PROGRESS | Lifecycle semantics draft, schema reconciliation and deterministic fixtures prepared |
 | P2A-06 | 2A | Assign named individual owners and due dates for all Critical/High risks | BLOCKED | Names and dates remain TBD |
 | P2A-07 | 2A | Select broker/provider topology and document trust boundaries | BLOCKED | No production topology selected |
 | P2A-08 | 2A | Review threat model and conformance traceability against selected topology | BLOCKED | Depends on P2A-04, P2A-06 and P2A-07 |
 | P2A-09 | 2A | Close cross-artifact contradictions and publish complete evidence bundle | NOT_STARTED | Evidence pending |
-| P2A-10 | 2A | Record explicit PEBC, Schema, Conformance Suite and Threat Model acceptance | BLOCKED | No approval recorded |
+| P2A-10 | 2A | Record explicit PEBC, Schema, Conformance Suite and Threat Model acceptance | BLOCKED | ADR-0004 approval reported; package-level digest-pinned approvals still absent |
 | P2A-GATE | 2A | Exit gate: formal acceptance before Python interface design | BLOCKED | All mandatory evidence, owners, topology review and approvals required |
 
 Phase 2A does not authorize implementation of Python interfaces, broker/provider runtime, containers, VMs, Agents, canaries or hostile workloads. Offline parser/JCS tests are software validation only. Provider-facing or isolation tests require separate written scope, disposable target, rollback/termination plan, safety review and explicit authorization.

@@ -1,6 +1,6 @@
 # PEBC v0.1.0 Acceptance Package
 
-- **Package status:** DRAFT / INCOMPLETE / NOT ACCEPTED
+- **Package status:** DRAFT / INCOMPLETE / NOT ACCEPTED (ADR-0004 accepted; package gate remains blocked)
 - **Contract status:** PEBC v0.1.0-draft
 - **Created:** 2026-12-09
 - **Controlling phase:** Phase 2A — PEBC Security Hardening & Formal Acceptance
@@ -16,7 +16,7 @@ This directory is the controlled evidence bundle for formal acceptance of PEBC, 
 |---|---|---|
 | Parser/schema test results | PARTIAL — schema and strict parser unit suites passed; prototype limits remain provisional | [test-results.md](test-results.md) |
 | RFC 8785 JCS interoperability | PASS — 9/9 vectors; cross-byte and SHA-256 parity | [jcs-interoperability-report.md](jcs-interoperability-report.md) |
-| Network security decision | PROPOSED — P2A-04 design complete; independent review/formal acceptance pending; no provider tests | [network-security-decision.md](network-security-decision.md); [ADR-0004](../../decisions/ADR-0004-egress-security-enforcement.md) |
+| Network security decision | ACCEPTED DESIGN — ADR-0004 approval reported 2026-12-09; approval metadata transcription pending; no provider tests | [network-security-decision.md](network-security-decision.md); [ADR-0004](../../decisions/ADR-0004-egress-security-enforcement.md) |
 | Critical/High risk register | INCOMPLETE | [risk-register.md](risk-register.md) |
 | Broker/provider topology | NOT SELECTED | [topology-decision.md](topology-decision.md) |
 | Formal acceptance | NOT ACCEPTED | [formal-acceptance.md](formal-acceptance.md) |
@@ -27,7 +27,9 @@ This directory is the controlled evidence bundle for formal acceptance of PEBC, 
 - Schema: `schemas/pebc/v0.1.0/pebc.schema.json`
 - Schema vectors: `schemas/pebc/v0.1.0/test-vectors.json`
 - JCS vectors: `schemas/pebc/v0.1.0/jcs-vectors.json`
-- Network P0 fixtures: `schemas/pebc/v0.1.0/network-test-vectors.json` (proposed; not executed)
+- Network P0 fixtures: `schemas/pebc/v0.1.0/network-test-vectors.json` (design fixtures; no provider enforcement execution)
+- Lifecycle semantics: `docs/architecture/lifecycle-semantics.md`
+- Lifecycle fixtures: `schemas/pebc/v0.1.0/lifecycle-test-vectors.json` (P0 integrity only; no provider execution)
 - Conformance catalog: `docs/architecture/provider-conformance-suite.md`
 - Threat model: `docs/security/threat-model-execution.md`
 - Cross-artifact review: `docs/architecture/cross-artifact-review.md`

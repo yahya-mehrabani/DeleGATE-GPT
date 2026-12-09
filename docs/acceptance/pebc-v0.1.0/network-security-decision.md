@@ -1,6 +1,6 @@
 # P2A-04 — Network Security Decision (Egress)
 
-- **Status:** Proposed architecture decision; pending independent security review and formal PEBC acceptance
+- **Status:** Accepted architecture decision (formal approval reported 2026-12-09); provider enforcement and PEBC package acceptance remain separate gates
 - **Decision ID:** ADR-0004
 - **Scope:** Outbound network access initiated by an untrusted worker for one PEBC job
 - **Contract:** PEBC v0.1.0-draft
@@ -176,4 +176,4 @@ A passing policy-unit test is not evidence that a provider firewall, proxy, rout
 
 ## 13. Acceptance state
 
-**P2A-04 design output: complete as a proposed decision.** Independent review, formal ADR acceptance, implementation, provider conformance, P3 bypass testing and topology-specific evidence remain outstanding. P2A-GATE remains BLOCKED; real dispatch remains DENIED; mock-only remains the sole permitted execution mode.
+**P2A-04 design output: accepted architecture decision (ADR-0004).** Review/approval was confirmed on 2026-12-09; attributable approval metadata still needs to be attached. Implementation, provider conformance, P3 bypass testing and topology-specific evidence remain outstanding. P2A-GATE remains BLOCKED; real dispatch remains DENIED; mock-only remains the sole permitted execution mode.

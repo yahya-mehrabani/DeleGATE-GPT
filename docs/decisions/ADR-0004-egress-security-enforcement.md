@@ -1,6 +1,6 @@
 # ADR-0004: Enforce worker egress at an external gateway and network boundary
 
-- **Status:** Proposed; pending independent security review and formal acceptance
+- **Status:** Accepted (formal approval reported 2026-12-09; attributable approval metadata pending transcription)
 - **Date:** 2026-12-09
 - **Related:** PEBC v0.1.0-draft; ADR-0001..0003; T-08; NET-001..NET-016
 - **Decision record:** docs/acceptance/pebc-v0.1.0/network-security-decision.md
@@ -49,3 +49,10 @@ PEBC v0.1.0-draft requires deny-by-default egress and exact host/IP allow rules.
 - A concrete broker/gateway/provider topology is selected and its worker-bypass boundary independently reviewed.
 - Any provider qualification evidence is bound to the exact configuration fingerprint.
 - Formal PEBC package approval is recorded separately; this proposed ADR does not itself approve implementation or real dispatch.
+
+
+## Approval record
+
+The repository owner confirmed on 2026-12-09 that an Independent Security Review was completed and ADR-0004 was formally approved. Reviewer identity, approval artifact/URL, exact reviewed digest and attributable signature were not supplied in that update and remain to be attached to the controlled Acceptance Package. This does not reopen the design decision, but it does prevent claiming a fully digest-pinned PEBC package acceptance or provider qualification.
+
+**Scope:** ADR-0004 is an accepted architecture decision. No gateway/provider/runtime is thereby implemented or qualified. P2A-GATE and real dispatch remain blocked.
