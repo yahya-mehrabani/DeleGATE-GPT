@@ -634,7 +634,8 @@
               "then": {
                 "properties": {
                   "retryable_failure_codes": {
-                    "maxItems": 0
+                    "maxItems": 0,
+                    "type": "array"
                   }
                 }
               }
@@ -650,7 +651,8 @@
               "then": {
                 "properties": {
                   "retryable_failure_codes": {
-                    "minItems": 1
+                    "minItems": 1,
+                    "type": "array"
                   }
                 }
               }
