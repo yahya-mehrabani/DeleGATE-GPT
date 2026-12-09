@@ -84,6 +84,13 @@ def test_delimiters_inside_strings_do_not_count_as_depth():
     }
 
 
+def test_escaped_quotes_and_backslashes_do_not_break_string_scan():
+    payload = br'{"text":"quote: \" and slash: \\"}'
+    assert loads_strict_json(payload, limits=ParserLimits(max_depth=1)) == {
+        "text": 'quote: " and slash: \\'
+    }
+
+
 def test_object_member_limit_is_enforced():
     rejects(b'{"a":1,"b":2}', "MAX_OBJECT_MEMBERS_EXCEEDED", limits=ParserLimits(max_object_members=1))
 
