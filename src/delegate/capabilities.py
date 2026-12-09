@@ -74,10 +74,14 @@ class CapabilityRegistry:
         now = now or datetime.now(timezone.utc)
         if now.tzinfo is None:
             raise ValueError("Current time must be timezone-aware.")
-        for record in self.query(capability, fingerprint):
-            if record.level is not EvidenceLevel.VERIFIED:
-                continue
-            if record.expires_at is not None and now >= record.expires_at:
-                continue
-            return True
-        return False
+        records = self.query(capability, fingerprint)
+        if not records:
+            return False
+        # A newer Unknown/Declared/Contradicted observation must not be hidden
+        # by an older Verified record.
+        latest = records[0]
+        if latest.level is not EvidenceLevel.VERIFIED:
+            return False
+        if latest.expires_at is not None and now >= latest.expires_at:
+            return False
+        return True

@@ -42,6 +42,15 @@ def test_invalidation_removes_only_matching_configuration():
     assert len(registry.query("version", fp2)) == 1
 
 
+def test_newer_unknown_evidence_invalidates_older_verified_claim():
+    now = datetime.now(timezone.utc)
+    fp = fingerprint_configuration({"agent": "mock"})
+    registry = CapabilityRegistry()
+    registry.add(CapabilityEvidence("sandbox", EvidenceLevel.VERIFIED, fp, "probe", now-timedelta(minutes=2)))
+    registry.add(CapabilityEvidence("sandbox", EvidenceLevel.UNKNOWN, fp, "failed-refresh", now))
+    assert not registry.is_verified("sandbox", fp, now=now)
+
+
 def test_naive_current_time_is_rejected():
     registry = CapabilityRegistry()
     with pytest.raises(ValueError, match="timezone-aware"):
