@@ -30,4 +30,4 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 | P6–P7 | 6–7 | Benchmarks, selector, onboarding/drift | NOT_STARTED | No benchmark evidence or operational adapters |
 | P8 | 8 | Release readiness | BLOCKED | Critical gates unresolved |
 
-CI run 48250808538 passed on hosted runners for Python 3.11, 3.12 and 3.13 at the previous 20-test commit. Latest commit adds two tests and is pending CI. This is not a Codespaces/isolation claim.
+CI run 48250903056 passed on hosted runners for Python 3.11, 3.12 and 3.13. Local test count: 22 passed. This is not a Codespaces/isolation claim.
