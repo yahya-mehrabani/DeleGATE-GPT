@@ -46,3 +46,6 @@ CI run 48250903056 passed on hosted runners for Python 3.11, 3.12 and 3.13. Loca
 
 
 | P3-04 follow-up 5 | 3 | Inspect daemon procfs and cgroup placement | PASSED | /proc/414 reports dockerd, PPid 1, NSpid 414, identity UID/GID maps, unavailable namespace links and cgroup /init; evidence does not resolve daemon placement or host-root privilege; no canary authorization |
+
+
+| P3-04 follow-up 6 | 3 | Research Codespaces VM/devcontainer/Docker topology and broker trust boundary | PASSED (documentary research) | Official GitHub docs reviewed; observations are consistent with Docker-outside-of-Docker but exact daemon placement remains unverified; in-Codespace broker rejected as a security boundary while raw socket access exists; recommend external broker + per-job VM/microVM; mock-only remains |

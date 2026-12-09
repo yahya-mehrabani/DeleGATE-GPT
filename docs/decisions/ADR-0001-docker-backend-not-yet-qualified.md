@@ -75,3 +75,18 @@ The user reports /proc/414 as dockerd, PID 414, PPid 1, NSpid 414; identity UID/
 This does not establish that PID 1 is the VM host init or that /init identifies a particular container/service boundary. Unavailable namespace symlinks mean the namespace inode identifiers could not be read in this inspection; this neither proves namespaces absent nor overrides the earlier namespace comparison showing separation from the Codespaces process. Identity maps do not establish host-root authority.
 
 Daemon placement and host-root privilege remain unknown. The direct socket peer finding remains valid for the observed connection. Docker remains unqualified; mock-only execution remains required and real dispatch/canaries remain blocked.
+
+
+## Follow-up decision proposal — Codespaces architecture research — 2026-12-09
+
+Official GitHub documentation describes the Codespace devcontainer as running on a dedicated VM, with the repository mounted from the VM into the devcontainer. The user's namespace and direct socket-peer observations are most consistent with Docker-outside-of-Docker, but do not prove the exact daemon placement or host privilege.
+
+**Additional proposed decision:**
+- Reject a Runtime Broker running inside the current Codespace as a security boundary while untrusted processes can directly access the Docker socket.
+- Keep the broker and control plane outside the worker trust domain.
+- Prefer a separately administered execution service or per-job ephemeral VM/microVM for untrusted agent workloads. Docker may run inside that VM as a convenience layer, not as the outer trust boundary.
+- Keep mock-only execution until the chosen provider demonstrates enforceable identity, filesystem, network, resource, credential and lifecycle controls.
+
+A broker wrapper is not a security boundary if its callers can bypass it through the raw Docker socket. The current process's confirmed GID-990 socket access makes this concern concrete. No permission changes, container launches, canaries or escape tests were performed.
+
+Research details and official sources: `docs/research/codespaces-runtime-architecture.md`. This remains a proposal; project-wide ADR acceptance is still pending.

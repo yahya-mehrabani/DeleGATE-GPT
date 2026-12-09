@@ -57,3 +57,12 @@ The user queried `SO_PEERCRED` on the configured Unix socket. Peer PID 414, UID 
 ## Follow-up: daemon procfs and cgroup observation
 
 The user supplied a read-only /proc/414 inspection: dockerd, PID 414, PPid 1, NSpid 414; identity UID/GID maps; namespace symlinks unavailable; cgroup v2 path /init. These observations do not establish that PID 1 is the VM host init, do not identify the daemon's placement, and do not prove host-root authority. Unavailable namespace links are an access/visibility limitation, not evidence that namespaces do not exist; the earlier namespace comparison remains the recorded evidence of separation. Docker remains unqualified; real worker dispatch and isolation canaries remain blocked.
+
+
+## Follow-up: Codespaces architecture and Runtime Broker direction — 2026-12-09
+
+Official GitHub documentation describes a Codespace as a development container running on a dedicated VM; the repository is cloned onto the VM and mounted into the devcontainer. The user's observations are most consistent with Docker-outside-of-Docker (the socket connects directly to a daemon in a different namespace context), but do not prove exact daemon placement or host-root authority.
+
+Architectural decision proposal: do not treat a broker inside the current Codespace as a security boundary while processes in that trust domain can access the raw Docker socket. Keep the control plane and broker outside the worker trust domain. For untrusted coding agents, prefer a separately administered execution service or per-job ephemeral VM/microVM; Docker may be used inside the VM as a convenience layer. Keep mock-only execution and real dispatch denied until a chosen provider is independently qualified.
+
+See `docs/research/codespaces-runtime-architecture.md` for official sources, evidence correlation, options and proposed trust architecture. No container, agent, canary, permission change or escape test was performed.

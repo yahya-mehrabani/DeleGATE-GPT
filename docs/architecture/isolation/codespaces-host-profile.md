@@ -206,3 +206,28 @@ The cgroup line 0::/init places the process at /init in the cgroup hierarchy vis
 - Real worker dispatch and isolation canaries: DENIED / NOT AUTHORIZED.
 
 No further privilege probing, container launch, agent execution or canary is authorized by this metadata result.
+
+
+## Follow-up: official GitHub Codespaces architecture research — 2026-12-09
+
+Official GitHub documentation describes a Codespace as a Docker development container running on a dedicated VM. The repository is cloned onto the VM and mounted into the devcontainer; the user connects inside the devcontainer and has limited access to the outer VM host. GitHub's security documentation states that each Codespace has its own newly built VM and isolated network.
+
+The Dev Container Templates documentation distinguishes Docker-outside-of-Docker (access to the host's Docker installation, with containers created on the host) from Docker-in-Docker. GitHub's private-registry guide also describes Docker-in-Docker availability in a running Codespace for pulling private images. These documents describe supported configurations but do not disclose the exact daemon process placement for this specific Codespace.
+
+Combined with the prior namespace comparison and SO_PEERCRED peer PID matching the visible dockerd, the user's observations are most consistent with a Docker daemon outside the current devcontainer, likely in an outer VM/host-side environment. Exact placement and privilege remain unverified. The later unavailable /proc/414/ns links and cgroup path /init do not change this conclusion or identify the topology.
+
+### Runtime Broker decision
+
+A broker process inside the current Codespace is not a security boundary while the current process has direct group-permission access to the Docker socket. A wrapper API cannot prevent bypass if untrusted processes in the same trust domain can reach the raw socket.
+
+For DeleGATE's production direction, keep the control plane and broker outside the worker trust domain and prefer a separately administered execution service or per-job ephemeral VM/microVM. Docker may be used inside that isolated VM as an implementation detail. Do not expose host daemon credentials or socket to workers. The current Codespace may remain a development/test environment for trusted code, but its Docker backend is not qualified for untrusted agent execution.
+
+See `docs/research/codespaces-runtime-architecture.md` for source-backed analysis and the proposed trust architecture. Mock-only execution and the real-dispatch denial remain in force.
+
+Official sources:
+- https://docs.github.com/en/codespaces/about-codespaces/deep-dive
+- https://docs.github.com/en/codespaces/reference/security-in-github-codespaces
+- https://docs.github.com/en/codespaces/about-codespaces/what-are-codespaces
+- https://docs.github.com/en/codespaces/reference/allowing-your-codespace-to-access-a-private-registry
+- https://github.com/devcontainers/templates/tree/main/src/docker-outside-of-docker
+- https://github.com/devcontainers/templates/tree/main/src/docker-in-docker
