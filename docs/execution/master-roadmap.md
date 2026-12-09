@@ -52,3 +52,8 @@ The latest user-provided inspection confirms the visible `dockerd` is in user, P
 ## Follow-up: direct Docker socket peer
 
 The user queried `SO_PEERCRED` on the configured Unix socket. Peer PID 414, UID 0 and GID 0 were returned; PID 414 matched the visible `dockerd` process. Thus the direct peer accepting this connection is the visible daemon, with no evidence of an immediate user-space proxy for this connection. This does not establish whether the daemon is on the VM host or in a managed service/container, and UID 0 does not prove host-root authority. The daemon remains namespace-separated from the Codespaces process. Docker backend remains unqualified; real dispatch and canaries remain blocked.
+
+
+## Follow-up: daemon procfs and cgroup observation
+
+The user supplied a read-only /proc/414 inspection: dockerd, PID 414, PPid 1, NSpid 414; identity UID/GID maps; namespace symlinks unavailable; cgroup v2 path /init. These observations do not establish that PID 1 is the VM host init, do not identify the daemon's placement, and do not prove host-root authority. Unavailable namespace links are an access/visibility limitation, not evidence that namespaces do not exist; the earlier namespace comparison remains the recorded evidence of separation. Docker remains unqualified; real worker dispatch and isolation canaries remain blocked.

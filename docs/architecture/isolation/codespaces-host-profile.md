@@ -174,3 +174,35 @@ Combined evidence:
 - Docker backend qualification: **NOT PASSED**; real worker dispatch and isolation canaries remain denied.
 
 A remaining read-only step is to characterize the daemon's namespace relationship to the host/initial namespace and its cgroup/container placement, if visible and permitted. Do not infer the host's identity or privilege from UID 0 alone.
+
+
+## Follow-up: daemon procfs profile — 2026-12-09
+
+The user supplied a read-only inspection of /proc/414 for the visible dockerd process:
+
+- Name: dockerd, Pid: 414, PPid: 1, NSpid: 414.
+- UID and GID maps each report 0 0 4294967295.
+- Namespace symlinks for user, PID, mount, network and cgroup all returned UNAVAILABLE.
+- The cgroup membership line is 0::/init (unified cgroup v2 hierarchy).
+
+### Interpretation
+
+The process name/PID are consistent with the previously identified direct Unix-socket peer. PPid: 1 only identifies the parent as PID 1 in the procfs view used for this inspection; it does not identify that PID 1 as the VM host init. NSpid: 414 is the only PID value exposed in this view and does not locate the daemon in the host/service hierarchy.
+
+The identity UID/GID map contents are observations about the maps exposed for this process. They do not prove that the daemon's user namespace is the initial host namespace or that EUID/UID 0 carries host-root authority.
+
+All namespace symlinks being unavailable means this inspection could not read the daemon's namespace inode identifiers. It does not mean those namespaces do not exist, and it does not contradict the earlier comparison that reported the daemon's user/PID/mount/network namespace identifiers as different from the Codespaces process and PID 1. The reason for the access failure is unknown from this output.
+
+The cgroup line 0::/init places the process at /init in the cgroup hierarchy visible through this procfs view. Without the corresponding cgroup namespace and mount-root context, this path cannot distinguish a VM-host service from a container/service boundary or identify the orchestrator.
+
+### Updated gate
+
+- Direct socket peer is the visible dockerd: CONFIRMED FOR THE OBSERVED CONNECTION.
+- Daemon namespace separation from Codespaces process: CONFIRMED BY PRIOR COMPARISON; namespace inode links could not be re-read in this check.
+- Daemon host-root privilege: UNKNOWN.
+- Daemon placement/topology: UNKNOWN.
+- PPid: 1, NSpid: 414, cgroup /init: OBSERVED; NOT TOPOLOGY-PROOF.
+- Docker backend qualification: NOT PASSED.
+- Real worker dispatch and isolation canaries: DENIED / NOT AUTHORIZED.
+
+No further privilege probing, container launch, agent execution or canary is authorized by this metadata result.

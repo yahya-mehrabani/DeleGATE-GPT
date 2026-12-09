@@ -66,3 +66,12 @@ The user queried `SO_PEERCRED` on the configured Unix socket without sending a D
 This confirms that, for this connection, the immediate Unix-socket peer was the visible `dockerd` process; a separate user-space proxy is not indicated as the immediate acceptor. It does not reveal whether the daemon is on the Codespaces VM host or in a separate managed service/container. UID/GID 0 is not proof of host-root authority because user-namespace scope remains relevant.
 
 Current process socket access via GID 990 remains confirmed. Daemon namespace separation from the Codespaces process remains confirmed. Daemon placement and host privilege remain unknown. Docker remains unqualified; no canary or real dispatch is authorized.
+
+
+## Follow-up evidence — daemon procfs profile — 2026-12-09
+
+The user reports /proc/414 as dockerd, PID 414, PPid 1, NSpid 414; identity UID/GID maps; namespace symlinks for user/PID/mount/network/cgroup all unavailable; and cgroup v2 membership 0::/init.
+
+This does not establish that PID 1 is the VM host init or that /init identifies a particular container/service boundary. Unavailable namespace symlinks mean the namespace inode identifiers could not be read in this inspection; this neither proves namespaces absent nor overrides the earlier namespace comparison showing separation from the Codespaces process. Identity maps do not establish host-root authority.
+
+Daemon placement and host-root privilege remain unknown. The direct socket peer finding remains valid for the observed connection. Docker remains unqualified; mock-only execution remains required and real dispatch/canaries remain blocked.

@@ -53,3 +53,14 @@
 - This does not distinguish VM-host daemon from managed service/container placement, nor establish host-root authority.
 - Daemon namespace separation and current-process GID-990 socket access remain confirmed.
 - Gate: Docker remains unqualified; real dispatch and canaries remain blocked.
+
+
+## Follow-up — daemon procfs inspection — 2026-12-09
+
+- /proc/414 identifies dockerd, PID 414, PPid 1, NSpid 414.
+- UID/GID maps are identity maps (0 0 4294967295).
+- Namespace symlinks (user/PID/mount/network/cgroup) were unavailable.
+- Unified cgroup v2 membership is /init.
+- These values do not identify PID 1 as host init, prove host-root privilege, or establish whether the daemon is in a VM-host, container or managed service boundary.
+- The unavailable namespace links do not mean namespaces are absent and do not supersede the earlier namespace-identity comparison.
+- Gate unchanged: daemon placement and host privilege unknown; Docker unqualified; no canary or real dispatch.
