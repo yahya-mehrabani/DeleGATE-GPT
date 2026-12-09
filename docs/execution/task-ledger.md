@@ -44,7 +44,7 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 |---|---:|---|---|---|
 | P2A-01 | 2A | Establish controlled, auditable Acceptance Package and gate | PASSED (scaffold only) | Acceptance package exists; no acceptance implied |
 | P2A-02 | 2A | Implement strict parser tests | PASSED (unit implementation/CI) | 49 unit tests passed on Python 3.11/3.12/3.13; CI run 48272627283. Default limits remain provisional and require review before formal acceptance |
-| P2A-03 | 2A | Verify RFC 8785 JCS and cross-implementation SHA-256 interoperability | IN_PROGRESS | 9 RFC/PEBC vectors, Python rfc8785 0.1.4 and Node canonicalize 2.1.0; pinned CI execution and byte/digest equality pending |
+| P2A-03 | 2A | Verify RFC 8785 JCS and cross-implementation SHA-256 interoperability | PASSED | 9/9 golden vectors; exact Python/Node canonical UTF-8 and SHA-256 parity; CI run 48277936065; evidence artifact 16270985824. Digest-envelope semantics remain open |
 | P2A-04 | 2A | Decide DNS, redirect, IPv4/IPv6, private/link-local and metadata-access semantics | READY | P2A-03 JCS interoperability passed; network decision workstream can begin |
 | P2A-05 | 2A | Reconcile lease, retry, attempt identity, idempotency, state and termination semantics | NOT_STARTED | Detailed semantic review and tests pending |
 | P2A-06 | 2A | Assign named individual owners and due dates for all Critical/High risks | BLOCKED | Names and dates remain TBD |
