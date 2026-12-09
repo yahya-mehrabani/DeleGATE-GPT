@@ -48,3 +48,12 @@ This makes a rootful daemon the leading hypothesis, but it is not a complete pri
 The current process's GID-990 socket access remains confirmed from the preceding check. The current process must be treated as holding a high-trust Docker API capability. No untrusted worker may receive the socket or equivalent daemon access.
 
 The decision proposal is unchanged: Docker remains an unqualified candidate backend; mock-only execution remains the only permitted execution mode; real dispatch and isolation canaries remain blocked pending a reviewed, explicitly authorized plan.
+
+
+## Correction / follow-up — daemon namespace comparison — 2026-12-09
+
+The latest read-only result shows that the visible `dockerd` has different user, PID, mount and network namespace identifiers from both the current Codespaces process and PID 1. Its UID/GID map contents match those of the current process, but map equality does not imply namespace identity. The result is consistent with a daemon in a separate host-side or service-side environment; it does not identify which.
+
+The daemon's effective UID 0 is scoped to its own user namespace in the evidence available. Host-root authority is **not established**. The earlier description of the daemon as "likely rootful" should therefore be treated as an unverified hypothesis, not a finding. Endpoint topology and locality remain unknown.
+
+The updated gate is: daemon namespace separation **confirmed**; daemon host-root privilege **unknown**; endpoint topology **unknown**; current process socket access via GID 990 **confirmed**; Docker remains unqualified and real dispatch/canaries remain blocked. A read-only Unix-socket `SO_PEERCRED` check (no Docker API request) is the next useful discriminator.

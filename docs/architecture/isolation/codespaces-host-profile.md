@@ -122,3 +122,26 @@ Compare the namespace inode identifiers and UID/GID maps for the current process
 - Current process Docker socket access: **CONFIRMED VIA GROUP 990**.
 - Docker backend qualification: **NOT PASSED / INSUFFICIENT EVIDENCE**.
 - Isolation canary and real worker dispatch: **NOT AUTHORIZED / DENIED**.
+
+
+## Correction / follow-up: daemon namespace comparison — 2026-12-09
+
+The user supplied a read-only comparison for the current process, PID 1 and the single visible `dockerd` process. Current process and PID 1 share user, PID, mount and network namespace identifiers. The visible `dockerd` differs from both in all four namespace types. The daemon's UID/GID maps each compare equal to the current process's maps.
+
+This establishes that the visible daemon process is in distinct user, PID, mount and network namespaces from the Codespaces process and PID 1. Equal UID/GID map contents do not mean the user namespaces are the same; namespace identity is separately established as different. The result is consistent with a daemon running in a separate host-side or service-side execution environment, but does not distinguish a VM-host daemon from a separate service/container or an intermediate arrangement.
+
+The prior wording "likely rootful" is too strong as a conclusion from EUID 0 alone. The visible daemon has EUID 0 in its own user namespace; without establishing the daemon's relationship to the initial user namespace and the host's privilege boundary, host-root authority is not proven. The absence of Docker's rootless/userns SecurityOptions markers remains evidence, but is not a full privilege audit.
+
+The socket is not reported as an exact mount point and its covering mount is Overlay. This still does not determine endpoint locality or rule out a proxy/forwarding layer.
+
+### Updated gate
+
+- Daemon namespace separation from Codespaces process: **CONFIRMED** (user/PID/mount/network all differ).
+- Daemon UID/GID map contents equal current process maps: **CONFIRMED**; this does not collapse the distinct user namespaces.
+- Daemon host-root privilege: **UNKNOWN** (EUID 0 is scoped to its own user namespace until proven otherwise).
+- Endpoint topology (VM host vs service/container vs proxy/forwarding): **UNKNOWN**.
+- Current process Docker socket group access via GID 990: **CONFIRMED**.
+- Docker backend qualification: **NOT PASSED / INSUFFICIENT EVIDENCE**.
+- Real worker dispatch and isolation canary: **DENIED / NOT AUTHORIZED**.
+
+Next safe check: query Unix-socket peer credentials (`SO_PEERCRED`) on the configured endpoint without sending an HTTP/API request, then compare the peer PID/UID/GID with the visible `dockerd` process and its namespace identifiers. A matching peer PID would show the socket connects directly to that visible process in this namespace view; a different peer would suggest an intermediary, but even that does not alone identify the ultimate daemon host.

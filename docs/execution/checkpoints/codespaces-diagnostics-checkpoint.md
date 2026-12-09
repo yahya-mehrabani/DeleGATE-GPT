@@ -32,3 +32,14 @@
 - Interpretation: rootful daemon is the leading hypothesis, not a fully verified conclusion. The daemon's namespace identities/maps have not been compared with the current process and PID 1. Endpoint locality (local versus forwarded/shared) remains unknown.
 - Current-process Docker socket access through GID 990 remains confirmed.
 - Gate: Docker remains unqualified; no containers, agents, canaries, permission changes or hostile tests. Real dispatch remains denied.
+
+
+## Follow-up — namespace comparison — 2026-12-09
+
+- Current process and PID 1 share user/PID/mount/network namespaces.
+- The visible `dockerd` differs from both in all four namespace types.
+- `dockerd` UID/GID map contents match the current process, but the user namespace inode differs. Map equality is not namespace identity.
+- EUID 0 belongs to the daemon's own namespace; host-root privilege is not established.
+- Endpoint topology/locality remains unknown.
+- Next: read-only Unix-socket peer credential inspection using `SO_PEERCRED`, without sending a Docker API request.
+- Gate unchanged: Docker unqualified; no canary or real dispatch.

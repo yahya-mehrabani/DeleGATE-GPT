@@ -42,3 +42,8 @@ The user confirmed `process_in_socket_group_990=true`. Since the socket is `root
 ## Follow-up: Docker daemon process and mount inspection
 
 A second read-only inspection found a visible `dockerd` process with effective UID 0, no rootless/userns marker in Docker SecurityOptions, an Overlay covering mount for the socket path (socket is not an exact mount point), and identity UID/GID maps for the current process. This makes a rootful daemon the leading hypothesis, but daemon namespace/map comparison and endpoint locality (local versus forwarded/shared) are still unresolved. Current-process GID-990 access to the `root:990` mode-`0660` socket remains confirmed. Treat Docker API access as high trust; never expose it to workers. Backend remains unqualified; real dispatch and canaries remain blocked.
+
+
+## Follow-up: daemon namespace comparison
+
+The latest user-provided inspection confirms the visible `dockerd` is in user, PID, mount and network namespaces distinct from both the current Codespaces process and PID 1. Its UID/GID map contents match the current process, but this does not make the user namespaces identical. This is consistent with a separate host-side or service-side daemon environment, but does not identify the exact topology. EUID 0 is scoped to the daemon's own namespace in the evidence available; host-root privilege is not established. Endpoint locality remains unknown. The next safe discriminator is a read-only Unix-socket `SO_PEERCRED` check without sending a Docker API request. Docker remains unqualified; real dispatch and canaries remain blocked.
