@@ -21,8 +21,11 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 | P2-03 | 2 | Canonical JSON Schema for PEBC messages | PASSED (draft artifact) | Draft 2020-12 schema and positive/negative vectors in schemas/pebc/v0.1.0; dual-validator check pending |
 | P2-04 | 2 | Provider conformance test suite | PASSED (draft catalog) | Language-neutral catalog with P0–P3 profiles, expected outcomes and evidence requirements; no provider executed |
 | P2-05 | 2 | Execution threat model | PASSED (initial draft) | Trust domains, adversary, assets, 20 threat paths, controls and test traceability; provider-specific review pending |
-| P2-06 | 2 | Cross-artifact consistency and acceptance review | READY | Reconcile schema with PEBC, run two independent validators, review threat model against concrete deployment; explicit approval required |
-| P2-GATE | 2 | Accept architecture/contracts/schema/suite/threat model | BLOCKED | Drafts are not accepted; explicit project review/approval pending |
+| P2-06 | 2 | Cross-artifact consistency and acceptance review | IN_PROGRESS | Initial reconciliation committed; dual-validator CI, semantic tests, named risk owners and topology review pending |
+| P2-07 | 2 | Dual independent schema validation | READY | Python jsonschema and Ajv 2020-12 CI jobs added; awaiting green run |
+| P2-08 | 2 | Semantic parser/JCS validation | BLOCKED | Duplicate-key parser, payload/depth limits and RFC 8785 tests not implemented |
+| P2-09 | 2 | Critical/High risk ownership and topology review | BLOCKED | Role-based ownership recorded; named individuals/due dates and selected provider topology absent |
+| P2-GATE | 2 | Accept architecture/contracts/schema/suite/threat model | BLOCKED | Awaiting green dual-validator CI, semantic tests, named risk owners, topology-specific review and explicit approval |
 | P3-01 | 3 | Mock-only execution | PASSED | No-op mock |
 | P3-02 | 3 | Fail-closed policy | PASSED | Real dispatch denied |
 | P3-03 | 3 | Process supervisor/agent adapters | BLOCKED | Not implemented |

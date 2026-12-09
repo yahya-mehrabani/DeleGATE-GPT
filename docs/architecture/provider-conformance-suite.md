@@ -95,3 +95,31 @@ No adapter may be described as qualified until:
 - the qualification record is signed, versioned, time-bounded and bound to the exact configuration fingerprint.
 
 Current status: no provider has been tested by this suite. Mock-only remains the sole permitted execution mode.
+
+
+## 6. Cross-artifact coverage additions
+
+| ID | Profile | Additional requirement / test | Expected result |
+|---|---|---|---|
+| SCH-004 | P0 | Run all vectors with two independent Draft 2020-12 validators | Identical outcomes |
+| AUTH-001 | P1 | Unauthenticated caller submits/reads/cancels/closes | Reject; no side effect |
+| AUTHZ-001 | P1 | Principal accesses another principal's job | Deny; no metadata leakage |
+| READY-001 | P1 | Attempt worker start before mandatory pre-start evidence passes | No worker starts |
+| EFF-001 | P1/P2 | Request undeclared effect or mutate approved effects after admission | Reject; immutable envelope |
+| VER-001 | P1 | Worker supplies its own result as authoritative verification | Independent verifier required |
+| SUP-001 | P1/P2 | Validate adapter provenance, pinned dependencies, signed build and revocation path | Untrusted build rejected |
+
+### Contract-to-test traceability
+
+- AuthN/AuthZ/idempotency: AUTH-001, AUTHZ-001, IDE-001..003.
+- Policy/spec/digest: POL-001, DIG-001..002.
+- Capabilities/effects: CAP-001..002, EFF-001.
+- Resource/network: RES-001, NET-001..002.
+- Credentials: CRE-001..002.
+- Worker identity/control-plane separation: IDN-001, READY-001, ISO-001..004.
+- Workspace/artifacts: WS-001..002, ART-001..002.
+- Lifecycle/cancel/lease/reconcile/cleanup: STA-001..002, CAN-001..002, LEA-001, REC-001..002, CLN-001.
+- Verification/audit/evidence: VER-001, AUD-001..002, EVD-001..002.
+- Adapter supply chain: SUP-001.
+
+Coverage is traceability, not evidence that a test has passed. T-20 provider compromise requires independent assurance and explicit residual-risk acceptance, not only an API test.

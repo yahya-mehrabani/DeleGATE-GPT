@@ -1,33 +1,18 @@
 # PEBC canonical schemas — 0.1.0-draft
 
-This directory contains the canonical JSON Schema for the provider-neutral Execution Broker Contract draft.
+- `pebc.schema.json`: JSON Schema Draft 2020-12; validate known messages against named `$defs`.
+- `test-vectors.json`: language-neutral positive/negative vectors.
+- CI runs independent Python jsonschema and Ajv 2020-12 validators.
 
-## Files
-- `pebc.schema.json`: JSON Schema Draft 2020-12. Its root accepts one of the defined PEBC payload shapes; consumers should reference a named definition under `$defs` when validating a known message type.
-- `test-vectors.json`: baseline positive and negative validation vectors.
+## Draft conventions
+- Timestamps: RFC 3339 UTC ending in `Z`; ordering, expiry and clock skew are semantic checks.
+- CPU: milli-vCPU (1000 = 1 vCPU); memory/disk/artifact/network transfer: bytes; PID count: integer; wall time: seconds from broker-confirmed start.
+- Optional GPU: whole allocation units; bandwidth: bytes/second; cost: integer microunits plus ISO 4217 currency.
+- Network: exact lowercase IDNA2008 hostname or one IP literal; no wildcard/CIDR. TCP/UDP transport; optional HTTP/HTTPS application protocol. DNS binding, redirect checks and metadata/private/link-local blocking are runtime obligations.
+- Credential grants bind a job, audience, scope, expiry, maximum lifetime and opaque revocation reference; no secret values.
+- Evidence binds a configuration fingerprint and measured component digests.
 
-## Canonicalization and digests
-For a Job Specification digest, serialize the validated JSON instance using RFC 8785 JSON Canonicalization Scheme (JCS), then calculate SHA-256 over the UTF-8 canonical bytes and encode as `sha256:<lowercase-hex>`. Do not hash pretty-printed JSON, transport framing, or a parsed-and-reserialized object using a non-JCS serializer.
+## Validation boundary
+Schema validates structure/local constraints only. It does not prove policy approval, grant validity/revocation, timestamp ordering, resource enforcement, DNS safety, filesystem path resolution, evidence authenticity, isolation or safe execution. Semantic checks are mandatory. Pin the schema; reject unknown security fields, duplicate keys, malformed UTF-8, NaN/Infinity and excessive payload/depth; enable date-time format assertion; never fetch remote references at runtime.
 
-The schema validates structure and local constraints only. It does not prove:
-- policy approval or approval freshness;
-- credential grant existence, audience, scope or revocation status;
-- timestamp ordering or current validity;
-- resource enforceability by a provider;
-- artifact path safety after filesystem resolution;
-- authenticity or truth of evidence;
-- isolation or safe execution.
-
-Those are semantic and security gates defined by the contract, conformance suite and threat model. Unknown or unsupported security-critical fields must be rejected; implementations must not silently ignore them.
-
-## Validator requirements
-- Use a Draft 2020-12 compliant validator with format assertion enabled for `date-time`.
-- Resolve only the pinned schema version; do not fetch remote schema references at runtime.
-- Enforce payload size/depth limits before parsing.
-- Reject duplicate JSON object keys at the parser boundary.
-- Reject NaN and Infinity (not valid JSON numbers).
-- Preserve integer precision and treat digests as case-sensitive.
-- Validate a concrete message against its named `$defs` target, not merely the root `oneOf`.
-
-## Draft caveats
-Version 0.1.0-draft is not yet accepted. The contract still needs review of units, time semantics, network destination normalization, effect vocabulary, credential delivery, and status/error envelope conventions. Any incompatible security-semantic change requires a new schema version.
+Version 0.1.0-draft is not accepted. Changes to permission defaults, lifecycle guarantees, evidence meaning, identity or resource enforcement require renewed review.

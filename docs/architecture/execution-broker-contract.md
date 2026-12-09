@@ -70,11 +70,11 @@ The logical resource envelope MUST support hard limits for:
 - wall-clock runtime;
 - optional GPU, bandwidth and provider-specific billable units.
 
-All limits are required for real dispatch. A missing, unlimited, silently rounded-up, or provider-unenforceable limit is a rejection, not a default. Providers may impose stricter limits but MUST NOT exceed requested maxima. Units and enforcement semantics must be explicit.
+All six base limits are required for real dispatch. Missing, unlimited, silently rounded-up, or unenforceable limits are rejected. Units: CPU milli-vCPU (1000 = 1 vCPU); memory/disk/artifact/egress bytes; PID integer; wall time seconds from broker-confirmed worker start. Optional GPU is whole allocation units; bandwidth is bytes/second; cost is integer microunits plus ISO 4217 currency. Adapters MUST evidence exact enforcement mapping.
 
 ### 3.2 Effects and network
 
-Effects are explicit capabilities, not free-form shell permissions. Examples include reading a workspace snapshot, writing a designated output area, or accessing a named external service through a controlled egress proxy. Empty effects and deny-all egress are defaults.
+Effects are explicit capabilities, not free-form shell permissions. Empty effects and deny-all egress are defaults. Allow-list destinations are exact lowercase IDNA2008 hostnames or single IP literals (no wildcard/CIDR); transport is TCP/UDP and optional application protocol is HTTP/HTTPS. Egress enforcement MUST bind DNS resolution to the actual connection, re-check redirects/alternate answers and block loopback, private, link-local and metadata ranges unless explicitly approved.
 
 The specification MUST NOT contain generic privileged flags, arbitrary host paths, raw provider arguments, arbitrary mount definitions, or an unrestricted network mode. A provider adapter maps approved logical capabilities to substrate-specific controls and rejects unsupported mappings.
 
@@ -87,7 +87,7 @@ A credential reference identifies a grant, not its secret. A grant binds:
 - use limits where supported;
 - revocation handle and audit reference.
 
-Secrets MUST be delivered only through a trusted brokered channel at execution time. They MUST NOT appear in logs, job status, artifacts, environment dumps, or evidence payloads. No ambient developer credentials, SSH agent forwarding, cloud instance identity, or metadata access is allowed by default.
+Each grant MUST bind subject job ID, audience, operation scope, expiry, maximum lifetime and opaque revocation reference. Secrets MUST be delivered only through a trusted brokered channel at execution time. They MUST NOT appear in logs, job status, artifacts, environment dumps, or evidence payloads. No ambient developer credentials, SSH agent forwarding, cloud instance identity, or metadata access is allowed by default.
 
 ## 4. Worker identity and trust model
 
@@ -159,8 +159,8 @@ Evidence is distinct from configuration declarations. Each evidence record MUST 
 - evidence ID, schema version and evidence type;
 - subject (provider, environment, job, control);
 - source and collection method;
-- observed/verified timestamp and expiry;
-- configuration fingerprint and relevant image/runtime/kernel/policy digests;
+- collection timestamp and expiry (RFC 3339 UTC `Z`; ordering/expiry/clock-skew are semantic checks);
+- configuration fingerprint and relevant image/runtime/kernel/policy component digests;
 - assurance level: Declared, Observed, Inferred, Verified, Unknown or Contradicted;
 - result, limitations, and failure details;
 - signer/attestation identity where available.
@@ -212,13 +212,14 @@ The contract uses explicit schema versions. Additive optional fields may be intr
 ## 13. Open decisions before implementation
 
 - Transport and authentication mechanism between control plane and broker.
-- Exact schema encoding and canonical digest algorithm.
+- Transport and authentication mechanism between control plane and broker.
 - Lease and heartbeat semantics under network partitions.
 - Minimum attestation assurance and trusted measurement roots.
 - Artifact scanning and patch-application boundary.
 - Credential delivery protocol and revocation guarantees.
-- Required baseline resource envelope and network policy vocabulary.
 - Whether a VM/microVM provider is the first production target.
+
+The 0.1.0-draft schema proposes the units, UTC `Z` timestamps, exact-host/IP egress model and job-bound credential grant fields above. These remain reviewable draft choices; schema checks do not replace semantic expiry, DNS, policy or provider-enforcement checks.
 - Contract test vectors and provider qualification criteria.
 
 ## 14. Current project gate

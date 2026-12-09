@@ -35,8 +35,9 @@ The provider-neutral Execution Broker Contract defines logical behavior but leav
 ## Acceptance criteria
 
 - Contract owners agree on message fields, units, defaults, timestamp rules, canonicalization and compatibility.
-- Schema passes all positive/negative vectors using at least two independent Draft 2020-12 validators.
-- Conformance catalog has stable IDs, expected outcomes, evidence requirements and explicit P0/P1/P2/P3 authorization gates.
-- Threat model reviewed against the actual broker deployment boundary and selected provider; every critical/high risk has an owner and treatment.
+- Schema passes all positive/negative vectors using Python jsonschema and Ajv Draft 2020-12 validators in CI.
+- Semantic parser-hardening and RFC 8785 JCS tests are implemented and pass.
+- Conformance catalog maps each PEBC requirement and threat family to stable IDs and P0/P1/P2/P3 authorization gates.
+- Threat model is reviewed against selected deployment topology; every Critical/High risk has a named accountable owner, due date and treatment.
 - Contract, schema, suite and threat model have no unresolved contradictions.
 - Explicit project approval recorded before Python interface design begins.

@@ -60,9 +60,14 @@ Three review artifacts are now drafted:
 
 These are design artifacts, not provider qualification. Schema validation does not replace semantic policy/security checks; API conformance does not prove isolation. No provider tests, containers, VMs, agents, canaries or hostile workloads were run. Real dispatch remains denied; mock-only remains.
 
+## Cross-Artifact Review & Validation — 2026-12-09
+Initial reconciliation corrected API request omissions, credential grant binding, network protocol semantics, resource units, UTC timestamps, evidence fingerprint/measurement requirements and zero-output jobs. Conformance traceability now includes AuthN/AuthZ, pre-start gating, effects and independent verification. Threat model now includes role-based owners/treatments. See `docs/architecture/cross-artifact-review.md`.
+
+Dual-validator CI jobs use Python jsonschema and Ajv 2020-12 against shared vectors. Until both jobs are green, validation remains pending. Semantic parser/JCS tests, named risk owners/due dates, topology-specific review and explicit approval remain outstanding.
+
 ## Next steps
-1. Review and reconcile PEBC fields, units, timestamp semantics, network vocabulary and credential model against the schema.
-2. Validate schema vectors with two independent Draft 2020-12 validators and fix any discrepancies.
-3. Review conformance test IDs, especially P2 failure injection and separately authorized P3 security qualification.
-4. Conduct threat-model review against a concrete broker deployment topology; assign owners and treatments to all critical/high risks.
-5. Only after explicit acceptance of PEBC, schema, suite and threat model, design Python interfaces. Do not activate real execution.
+1. Inspect both validator CI jobs and fix any divergence.
+2. Add duplicate-key/parser-limit and RFC 8785 JCS semantic tests.
+3. Review DNS/network, lease/state/termination and authentication semantics.
+4. Assign named owners/due dates and review Critical/High risks against a concrete topology.
+5. Obtain explicit acceptance. Only then design Python interfaces; real dispatch remains denied.

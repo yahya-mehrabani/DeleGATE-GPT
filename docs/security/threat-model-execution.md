@@ -156,3 +156,22 @@ Reviewers must answer:
 This is an initial design model, not a completed security assessment. Provider-specific architecture, data classification, deployment topology, external identity, supply chain and operational response plans remain to be reviewed.
 
 **Current gate:** real dispatch DENIED; mock-only remains the only permitted execution mode. No P1/P2 provider test, P3 hostile test, isolation canary, credential canary, container, VM or agent was run or authorized by this work.
+
+
+## 11. Critical/high risk ownership and treatment
+
+Ownership is assigned by accountable role, not an invented individual. Names and due dates must be assigned before real execution.
+
+| Risk | Rating | Accountable owner role (name TBD) | Required treatment/evidence | Status |
+|---|---|---|---|---|
+| Worker escape/control-plane reachability (T-02/T-03) | Critical | Security Lead + Runtime Platform Lead | Separate broker trust domain; per-job VM/microVM or separately administered service; no worker socket/host credentials; independently witnessed P3 evidence | Open; blocks dispatch |
+| False/stale isolation evidence (T-14/T-20) | Critical | Security Lead | Independent source attribution, signed evidence, expiry/fingerprint drift invalidation and provider residual-risk decision | Open; blocks qualification |
+| Docker socket authority in current Codespaces context (T-03) | Critical | Runtime Platform Lead | Never expose socket to workers; broker outside worker domain; document endpoint/daemon topology; no canary in current Codespace | Open; Docker unqualified |
+| Broker confused-deputy/policy substitution (T-04/T-05) | High | Control Plane Lead + Security Lead | AuthN/AuthZ, digest-to-approval binding, strict parser/schema, no passthrough | Draft controls; provider tests pending |
+| Credential exfiltration (T-09) | High | Identity/Credentials Lead | Job-bound short-lived grants, audience/scope, revocation, no ambient credentials | Open; no credential broker |
+| Malicious artifact/downstream compromise (T-12) | High | Workspace/Verification Lead | Bounded collection, hostile-file handling, isolated scanning, no automatic execution/apply | Draft controls; no pipeline |
+| Orphaned worker/failed cleanup (T-15/T-16) | High | Runtime Platform Lead | Termination confirmation, reconciliation, quarantine, revocation, alert/admission control | Open; no provider |
+| Resource exhaustion/cost abuse (T-07/T-17) | High | Runtime Platform + FinOps/Operations Lead | Hard limits, admission budgets, monitoring and provider ceiling tests | Open; no provider enforcement |
+| Adapter supply-chain compromise (T-19) | High | Software Supply Chain Lead | Pinned/reviewed dependencies, reproducible signed builds, provenance, vulnerability response and revocation | Open; separate plan |
+
+Project Owner is residual-risk acceptance authority with Security Lead review. Adapter authors cannot self-approve isolation evidence. Every risk needs a named individual, due date, evidence link and explicit decision before P2/P3 gates. No Critical risk may be accepted while worker-to-control-plane reachability or mandatory isolation evidence remains unknown.
