@@ -11,7 +11,7 @@ The baseline tree contained only README.md and LICENSE. No source, package stack
 | 0 | Repository discovery/bootstrap | PASSED for available read-only discovery; one untracked item remains unidentified |
 | 1 | Research and three Track syntheses | CONDITIONAL: partial documentary research; 33 expected reports absent |
 | 2 | Architecture/contracts/threat model | IN PROGRESS: design artifacts drafted; formal acceptance delegated to Phase 2A |
-| 2A | PEBC Security Hardening & Formal Acceptance | BLOCKED: parser passed; JCS cross-runtime job pending; network/topology/risk/sign-off evidence pending |
+| 2A | PEBC Security Hardening & Formal Acceptance | BLOCKED: parser and JCS interoperability passed; network/lifecycle/topology/risk/sign-off evidence pending |
 | 3 | Execution/isolation foundation | BLOCKED for real workers; mock-only |
 | 4 | Diagnostics/evidence registry | PARTIAL: target report and Docker metadata reviewed; persistence pending |
 | 5 | Delegation MVP | PARTIAL: mock DAG only |
@@ -27,9 +27,9 @@ Deterministic tests independent of provider credentials; CI Python 3.11–3.13; 
 
 ## Phase 2A — PEBC Security Hardening & Formal Acceptance
 
-The phase plan is \`docs/execution/pebc-security-hardening-acceptance-plan.md\`; the controlled package is \`docs/acceptance/pebc-v0.1.0/\`.
+The phase plan is `docs/execution/pebc-security-hardening-acceptance-plan.md`; the controlled package is `docs/acceptance/pebc-v0.1.0/`.
 
-**Current status:** BLOCKED. P2A-02 strict parser code and unit tests passed in CI run [48272627283](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272627283). P2A-03 now contains two pinned cross-language JCS runners and nine golden vectors; the CI execution is pending. Prototype parser limits remain subject to review. Network semantics, lifecycle semantics, named risk owners/due dates, topology-specific threat review and formal approvals remain unproven.
+**Current status:** BLOCKED. P2A-02 strict parser code and unit tests passed in CI run [48272627283](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272627283). P2A-03 passed in CI run [48277936065](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48277936065): 9/9 RFC/PEBC vectors produced exact canonical-byte and SHA-256 parity between Python rfc8785 0.1.4 and Node canonicalize 2.1.0. The evidence artifact is [16270985824](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48277936065/artifacts/16270985824). Prototype parser limits remain subject to review. Network semantics, lifecycle semantics, named risk owners/due dates, topology-specific threat review and formal approvals remain unproven.
 
 **Exit gate:** all parser-hardening and JCS tests pass; network semantics are decided and testable; lease/retry/attempt/termination semantics are reconciled; a real broker/provider topology is selected and threat-modelled; every Critical/High risk has a named individual owner, due date, treatment and disposition; cross-artifact contradictions are closed; and required reviewers record explicit acceptance. A missing, unknown or unverified security-critical item keeps the gate BLOCKED.
 

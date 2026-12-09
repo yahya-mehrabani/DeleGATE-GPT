@@ -1,7 +1,7 @@
 # PEBC Security Hardening & Formal Acceptance
 
 - **Phase:** 2A (pre-Python-interface gate)
-- **Status:** BLOCKED — P2A-02 passed; P2A-03 implementation prepared, CI evidence pending
+- **Status:** BLOCKED — P2A-02 parser and P2A-03 JCS interoperability passed; remaining acceptance evidence pending
 - **Date:** 2026-12-09
 - **Contract under review:** PEBC v0.1.0-draft
 
@@ -15,7 +15,7 @@ This phase is deliberately separate from Python Interface design. It does not im
 
 ### WS-1 — Strict input parsing and resource limits (P0)
 
-Implementation is introduced in \`src/delegate/strict_json.py\`; unit tests are in \`tests/test_strict_json.py\`. The parser is an ingress primitive only; callers must still perform schema validation, semantic validation and deterministic policy evaluation.
+Implementation is introduced in `src/delegate/strict_json.py`; unit tests are in `tests/test_strict_json.py`. The parser is an ingress primitive only; callers must still perform schema validation, semantic validation and deterministic policy evaluation.
 
 Required behavior:
 - Accept raw bytes only; reject malformed UTF-8, including truncated sequences, invalid continuation bytes, overlong encodings and surrogate encodings.
@@ -40,14 +40,14 @@ Prototype defaults (not normative PEBC limits; require review before acceptance)
 ### WS-2 — RFC 8785 JCS interoperability (P0)
 
 Two language/runtime-distinct implementations and a pinned test harness have been prepared:
-- Python: \`rfc8785==0.1.4\`, Python 3.12 in the dedicated CI job.
-- JavaScript: \`canonicalize@2.1.0\`, Node.js 22.
+- Python: `rfc8785==0.1.4`, Python 3.12 in the dedicated CI job.
+- JavaScript: `canonicalize@2.1.0`, Node.js 22.
 - Nine golden vectors: three based on RFC 8785 examples and six PEBC-specific cases.
-- Python \`hashlib\` and Node.js \`node:crypto\` independently calculate SHA-256.
+- Python `hashlib` and Node.js `node:crypto` independently calculate SHA-256.
 - The harness compares each canonical byte sequence against golden UTF-8 bytes, then compares the Python and Node outputs byte-for-byte and digest-for-digest.
 - CI emits a JSON evidence report containing package/runtime versions, vector provenance, canonical bytes (hex/Base64) and both digests.
 
-The strict ingress parser rejects malformed UTF-8, duplicate names, non-finite numbers and invalid Unicode before the canonicalization step. The JCS packages are not treated as PEBC ingress validators.
+The strict ingress parser rejects malformed UTF-8, duplicate names, non-finite numbers and invalid Unicode before the canonicalization step. The JCS packages are not treated as PEBC ingress validators. P2A-03 passed 9/9 vectors in CI run 48277936065; see the Acceptance Package JCS report and retained artifact.
 
 Required evidence: successful pinned CI run, retained machine-readable output, and review of canonicalization/digest boundary. A digest-only match is insufficient.
 
@@ -77,14 +77,14 @@ Resolve contract/schema/conformance/threat-model mismatches; map normative requi
 
 ## 3. Acceptance Package
 
-Controlled artifacts are maintained under \`docs/acceptance/pebc-v0.1.0/\`:
-- \`README.md\`: manifest, scope, status and evidence index.
-- \`test-results.md\`: parser, schema, conformance and CI evidence.
-- \`jcs-interoperability-report.md\`: RFC 8785 cross-implementation evidence.
-- \`network-security-decision.md\`: DNS/redirect/IP/metadata decisions.
-- \`risk-register.md\`: named Critical/High owners, dates and treatments.
-- \`topology-decision.md\`: broker/provider topology and trust boundaries.
-- \`formal-acceptance.md\`: version-pinned sign-off.
+Controlled artifacts are maintained under `docs/acceptance/pebc-v0.1.0/`:
+- `README.md`: manifest, scope, status and evidence index.
+- `test-results.md`: parser, schema, conformance and CI evidence.
+- `jcs-interoperability-report.md`: RFC 8785 cross-implementation evidence.
+- `network-security-decision.md`: DNS/redirect/IP/metadata decisions.
+- `risk-register.md`: named Critical/High owners, dates and treatments.
+- `topology-decision.md`: broker/provider topology and trust boundaries.
+- `formal-acceptance.md`: version-pinned sign-off.
 
 ## 4. Exit criteria (all mandatory)
 
@@ -117,4 +117,4 @@ Controlled artifacts are maintained under \`docs/acceptance/pebc-v0.1.0/\`:
 
 ## 7. Current status
 
-**BLOCKED.** P2A-02 strict parser unit tests passed in CI run [48272627283](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272627283). P2A-03 source, vectors and cross-runtime harness are prepared, but the pinned CI execution has not yet been inspected. Network semantics, topology-specific assurance, named owners/dates and formal acceptance remain incomplete.
+**BLOCKED.** P2A-02 strict parser unit tests passed in CI run [48272627283](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272627283). P2A-03 passed 9/9 golden vectors with exact cross-implementation canonical-byte and SHA-256 parity in CI run [48277936065](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48277936065); evidence artifact [16270985824](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48277936065/artifacts/16270985824). Network semantics, lifecycle semantics, topology-specific assurance, named owners/dates and formal acceptance remain incomplete. Network semantics, topology-specific assurance, named owners/dates and formal acceptance remain incomplete.

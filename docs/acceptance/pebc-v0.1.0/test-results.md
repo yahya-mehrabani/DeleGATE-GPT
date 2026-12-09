@@ -1,6 +1,6 @@
 # Test Results — PEBC v0.1.0
 
-- **Status:** PARTIAL — strict parser unit suite PASS; prototype limits remain provisional; overall package incomplete
+- **Status:** PARTIAL — strict parser and JCS interoperability suites PASS; prototype limits remain provisional; overall package incomplete
 - **Last updated:** 2026-12-09
 
 ## Result semantics
@@ -59,7 +59,7 @@ Additional coverage: duplicate names that become equal after JSON escape decodin
 |---|---|---|---|
 | Schema structural validation | SCH-004 | PASS (10/10 shared vectors) | Dual-validator CI above |
 | Strict ingress parser | PARSE-001..011 | PASS | 49 total unit tests passed on Python 3.11, 3.12 and 3.13 in [CI run 48272627283](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272627283); parser limits remain provisional |
-| JCS canonicalization/digest | DIG-001..002 | NOT RUN | See JCS report |
+| JCS canonicalization/digest | DIG-001..002 | PASS — 9/9 vectors | Python rfc8785 0.1.4 and Node canonicalize 2.1.0; exact canonical-byte and SHA-256 parity; CI run 48277936065 |
 | Network policy and redirects | NET-001..002 | NOT RUN | Offline specification review pending; provider enforcement not tested |
 | Idempotency/replay/concurrency | IDE-001..003, REC-001 | NOT RUN | Lifecycle semantic reconciliation pending |
 | Lease/attempt/state/termination | LEA-001, STA-001..002, CAN-001..002 | NOT RUN | Contract/conformance review pending |
@@ -83,3 +83,23 @@ For every execution append:
 ## Prohibited inference
 
 A green schema job is not parser-hardening evidence, a conformance pass is not isolation evidence, and no offline test is a substitute for separately authorized provider security qualification.
+
+
+## P2A-03 RFC 8785 JCS interoperability — PASS
+
+CI: https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48277936065
+Source commit: 11a7e8e6c2a70b9f6baf6fc610475d4cfab9db63
+
+- Python 3.12.16 / rfc8785 0.1.4 (Trail of Bits).
+- Node.js 22.23.5 / canonicalize 2.1.0.
+- Nine vectors: three based on RFC 8785 Sections 3.2.2/3.2.3 and Appendix B; six PEBC-specific vectors.
+- 9/9 golden canonical UTF-8 outputs matched.
+- 9/9 Python and Node canonical byte sequences matched exactly.
+- 9/9 independently computed SHA-256 digests matched.
+- Full workflow: six jobs passed; 51 unit tests passed on each of Python 3.11, 3.12 and 3.13; both JSON Schema validators passed.
+- Evidence artifact: https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48277936065/artifacts/16270985824
+- Artifact ZIP SHA-256: ae732b3d2e6c0ce44f76f219ec4b51acdbe5fc0857c29ab4ecd96dde827c7a69
+
+Per-vector digests, byte lengths and full canonical UTF-8 hex/Base64 are recorded in jcs-interoperability-report.md and the CI artifact. The two order-permutation vectors intentionally yield the same canonical bytes and digest.
+
+**Scope limitation:** this validates canonicalization and digest interoperability only. The Job Specification digest envelope, schema/version domain binding, mutable metadata exclusion and lifecycle point of digest creation remain OPEN decisions. The strict parser remains the ingress gate; the JCS libraries are not relied upon to reject duplicate names or malformed input.

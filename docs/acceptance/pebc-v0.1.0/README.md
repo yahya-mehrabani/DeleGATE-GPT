@@ -15,7 +15,7 @@ This directory is the controlled evidence bundle for formal acceptance of PEBC, 
 | Artifact | Current status | Evidence location |
 |---|---|---|
 | Parser/schema test results | PARTIAL — schema and strict parser unit suites passed; prototype limits remain provisional | [test-results.md](test-results.md) |
-| RFC 8785 JCS interoperability | IMPLEMENTED — CI execution pending; no pass claim yet | [jcs-interoperability-report.md](jcs-interoperability-report.md) |
+| RFC 8785 JCS interoperability | PASS — 9/9 vectors; cross-byte and SHA-256 parity | [jcs-interoperability-report.md](jcs-interoperability-report.md) |
 | Network security decision | OPEN | [network-security-decision.md](network-security-decision.md) |
 | Critical/High risk register | INCOMPLETE | [risk-register.md](risk-register.md) |
 | Broker/provider topology | NOT SELECTED | [topology-decision.md](topology-decision.md) |
@@ -23,14 +23,14 @@ This directory is the controlled evidence bundle for formal acceptance of PEBC, 
 
 ## Controlled source artifacts
 
-- Contract: \`docs/architecture/execution-broker-contract.md\`
-- Schema: \`schemas/pebc/v0.1.0/pebc.schema.json\`
-- Schema vectors: \`schemas/pebc/v0.1.0/test-vectors.json\`
-- JCS vectors: \`schemas/pebc/v0.1.0/jcs-vectors.json\`
-- Conformance catalog: \`docs/architecture/provider-conformance-suite.md\`
-- Threat model: \`docs/security/threat-model-execution.md\`
-- Cross-artifact review: \`docs/architecture/cross-artifact-review.md\`
-- Phase plan: \`docs/execution/pebc-security-hardening-acceptance-plan.md\`
+- Contract: `docs/architecture/execution-broker-contract.md`
+- Schema: `schemas/pebc/v0.1.0/pebc.schema.json`
+- Schema vectors: `schemas/pebc/v0.1.0/test-vectors.json`
+- JCS vectors: `schemas/pebc/v0.1.0/jcs-vectors.json`
+- Conformance catalog: `docs/architecture/provider-conformance-suite.md`
+- Threat model: `docs/security/threat-model-execution.md`
+- Cross-artifact review: `docs/architecture/cross-artifact-review.md`
+- Phase plan: `docs/execution/pebc-security-hardening-acceptance-plan.md`
 
 ## Evidence integrity rules
 
