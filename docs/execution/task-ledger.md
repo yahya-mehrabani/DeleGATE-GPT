@@ -34,3 +34,6 @@ CI run 48250903056 passed on hosted runners for Python 3.11, 3.12 and 3.13. Loca
 
 
 | P3-04 follow-up | 3 | Isolation and canaries | BLOCKED | Current process is confirmed in Docker socket group GID 990 and has a group-permission path to socket access; endpoint locality and daemon privilege model remain unknown; no canary authorization |
+
+
+| P3-04 follow-up 2 | 3 | Resolve Docker daemon topology and privilege model | IN_PROGRESS | Visible dockerd EUID=0, no rootless/userns marker, current-process identity UID/GID maps; rootful is leading hypothesis but daemon namespace/map comparison and endpoint locality remain unresolved; no canary authorization |

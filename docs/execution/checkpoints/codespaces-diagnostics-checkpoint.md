@@ -20,3 +20,15 @@
 - Remaining unknowns: whether the Unix socket is local or forwarded/shared; daemon privilege model; whether worker processes would inherit socket access.
 - Updated next step: read-only investigation of endpoint locality and daemon privilege. No containers, agents, canaries, or permission changes.
 - Gate unchanged: Docker backend unqualified; real dispatch denied.
+
+
+## Follow-up result — daemon and mount inspection — 2026-12-09
+
+- Docker context is available; endpoint scheme is `unix`.
+- No rootless or userns marker is reported by Docker SecurityOptions.
+- Socket is not an exact mount point; covering filesystem is `overlay`; mount root is reported as `/`.
+- A visible `dockerd` process reports effective UID 0.
+- Current-process UID/GID maps are identity maps (`0 0 4294967295`).
+- Interpretation: rootful daemon is the leading hypothesis, not a fully verified conclusion. The daemon's namespace identities/maps have not been compared with the current process and PID 1. Endpoint locality (local versus forwarded/shared) remains unknown.
+- Current-process Docker socket access through GID 990 remains confirmed.
+- Gate: Docker remains unqualified; no containers, agents, canaries, permission changes or hostile tests. Real dispatch remains denied.

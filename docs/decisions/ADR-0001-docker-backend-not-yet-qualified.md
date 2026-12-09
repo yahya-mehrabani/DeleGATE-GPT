@@ -37,3 +37,14 @@ Unix-socket group membership/access and daemon privilege model are understood, t
 ## Follow-up evidence — 2026-12-09
 
 The supplied check `process_in_socket_group_990=true` confirms that the current process belongs to GID `990`. Given the socket's observed owner/mode `root:990` / `0660`, this process has a group-permission path to Docker socket read/write access. Treat this as a high-trust capability. It does not by itself establish daemon privilege, endpoint locality, or whether separately launched workers inherit socket access. The raw socket and equivalent daemon credentials must never enter the worker trust boundary. This finding reinforces the proposed trusted runtime broker requirement; it does not qualify Docker as an isolation boundary. Real dispatch remains denied.
+
+
+## Follow-up evidence — daemon process and mount topology — 2026-12-09
+
+A further read-only inspection reports: Unix endpoint; no `rootless` or `userns` SecurityOptions marker; Docker socket is not an exact mount point and is covered by an Overlay mount; a visible `dockerd` process has effective UID 0; current-process UID/GID maps are identity maps (`0 0 4294967295`).
+
+This makes a rootful daemon the leading hypothesis, but it is not a complete privilege/topology proof. The daemon's own namespace identifiers and UID/GID maps have not yet been compared with the current process, PID 1, or each other. Endpoint locality (local daemon versus forwarded/shared endpoint) remains unresolved. The Overlay mount result does not by itself prove locality.
+
+The current process's GID-990 socket access remains confirmed from the preceding check. The current process must be treated as holding a high-trust Docker API capability. No untrusted worker may receive the socket or equivalent daemon access.
+
+The decision proposal is unchanged: Docker remains an unqualified candidate backend; mock-only execution remains the only permitted execution mode; real dispatch and isolation canaries remain blocked pending a reviewed, explicitly authorized plan.

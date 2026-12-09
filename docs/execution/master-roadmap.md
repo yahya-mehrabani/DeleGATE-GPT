@@ -37,3 +37,8 @@ Accepted charter/register absent; Docker isolation backend unqualified; endpoint
 ## Follow-up: Docker socket group access
 
 The user confirmed `process_in_socket_group_990=true`. Since the socket is `root:990` with mode `0660`, the current process has a group-permission path to Docker socket read/write access. Endpoint locality (local versus forwarded/shared), daemon privilege model, and worker-process inheritance remain unknown. Treat the current process's Docker API access as high trust; never expose the raw socket to workers. The backend remains unqualified and real dispatch remains blocked. The next safe step is read-only clarification of endpoint locality and daemon privilege, not container or agent execution.
+
+
+## Follow-up: Docker daemon process and mount inspection
+
+A second read-only inspection found a visible `dockerd` process with effective UID 0, no rootless/userns marker in Docker SecurityOptions, an Overlay covering mount for the socket path (socket is not an exact mount point), and identity UID/GID maps for the current process. This makes a rootful daemon the leading hypothesis, but daemon namespace/map comparison and endpoint locality (local versus forwarded/shared) are still unresolved. Current-process GID-990 access to the `root:990` mode-`0660` socket remains confirmed. Treat Docker API access as high trust; never expose it to workers. Backend remains unqualified; real dispatch and canaries remain blocked.

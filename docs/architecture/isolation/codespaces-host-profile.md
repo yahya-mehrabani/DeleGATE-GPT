@@ -91,3 +91,34 @@ Then review the threat model and define the canary's exact scope, cleanup, expec
 The user supplied the result `process_in_socket_group_990=true`. This confirms that the current Codespaces process belongs to numeric group GID `990`. Combined with the observed Docker socket owner/mode `root:990` / `0660`, the process has a group-permission path to read/write the Docker socket. Treat Docker API access from this process as a high-trust capability; depending on daemon privilege and endpoint topology, it may provide broad host control. This does **not** prove the daemon is rootful, that the socket is local rather than forwarded/shared, or that a separately launched worker inherits this access. Never expose the socket, its containing directory, or equivalent daemon credentials to an untrusted worker. Docker remains unqualified; real dispatch remains denied.
 
 Next read-only evidence: establish whether the Unix socket is local to this Codespace or forwarded/shared, and document the daemon privilege model. Do not run containers or agents as part of this metadata step.
+
+
+## Follow-up: daemon process and mount topology observations — 2026-12-09
+
+The user supplied a second read-only inspection with these results:
+
+- Docker context is available and the endpoint scheme is `unix`.
+- Daemon SecurityOptions still report AppArmor default, seccomp builtin and cgroupns; neither a `rootless` nor `userns` marker is present.
+- The socket is not an exact mount point. Its covering mount is `overlay`, and the reported mount root is `/`.
+- A `dockerd` process is visible and its effective UID is `0`.
+- The current process reports identity mappings for both UID and GID: `0 0 4294967295`.
+
+### Interpretation and confidence
+
+These observations strengthen the working hypothesis that the visible Docker daemon is rootful and that the current process is not running in a remapped user namespace. They do not conclusively establish the daemon's full privilege model: the inspection did not compare the daemon's own user/PID/mount/network namespace identities and UID/GID maps with those of the current process, nor establish whether the daemon is local to the Codespace VM or exposed through an intermediate/forwarded arrangement.
+
+The socket not being an exact mount point, together with an Overlay covering mount, means this inspection did not find evidence that the socket itself is mounted as a separate bind mount at its path. It does not prove that the daemon endpoint is local or exclude forwarding/proxying elsewhere in the stack.
+
+Combined with the earlier confirmed fact that the current process belongs to GID 990 and the socket is `root:990` mode `0660`, the current process has a group-permission path to Docker socket read/write access. This remains a high-trust capability. Do not expose the socket or equivalent API access to untrusted workers.
+
+### Remaining read-only checks
+
+Compare the namespace inode identifiers and UID/GID maps for the current process, PID 1 and the visible `dockerd` process; record only equality/inequality and whether maps match, not raw host paths or command lines. Also inspect the socket's inode/device and mount metadata only as needed to determine whether any proxy or forwarding process is involved. No containers, agents, canaries, privilege changes or hostile tests are authorized by this metadata review.
+
+### Gate update
+
+- Docker daemon privilege model: **LIKELY ROOTFUL; NOT FULLY VERIFIED** (visible `dockerd` effective UID 0; no rootless/userns markers; daemon namespace/map comparison pending).
+- Endpoint locality: **UNRESOLVED**.
+- Current process Docker socket access: **CONFIRMED VIA GROUP 990**.
+- Docker backend qualification: **NOT PASSED / INSUFFICIENT EVIDENCE**.
+- Isolation canary and real worker dispatch: **NOT AUTHORIZED / DENIED**.
