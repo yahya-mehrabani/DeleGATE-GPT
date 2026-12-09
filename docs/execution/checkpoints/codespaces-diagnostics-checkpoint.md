@@ -4,12 +4,12 @@
 - Diagnostic report received: 2026-12-09T07:43:15Z
 - Report schema: 1
 - Reported repository head: `ab8c52691a97`
-- Follow-up Docker metadata: security options include AppArmor default, seccomp builtin, cgroupns; default runtime `runc`; storage driver `overlayfs`; endpoint scheme `unix`.
+- Follow-up Docker metadata: security options include AppArmor default, seccomp builtin, cgroupns; default runtime `runc`; storage driver `overlayfs`; endpoint scheme `unix`; socket exists with mode `0660`, UID `0`, GID `990`.
 - Host profile: `docs/architecture/isolation/codespaces-host-profile.md`
 - Decision proposal: `docs/decisions/ADR-0001-docker-backend-not-yet-qualified.md`
 - Diagnostic review status: PASSED (observations reviewed; not a security certification).
-- Docker metadata review: PARTIAL; runtime/storage and Unix-socket scheme are known; rootless/userns marker absent; socket ownership/access and daemon privilege remain unknown.
-- Key blockers: current process has Seccomp=0 and NoNewPrivs=0; namespace identifiers match PID 1; CPU/memory cgroup limits are unlimited; Unix-socket ownership/access and daemon privilege model are unknown; no agent CLIs are installed.
+- Docker metadata review: PARTIAL; runtime/storage and Unix-socket scheme are known; rootless/userns marker absent; current process membership in GID 990, endpoint locality, and daemon privilege remain unknown.
+- Key blockers: current process has Seccomp=0 and NoNewPrivs=0; namespace identifiers match PID 1; CPU/memory cgroup limits are unlimited; membership in socket group GID 990, endpoint locality, and daemon privilege model are unknown; no agent CLIs are installed.
 - Git status report shows one untracked item. Its identity/content was not collected; do not overwrite or clean it without the user's inspection.
 - Next: inspect socket ownership/access without printing its path, then review the threat model and canary plan.
 - Real agent dispatch remains denied. No containers, agents, hostile workloads, escape tests, or canaries were run.

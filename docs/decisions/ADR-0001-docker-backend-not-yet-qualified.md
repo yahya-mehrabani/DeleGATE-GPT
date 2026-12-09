@@ -8,7 +8,7 @@
 
 The target Codespaces reports Docker 29.9.2-2 installed and daemon-reachable, using cgroup v2/cgroupfs. Daemon security metadata reports AppArmor default, seccomp builtin and cgroupns. A follow-up reports `runc` as default runtime and `overlayfs` as storage driver. The supplied SecurityOptions do not contain `name=rootless` or `name=userns`; this is no positive evidence of rootless/userns-remap, but does not fully establish daemon privilege or socket ownership/access.
 
-The current process shares user, mount, PID and network namespace identifiers with PID 1, reports Seccomp=0 and NoNewPrivs=0, and the inspected CPU/memory cgroup limits are unlimited. Effective capabilities are zero. The Docker CLI endpoint scheme is `unix`, indicating a Unix-domain socket. Socket ownership/permissions, whether it is forwarded/shared, daemon privilege, and effective worker-container configuration remain unknown.
+The current process shares user, mount, PID and network namespace identifiers with PID 1, reports Seccomp=0 and NoNewPrivs=0, and the inspected CPU/memory cgroup limits are unlimited. Effective capabilities are zero. The Docker CLI endpoint scheme is `unix`, indicating a Unix-domain socket. The socket exists and reports mode `0660`, UID `0` and GID `990`, so filesystem permissions grant read/write to root and that group, not to other users. Whether the current process belongs to GID 990, whether the socket is forwarded/shared, daemon privilege, and effective worker-container configuration remain unknown.
 
 The host diagnostic is observational and did not launch containers or test isolation. It cannot certify the Docker daemon or any future worker.
 
@@ -31,4 +31,4 @@ The host diagnostic is observational and did not launch containers or test isola
 
 ## Revisit when
 
-Unix-socket ownership/access and daemon privilege model are understood, the runtime broker's privilege model is documented, enforceable worker limits are demonstrated, and a disposable canary plan has explicit pass/fail criteria and cleanup guarantees.
+Unix-socket group membership/access and daemon privilege model are understood, the runtime broker's privilege model is documented, enforceable worker limits are demonstrated, and a disposable canary plan has explicit pass/fail criteria and cleanup guarantees.
