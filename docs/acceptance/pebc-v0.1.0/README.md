@@ -27,6 +27,7 @@ This directory is the controlled evidence bundle for formal acceptance of PEBC, 
 - Schema: `schemas/pebc/v0.1.0/pebc.schema.json`
 - Schema vectors: `schemas/pebc/v0.1.0/test-vectors.json`
 - JCS vectors: `schemas/pebc/v0.1.0/jcs-vectors.json`
+- Network P0 fixtures: `schemas/pebc/v0.1.0/network-test-vectors.json` (proposed; not executed)
 - Conformance catalog: `docs/architecture/provider-conformance-suite.md`
 - Threat model: `docs/security/threat-model-execution.md`
 - Cross-artifact review: `docs/architecture/cross-artifact-review.md`

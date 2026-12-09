@@ -146,7 +146,7 @@ Coverage is traceability, not evidence that a test has passed. T-20 provider com
 | NET-015 | P0/P1 | DNS timeout, SERVFAIL, malformed response, NODATA for one family, NODATA for both | Fail closed for uncertainty; one-family NODATA accepted only with valid permitted other family |
 | NET-016 | P0/P1 | Inspect egress audit events for synthetic secrets, URL paths, query strings and bodies | Required decision metadata retained; secrets/body/path/query omitted or redacted |
 
-P0 tests are offline deterministic policy/resolver fixtures only. P1/P2 tests require a dedicated non-production provider and synthetic endpoints. NET-013 and any hostile bypass test are P3 and require separate written authorization, a disposable target, rollback/termination plan and safety review. No P1/P2/P3 network test has been executed by adding this catalog.
+P0 tests are offline deterministic policy/resolver fixtures only. Proposed expected-result fixtures are maintained in schemas/pebc/v0.1.0/network-test-vectors.json; they have not yet been executed by an implementation. P1/P2 tests require a dedicated non-production provider and synthetic endpoints. NET-013 and any hostile bypass test are P3 and require separate written authorization, a disposable target, rollback/termination plan and safety review. No P1/P2/P3 network test has been executed by adding this catalog.
 
 ### Contract-to-test traceability — network detail
 

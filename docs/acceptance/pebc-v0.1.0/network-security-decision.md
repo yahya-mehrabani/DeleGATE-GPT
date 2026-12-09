@@ -152,7 +152,7 @@ Any missing/unknown policy, resolver uncertainty, malformed authority, unsupport
 
 ## 10. Conformance and assurance
 
-The design is mapped to NET-001..NET-016 in the provider conformance suite. Offline P0 tests can validate normalization, address classification, resolver fixtures, policy decisions and redirect logic. P1/P2 tests require a dedicated non-production provider and synthetic endpoints. P3 bypass/containment tests require separate written authorization and a disposable target.
+The design is mapped to NET-001..NET-016 in the provider conformance suite. Proposed deterministic offline fixtures are in schemas/pebc/v0.1.0/network-test-vectors.json; these are expected-result definitions, not executed test evidence. Offline P0 tests can validate normalization, address classification, resolver fixtures, policy decisions and redirect logic. P1/P2 tests require a dedicated non-production provider and synthetic endpoints. P3 bypass/containment tests require separate written authorization and a disposable target.
 
 A passing policy-unit test is not evidence that a provider firewall, proxy, route table, metadata service or isolation boundary enforces the decision. Operational qualification requires independently collected evidence for the exact provider configuration and trust topology.
 

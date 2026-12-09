@@ -21,6 +21,7 @@ A role is not a named owner. Each row must be updated with one accountable human
 | R-07 / T-15,T-16 Orphaned worker or failed cleanup | High | Runtime Platform Lead | TBD | TBD | Termination confirmation, reconciliation, quarantine, revocation, alert/admission control | OPEN |
 | R-08 / T-07,T-17 Resource exhaustion/cost abuse | High | Runtime Platform + FinOps/Operations Lead | TBD | TBD | Hard enforceable limits, admission budgets, monitoring and provider ceiling tests | OPEN |
 | R-09 / T-19 Adapter supply-chain compromise | High | Software Supply Chain Lead | TBD | TBD | Pinned/reviewed dependencies, reproducible signed builds, provenance, vulnerability response/revocation | OPEN |
+| R-10 / T-08 Egress policy bypass, DNS rebinding, redirect or alternate transport reaches an unapproved destination | High | Security Lead + Runtime Platform Lead | TBD | TBD | External worker-deny network boundary; separately administered gateway; DNS pinning; registry-based IP policy; NET-001..NET-016 evidence on selected topology | OPEN — design proposed; implementation/evidence absent |
 
 ## Disposition rules
 

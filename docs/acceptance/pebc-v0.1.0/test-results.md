@@ -103,3 +103,16 @@ Source commit: 11a7e8e6c2a70b9f6baf6fc610475d4cfab9db63
 Per-vector digests, byte lengths and full canonical UTF-8 hex/Base64 are recorded in jcs-interoperability-report.md and the CI artifact. The two order-permutation vectors intentionally yield the same canonical bytes and digest.
 
 **Scope limitation:** this validates canonicalization and digest interoperability only. The Job Specification digest envelope, schema/version domain binding, mutable metadata exclusion and lifecycle point of digest creation remain OPEN decisions. The strict parser remains the ingress gate; the JCS libraries are not relied upon to reject duplicate names or malformed input.
+
+
+## P2A-04 Network Security Decision — DESIGN COMPLETE / TESTS NOT RUN
+
+- Proposed ADR: docs/decisions/ADR-0004-egress-security-enforcement.md
+- Decision record: network-security-decision.md
+- Conformance coverage: NET-001..NET-016 added to provider-conformance-suite.md.
+- Proposed baseline: external network default-deny plus separately administered application-aware Egress Gateway; gateway-owned DNS; full A/AAAA/CNAME validation; connection-time pinning; IANA registry-based address classification; per-hop redirect checks; explicit CONNECT restrictions; UDP/QUIC denial; fail-closed behavior.
+- Proposed deterministic P0 fixtures: 26 cases in schemas/pebc/v0.1.0/network-test-vectors.json.
+- **Test status:** NET-001..NET-016 and all 26 fixtures are specifications only. No gateway, firewall, provider, resolver, redirect, CONNECT, metadata or bypass test has been executed.
+- **P3 restriction:** NET-013 gateway-bypass testing requires separate written authorization and a disposable target.
+- **Residual limitation:** pass-through HTTPS CONNECT cannot inspect encrypted inner HTTP Host/path without TLS termination.
+- **Acceptance:** independent security review and formal ADR/PEBC approval remain pending; P2A-GATE remains BLOCKED.
