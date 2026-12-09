@@ -29,7 +29,7 @@ Deterministic tests independent of provider credentials; CI Python 3.11–3.13; 
 
 The phase plan is `docs/execution/pebc-security-hardening-acceptance-plan.md`; the controlled package is `docs/acceptance/pebc-v0.1.0/`.
 
-**Current status:** BLOCKED. P2A-02 strict parser code and unit tests passed in CI run [48272315425](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272315425) across Python 3.11, 3.12 and 3.13 (47 total unit tests in the Python 3.13 job). Prototype parser limits remain subject to review. JCS interoperability, network semantics, lifecycle semantics, named risk owners/due dates, topology-specific threat review and formal approvals remain unproven.
+**Current status:** BLOCKED. P2A-02 strict parser code and unit tests passed in CI run [48272627283](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272627283) across Python 3.11, 3.12 and 3.13 (49 total unit tests in the Python 3.13 job). Prototype parser limits remain subject to review. JCS interoperability, network semantics, lifecycle semantics, named risk owners/due dates, topology-specific threat review and formal approvals remain unproven.
 
 **Exit gate:** all parser-hardening and JCS tests pass; network semantics are decided and testable; lease/retry/attempt/termination semantics are reconciled; a real broker/provider topology is selected and threat-modelled; every Critical/High risk has a named individual owner, due date, treatment and disposition; cross-artifact contradictions are closed; and required reviewers record explicit acceptance. A missing, unknown or unverified security-critical item keeps the gate BLOCKED.
 

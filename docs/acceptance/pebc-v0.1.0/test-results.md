@@ -18,7 +18,7 @@ These results do not prove duplicate-key rejection, strict UTF-8 handling, NaN/I
 
 ## P2A-02 strict parser implementation — PASS
 
-CI: [run 48272315425](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272315425), commit `74cb764926f0d78f9665a3144bd4d2425679d143`. All jobs passed: unit matrix Python 3.11/3.12/3.13 and both schema validator jobs. The Python 3.13 unit log reports 47 passed.
+CI: [run 48272627283](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272627283), commit `19826852c0380bdba7beaf16c9764ce22e08d587`. All jobs passed: unit matrix Python 3.11/3.12/3.13 and both schema validator jobs. The Python 3.13 unit log reports 49 passed.
 
 Implementation: `src/delegate/strict_json.py`; tests: `tests/test_strict_json.py`.
 
@@ -39,26 +39,26 @@ The parser accepts raw bytes only; applies the payload-byte ceiling before decod
 
 | Test ID | Input / condition | Expected outcome | Result | Evidence |
 |---|---|---|---|---|
-| PARSE-001 | Duplicate key at root | Reject | PASS — CI 48272315425 | `test_duplicate_key_at_root_is_rejected` |
-| PARSE-002 | Duplicate key nested | Reject | PASS — CI 48272315425 | `test_duplicate_key_in_nested_object_is_rejected` |
-| PARSE-003 | Malformed/truncated UTF-8 | Reject before JSON parse | PASS — CI 48272315425 | parametrized malformed UTF-8 vectors |
-| PARSE-004 | Invalid continuation/overlong/surrogate UTF-8 | Reject before JSON parse | PASS — CI 48272315425 | parametrized malformed UTF-8 vectors |
-| PARSE-005 | NaN, Infinity, -Infinity and overflow to infinity | Reject | PASS — CI 48272315425 | constant and overflow tests |
-| PARSE-006 | Payload exactly at byte limit | Accept if otherwise valid | PASS — CI 48272315425 | exact-boundary test |
-| PARSE-007 | Payload one byte over limit | Reject before parse | PASS — CI 48272315425 | over-limit test |
-| PARSE-008 | Nesting at configured maximum | Accept | PASS — CI 48272315425 | exact-depth test |
-| PARSE-009 | Nesting one level over maximum | Reject before parse | PASS — CI 48272315425 | over-depth test |
-| PARSE-010 | String/member/array/numeric-token limits | Reject over-limit input | PASS — CI 48272315425 | individual boundary tests |
-| PARSE-011 | Error does not reflect submitted payload | Bounded diagnostic | PASS — CI 48272315425 | malformed payload redaction test |
+| PARSE-001 | Duplicate key at root | Reject | PASS — CI 48272627283 | `test_duplicate_key_at_root_is_rejected` |
+| PARSE-002 | Duplicate key nested | Reject | PASS — CI 48272627283 | `test_duplicate_key_in_nested_object_is_rejected` |
+| PARSE-003 | Malformed/truncated UTF-8 | Reject before JSON parse | PASS — CI 48272627283 | parametrized malformed UTF-8 vectors |
+| PARSE-004 | Invalid continuation/overlong/surrogate UTF-8 | Reject before JSON parse | PASS — CI 48272627283 | parametrized malformed UTF-8 vectors |
+| PARSE-005 | NaN, Infinity, -Infinity and overflow to infinity | Reject | PASS — CI 48272627283 | constant and overflow tests |
+| PARSE-006 | Payload exactly at byte limit | Accept if otherwise valid | PASS — CI 48272627283 | exact-boundary test |
+| PARSE-007 | Payload one byte over limit | Reject before parse | PASS — CI 48272627283 | over-limit test |
+| PARSE-008 | Nesting at configured maximum | Accept | PASS — CI 48272627283 | exact-depth test |
+| PARSE-009 | Nesting one level over maximum | Reject before parse | PASS — CI 48272627283 | over-depth test |
+| PARSE-010 | String/member/array/numeric-token limits | Reject over-limit input | PASS — CI 48272627283 | individual boundary tests |
+| PARSE-011 | Error does not reflect submitted payload | Bounded diagnostic | PASS — CI 48272627283 | malformed payload redaction test |
 
-Additional coverage: duplicate names that become equal after JSON escape decoding, delimiters inside strings, escaped quotes/backslashes, unpaired-surrogate rejection, valid surrogate-pair acceptance, bytes-only API and invalid limit configuration. All five jobs in CI run 48272315425 completed successfully.
+Additional coverage: duplicate names that become equal after JSON escape decoding, delimiters inside strings, escaped quotes/backslashes, unpaired-surrogate rejection, valid surrogate-pair acceptance, bytes-only API and invalid limit configuration. All five jobs in CI run 48272627283 completed successfully.
 
 ## Semantic and conformance tests
 
 | Area | IDs | Result | Evidence / notes |
 |---|---|---|---|
 | Schema structural validation | SCH-004 | PASS (10/10 shared vectors) | Dual-validator CI above |
-| Strict ingress parser | PARSE-001..011 | PASS | 47 total unit tests passed on Python 3.11, 3.12 and 3.13 in [CI run 48272315425](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272315425); parser limits remain provisional |
+| Strict ingress parser | PARSE-001..011 | PASS | 49 total unit tests passed on Python 3.11, 3.12 and 3.13 in [CI run 48272627283](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272627283); parser limits remain provisional |
 | JCS canonicalization/digest | DIG-001..002 | NOT RUN | See JCS report |
 | Network policy and redirects | NET-001..002 | NOT RUN | Offline specification review pending; provider enforcement not tested |
 | Idempotency/replay/concurrency | IDE-001..003, REC-001 | NOT RUN | Lifecycle semantic reconciliation pending |
