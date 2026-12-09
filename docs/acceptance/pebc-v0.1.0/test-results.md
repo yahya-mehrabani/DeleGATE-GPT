@@ -1,6 +1,6 @@
 # Test Results — PEBC v0.1.0
 
-- **Status:** PARTIAL — strict parser implementation and unit tests added; CI execution pending
+- **Status:** PARTIAL — strict parser unit suite PASS; prototype limits remain provisional; overall package incomplete
 - **Last updated:** 2026-12-09
 
 ## Result semantics
@@ -16,13 +16,15 @@ Use only: NOT RUN, PASS, FAIL, BLOCKED, WAIVED (with approved waiver), NOT APPLI
 
 These results do not prove duplicate-key rejection, strict UTF-8 handling, NaN/Infinity rejection, depth/payload limits, JCS correctness, semantic expiry, DNS enforcement, filesystem safety, evidence authenticity or isolation.
 
-## P2A-02 strict parser implementation
+## P2A-02 strict parser implementation — PASS
+
+CI: [run 48272315425](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272315425), commit `74cb764926f0d78f9665a3144bd4d2425679d143`. All jobs passed: unit matrix Python 3.11/3.12/3.13 and both schema validator jobs. The Python 3.13 unit log reports 47 passed.
 
 Implementation: `src/delegate/strict_json.py`; tests: `tests/test_strict_json.py`.
 
 The parser accepts raw bytes only; applies the payload-byte ceiling before decoding; decodes UTF-8 strictly; checks container nesting before invoking the JSON decoder; rejects duplicate decoded object names; rejects NaN/Infinity and numeric overflow to non-finite float; and applies object-member, array-item, string-character and numeric-token ceilings. Errors use stable codes and do not include submitted payload content.
 
-**Important limitation:** the default limits below are conservative prototype defaults, not accepted normative PEBC limits. They require review against the contract's maximum job size, provider limits and deployment resource budgets before production use.
+**Important limitation:** the default limits below are conservative prototype defaults, not accepted normative PEBC limits. They require review against the contract's maximum job size, provider limits and deployment resource budgets before formal acceptance. CI success proves the current implementation's unit behavior, not that these values are suitable for every deployment.
 
 | Limit | Prototype default | Unit boundary coverage |
 |---|---:|---|
@@ -37,7 +39,7 @@ The parser accepts raw bytes only; applies the payload-byte ceiling before decod
 
 | Test ID | Input / condition | Expected outcome | Result | Evidence |
 |---|---|---|---|---|
-| PARSE-001 | Duplicate key at root | Reject | IMPLEMENTED — CI pending | `test_duplicate_key_at_root_is_rejected` |
+| PARSE-001 | Duplicate key at root | Reject | PASS — CI 48272315425 | `test_duplicate_key_at_root_is_rejected` |
 | PARSE-002 | Duplicate key nested | Reject | IMPLEMENTED — CI pending | `test_duplicate_key_in_nested_object_is_rejected` |
 | PARSE-003 | Malformed/truncated UTF-8 | Reject before JSON parse | IMPLEMENTED — CI pending | parametrized malformed UTF-8 vectors |
 | PARSE-004 | Invalid continuation/overlong/surrogate UTF-8 | Reject before JSON parse | IMPLEMENTED — CI pending | parametrized malformed UTF-8 vectors |
@@ -49,14 +51,14 @@ The parser accepts raw bytes only; applies the payload-byte ceiling before decod
 | PARSE-010 | String/member/array/numeric-token limits | Reject over-limit input | IMPLEMENTED — CI pending | individual boundary tests |
 | PARSE-011 | Error does not reflect submitted payload | Bounded diagnostic | IMPLEMENTED — CI pending | malformed payload redaction test |
 
-Additional coverage: duplicate names that become equal after JSON escape decoding, delimiters inside strings, bytes-only API and invalid limit configuration.
+Additional coverage: duplicate names that become equal after JSON escape decoding, delimiters inside strings, escaped quotes/backslashes, bytes-only API and invalid limit configuration. All five jobs in CI run 48272315425 completed successfully.
 
 ## Semantic and conformance tests
 
 | Area | IDs | Result | Evidence / notes |
 |---|---|---|---|
 | Schema structural validation | SCH-004 | PASS (10/10 shared vectors) | Dual-validator CI above |
-| Strict ingress parser | PARSE-001..011 | IMPLEMENTED — CI PENDING | Unit suite added; do not treat as PASS until CI run succeeds |
+| Strict ingress parser | PARSE-001..011 | PASS | 47 total unit tests passed on Python 3.11, 3.12 and 3.13 in [CI run 48272315425](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272315425); parser limits remain provisional |
 | JCS canonicalization/digest | DIG-001..002 | NOT RUN | See JCS report |
 | Network policy and redirects | NET-001..002 | NOT RUN | Offline specification review pending; provider enforcement not tested |
 | Idempotency/replay/concurrency | IDE-001..003, REC-001 | NOT RUN | Lifecycle semantic reconciliation pending |

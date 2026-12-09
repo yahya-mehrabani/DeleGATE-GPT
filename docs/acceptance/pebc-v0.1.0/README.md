@@ -14,7 +14,7 @@ This directory is the controlled evidence bundle for formal acceptance of PEBC, 
 
 | Artifact | Current status | Evidence location |
 |---|---|---|
-| Parser/schema test results | PARTIAL — structural schema baseline only | [test-results.md](test-results.md) |
+| Parser/schema test results | PARTIAL — schema and strict parser unit suites passed; prototype limits remain provisional | [test-results.md](test-results.md) |
 | RFC 8785 JCS interoperability | NOT STARTED | [jcs-interoperability-report.md](jcs-interoperability-report.md) |
 | Network security decision | OPEN | [network-security-decision.md](network-security-decision.md) |
 | Critical/High risk register | INCOMPLETE | [risk-register.md](risk-register.md) |

@@ -1,7 +1,7 @@
 # PEBC Security Hardening & Formal Acceptance
 
 - **Phase:** 2A (pre-Python-interface gate)
-- **Status:** BLOCKED — parser implementation added; CI and remaining acceptance evidence pending
+- **Status:** BLOCKED — P2A-02 parser unit tests passed; remaining acceptance evidence pending
 - **Date:** 2026-12-09
 - **Contract under review:** PEBC v0.1.0-draft
 
@@ -84,7 +84,7 @@ Controlled artifacts are maintained under `docs/acceptance/pebc-v0.1.0/`:
 | Artifact | Purpose | Current state |
 |---|---|---|
 | `README.md` | Manifest, scope, status and evidence index | Draft |
-| `test-results.md` | Parser, schema, conformance and CI evidence | Partial; parser CI pending |
+| `test-results.md` | Parser, schema, conformance and CI evidence | Partial; parser unit tests passed; limits provisional |
 | `jcs-interoperability-report.md` | RFC 8785 cross-implementation evidence | Not started |
 | `network-security-decision.md` | DNS/redirect/IP/metadata decisions | Open |
 | `risk-register.md` | Named Critical/High owners, dates and treatments | Incomplete |
@@ -122,4 +122,4 @@ Controlled artifacts are maintained under `docs/acceptance/pebc-v0.1.0/`:
 
 ## 7. Current status
 
-**BLOCKED.** The strict parser implementation and unit tests are now in the branch; no CI result for this increment is recorded yet. Default limits are provisional. JCS interoperability, network enforcement, topology-specific assurance, named owners/dates and formal acceptance remain incomplete.
+**BLOCKED.** The strict parser implementation and unit tests passed in CI run [48272315425](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272315425) across Python 3.11, 3.12 and 3.13. Default limits are provisional and still require review. JCS interoperability, network enforcement, topology-specific assurance, named owners/dates and formal acceptance remain incomplete.

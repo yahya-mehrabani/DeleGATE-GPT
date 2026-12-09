@@ -11,7 +11,7 @@ The baseline tree contained only README.md and LICENSE. No source, package stack
 | 0 | Repository discovery/bootstrap | PASSED for available read-only discovery; one untracked item remains unidentified |
 | 1 | Research and three Track syntheses | CONDITIONAL: partial documentary research; 33 expected reports absent |
 | 2 | Architecture/contracts/threat model | IN PROGRESS: design artifacts drafted; formal acceptance delegated to Phase 2A |
-| 2A | PEBC Security Hardening & Formal Acceptance | BLOCKED: strict parser implemented; CI pending; JCS/network/topology/risk/sign-off evidence pending |
+| 2A | PEBC Security Hardening & Formal Acceptance | BLOCKED: P2A-02 strict parser unit suite passed; prototype limits need review; JCS/network/topology/risk/sign-off evidence pending |
 | 3 | Execution/isolation foundation | BLOCKED for real workers; mock-only |
 | 4 | Diagnostics/evidence registry | PARTIAL: target report and Docker metadata reviewed; persistence pending |
 | 5 | Delegation MVP | PARTIAL: mock DAG only |
@@ -29,7 +29,7 @@ Deterministic tests independent of provider credentials; CI Python 3.11–3.13; 
 
 The phase plan is `docs/execution/pebc-security-hardening-acceptance-plan.md`; the controlled package is `docs/acceptance/pebc-v0.1.0/`.
 
-**Current status:** BLOCKED. P2A-02 strict parser code and unit tests have been added, but the new tests have not yet been confirmed by CI. Prototype parser limits remain subject to review. JCS interoperability, network semantics, lifecycle semantics, named risk owners/due dates, topology-specific threat review and formal approvals remain unproven.
+**Current status:** BLOCKED. P2A-02 strict parser code and unit tests passed in CI run [48272315425](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272315425) across Python 3.11, 3.12 and 3.13 (47 total unit tests in the Python 3.13 job). Prototype parser limits remain subject to review. JCS interoperability, network semantics, lifecycle semantics, named risk owners/due dates, topology-specific threat review and formal approvals remain unproven.
 
 **Exit gate:** all parser-hardening and JCS tests pass; network semantics are decided and testable; lease/retry/attempt/termination semantics are reconciled; a real broker/provider topology is selected and threat-modelled; every Critical/High risk has a named individual owner, due date, treatment and disposition; cross-artifact contradictions are closed; and required reviewers record explicit acceptance. A missing, unknown or unverified security-critical item keeps the gate BLOCKED.
 
