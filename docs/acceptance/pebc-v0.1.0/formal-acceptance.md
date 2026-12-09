@@ -43,7 +43,7 @@ Do not sign against a mutable branch name without recording exact content digest
 | Strict parser tests pass | PARSE-001..011, exact limits and CI evidence | NOT COMPLETE |
 | Two independent JCS implementations interoperate | Canonical byte and SHA-256 equality report | NOT COMPLETE |
 | Network semantics decided and tested | Accepted ADR-0004 plus provider enforcement evidence | NOT COMPLETE — decision accepted; provider evidence absent |
-| Lifecycle/idempotency/lease/attempt/termination semantics reconciled | P2A-05 reviewed contract/schema/vectors and conformance evidence | IN PROGRESS — draft and P0 fixtures present; review/provider tests pending |
+| Lifecycle/idempotency/lease/attempt/termination semantics reconciled | P2A-05 review closure, reference model, conformance and provider evidence | NOT COMPLETE — independent review found 3 Critical, 4 High and 1 Medium findings; remediation and tests pending |
 | Every Critical/High risk has named owner and due date | Completed risk register | NOT COMPLETE |
 | Concrete topology selected | Approved topology decision and diagrams | NOT COMPLETE |
 | Threat model reviewed against topology | Updated threat model and review record | NOT COMPLETE |

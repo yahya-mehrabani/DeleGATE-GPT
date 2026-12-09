@@ -125,3 +125,8 @@ Per-vector digests, byte lengths and full canonical UTF-8 hex/Base64 are recorde
 - Lifecycle expected-outcome fixtures: 21 vectors covering idempotency, attempt identity, retry, lease, heartbeat, cancellation, state transitions, cleanup and reconciliation.
 - CI run: [48288961455](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48288961455) — lifecycle fixture integrity passed; Python unit tests, Python JSON Schema, Ajv 2020-12 and JCS parity also passed.
 - Important limitation: fixture-integrity CI checks structure and unique IDs only. It does not execute lifecycle semantics, a broker, provider, worker, cancellation, termination or cleanup. P1/P2 conformance remains NOT RUN.
+
+
+## P2A-05 independent lifecycle review status
+
+The independent lifecycle review of baseline fc5cd0c is recorded in docs/architecture/lifecycle-independent-review.md. It found CONDITIONAL FAIL / REMEDIATION REQUIRED (3 Critical, 4 High, 1 Medium findings). The draft contract and schema now include proposed fencing, provider-side idempotency, cancellation arbitration and termination evidence semantics. The additional LCR vectors are expected outcomes only. This file records CI and design evidence, not provider security qualification.

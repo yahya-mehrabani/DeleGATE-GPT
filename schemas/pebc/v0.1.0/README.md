@@ -31,3 +31,8 @@ The draft schema now includes:
 - IDEMPOTENCY_CONFLICT as a typed problem code.
 
 Schema validation does not enforce principal binding, lease monotonicity, retry eligibility, heartbeat authenticity or transition legality. Those remain semantic/provider obligations.
+
+
+## Independent lifecycle review
+
+The lifecycle review is in docs/architecture/lifecycle-independent-review.md. It found CONDITIONAL FAIL / REMEDIATION REQUIRED for baseline fc5cd0c. New lifecycle vectors include broker epoch fencing, provider create idempotency, cancellation/retry races, heartbeat monitor epochs and termination evidence. Current CI checks schema and fixture integrity; it does not execute broker/provider lifecycle behavior.

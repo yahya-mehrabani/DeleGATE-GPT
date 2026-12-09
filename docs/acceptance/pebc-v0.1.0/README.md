@@ -47,3 +47,8 @@ This directory is the controlled evidence bundle for formal acceptance of PEBC, 
 ## Current safety decision
 
 Python Interface remains NOT STARTED and gated. Real worker dispatch remains DENIED. Mock-only remains the sole permitted execution mode. Creating this package does not authorize containers, VMs, Agents, canaries, escape tests or real security tests.
+
+
+## Lifecycle review status
+
+The independent lifecycle review of baseline fc5cd0c is recorded in docs/architecture/lifecycle-independent-review.md. It found 3 Critical, 4 High and 1 Medium findings. Proposed contract/schema/vector amendments are recorded, but P2A-05 remains IN_PROGRESS pending deterministic reference-model tests, further independent review and P1/P2 provider failure-injection.

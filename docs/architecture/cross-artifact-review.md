@@ -43,3 +43,15 @@ A separate **PEBC Security Hardening & Formal Acceptance** phase is now tracked 
 The package records the existing dual-validator outcome as structural baseline evidence only; it does not upgrade the draft contract to accepted status. Parser-hardening and JCS interoperability have passed; P2A-04 has a proposed network decision and 26 unexecuted P0 fixtures. Lifecycle semantics, named risk ownership, topology-specific threat review and formal signatures remain open. No sign-off is pre-populated.
 
 The Phase 2A exit gate is fail-closed. Python interface design remains gated until explicit acceptance. Real dispatch remains denied and mock-only remains the sole permitted execution mode. No runtime, container, VM, Agent, canary or real security test was performed or authorized by creating these documents.
+
+
+## P2A-05 — Independent Lifecycle Semantics Review
+
+Review record: docs/architecture/lifecycle-independent-review.md.
+
+The review of baseline fc5cd0c found CONDITIONAL FAIL / REMEDIATION REQUIRED:
+- Critical: lease authority/fencing across broker partitions and failover; provider create/start idempotency across broker crash windows; retry/cancellation linearization.
+- High: authoritative termination evidence predicate; operation request ID/body binding and API/schema signature mismatch; heartbeat monitor epoch/replay handling; status/state transition alignment.
+- Medium: retry-policy cross-field constraints.
+
+The current draft defines proposed normative remediation and adds IDE-008, ATT-003, REC-004, LEA-005/006, CAN-006/007, HBT-003/004, TERM-001..003 and STA-004/RET-004. These vectors remain expected outcomes until executed by a deterministic reference model. P1/P2 provider failure-injection remains NOT RUN. The review is a separate document-level pass, not an independent human security approval.

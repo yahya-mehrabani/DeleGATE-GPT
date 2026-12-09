@@ -1,64 +1,99 @@
 # PEBC Lifecycle Semantics — P2A-05
 
 - Contract: PEBC 0.1.0-draft
-- Status: Proposed semantic baseline; no broker/provider runtime is implemented
-- Precondition: ADR-0004 formal approval reported 2026-12-09; approval metadata transcription pending
+- Status: Reviewed draft; remediation required before P2A-05 can pass
+- Review record: docs/architecture/lifecycle-independent-review.md
+- Precondition: ADR-0004 formal approval reported 2026-12-09; attributable approval metadata transcription pending
 - Safety: mock-only remains the sole permitted execution mode
 
-## Idempotency
+## 1. Idempotency and transactional admission
 
-The uniqueness key is the exact pair (authenticated_principal_id, idempotency_key). Principal identity comes from authenticated transport context, never caller-controlled requester_id. First admission atomically binds the pair to (job_id, canonical_spec_digest) before provisioning.
+The submit uniqueness key is the exact pair (authenticated_principal_id, idempotency_key). Principal identity comes from authenticated transport context, never caller-controlled requester_id. First admission atomically binds the pair to (job_id, canonical_spec_digest) before provisioning.
 
-- Same principal/key/job/digest replay returns original job/current state; no duplicate attempt.
+- Same principal/key/job/digest replay returns the original job/current state; no duplicate attempt.
 - Same principal/key with changed job ID or digest returns IDEMPOTENCY_CONFLICT; original remains unchanged.
 - Different principals have independent namespaces and no cross-principal visibility.
-- A lost submit response is ambiguous: reconcile with get_job or repeat the exact request. Never mint a new key to force another execution.
-- Retain bindings at least as long as jobs, attempts, artifacts and audit records remain addressable.
+- Admission transaction writes the idempotency binding, job record, attempt reservation (when created) and provider outbox intent atomically. Provider calls occur only from the durable outbox after commit.
+- attempt_id is the provider-side idempotency key for create/start. Outbox redelivery must resolve to the same external provider resource. If the provider cannot deduplicate and authoritatively query by attempt_id/operation_id, ambiguous outcomes are quarantined and that provider cannot qualify for real dispatch.
+- A lost submit/provider response is ambiguous: reconcile using authenticated get_job and provider lookup by the same attempt/operation IDs. Never mint a new key or attempt to force another execution.
+- Cancellation, close and lease renewal have operation-specific request IDs. Their namespace is (principal, job_id, operation, request_id). Same request ID plus same canonical request digest returns original result; same ID with a different digest returns IDEMPOTENCY_CONFLICT.
+- Retain bindings at least as long as jobs, attempts, artifacts and audit records remain addressable. No automatic key reuse within that retention horizon.
 
-## Attempt identity and retry
+## 2. Attempt identity and retry
 
-Attempt ID is broker-generated, globally unique and immutable; attempt number starts at 1 and increases monotonically. A restart/relaunch is a new attempt. Each attempt binds spec digest, provider/environment identity, termination evidence, artifacts and cleanup outcome.
+Attempt ID is broker-generated, globally unique and immutable; attempt number starts at 1 and increases monotonically. A restart/relaunch is a new attempt. Each attempt binds spec digest, provider/environment identity and generation, provider operation IDs, termination evidence, artifacts and cleanup outcome.
 
-Retry policy is immutable in Job Spec: max attempts 1..5, explicit retryable failure-code allowlist, initial/max delay and multiplier in thousandths. Default is one attempt and no retries. Retry requires an allowlisted failure, remaining budget, unexpired deadline, re-approval of the same digest, confirmed termination, credential revocation and successful cleanup. Never retry auth/authz/schema/policy, unsupported requirements, isolation/evidence, cancellation, idempotency conflict, ambiguous outcome, unconfirmed termination, cleanup or credential-revocation failures. Timeout is retryable only if explicitly allowlisted and termination is confirmed.
+Retry policy is immutable in Job Spec: max attempts 1..5, explicit retryable failure-code allowlist, initial/max delay and multiplier in thousandths. Default is one attempt and no retries. Retry requires an allowlisted failure, remaining attempt budget, unexpired deadline, re-approval of the same digest, confirmed termination, credential revocation and successful cleanup. Never retry auth/authz/schema/policy failures, unsupported requirements, isolation/evidence failures, cancellation, idempotency conflict, ambiguous outcome, unconfirmed termination, cleanup or credential-revocation failures. Timeout is retryable only if explicitly allowlisted and termination is confirmed.
 
-Backoff is deterministic: min(initial * multiplier^(attempt_number-1), max), multiplier in milli-units, rounded up to whole seconds. No implicit jitter in v0.1.0. Retries preserve job ID/key/digest but create a new attempt ID. Prior artifacts/evidence remain immutable and attempt-scoped.
+Backoff is deterministic: min(initial * (multiplier_milli / 1000)^(attempt_number-1), max), rounded up to whole seconds. No implicit jitter in v0.1.0. Retries preserve job ID/key/digest but create a new attempt ID. Prior artifacts/evidence remain immutable and attempt-scoped.
 
-## Lease and heartbeat
+## 3. Lease, broker failover and fencing
 
-Broker issues a fresh random attempt-bound lease token at readiness; only its hash is persisted. Token is never logged, returned in status, exposed to worker or included in artifacts. Lease authority is broker monotonic time; UTC timestamps are audit/display only.
+- Lease tokens are random, attempt-bound, at least 256 bits of entropy; only a verifier/hash is stored. Never log, return in status, expose to worker or include in artifacts.
+- A monotonic clock is process-local and cannot be carried across broker restart/failover. It is not a durable lease authority.
+- A linearizable/quorum-backed store owns lease records, broker_epoch and per-job lease_generation. Epoch increases atomically on leadership change. Renewals/state transitions use compare-and-swap against epoch and state version.
+- Every provider mutation includes the current authenticated fencing tuple (broker_epoch, job_id, attempt_id, lease_generation, operation_id, spec_digest). Provider adapter durably rejects stale epoch/generation and records its high-water mark.
+- If a broker loses quorum, it cannot admit, launch, renew, schedule retry or issue provider mutations. Cached state is stale/read-only. No node may infer expiry from a local clock after failover.
+- New leader first fences the prior epoch and reconciles every non-terminal attempt. It cannot retry until the prior attempt is authoritatively terminated and cleaned. No proof means quarantine.
+- UTC timestamps are audit/display values. Wall-clock jumps cannot extend leases/deadlines. Provider/store authoritative TTL plus conservative local scheduling is required; uncertainty fails closed.
 
-Renewal binds authenticated principal, job ID, active attempt ID, current token and unique renewal ID. Duplicate renewal ID returns original outcome. Expired, superseded, wrong-attempt or wrong-principal renewals are rejected. Broker clamps requested duration to per-renewal, attempt and absolute job deadline ceilings. No renewal after expiry; no grace period.
+## 4. Heartbeat
 
-Heartbeat is an authenticated provider-monitor observation, not a worker claim. It carries job ID, attempt ID and increasing sequence. Duplicate sequence is idempotent; stale sequence is rejected; gaps are audited. Missed heartbeat triggers suspect state and reconciliation, not assumed termination. Lease expiry initiates termination/quarantine but is not proof the worker stopped.
+Heartbeat is a distinct authenticated provider-monitor observation, never a worker-originated assertion. Its identity is bound to provider instance, job, attempt and broker-issued monitor epoch. Sequence increases monotonically within epoch.
 
-## Cancellation and states
+- Same epoch/sequence and same payload digest is duplicate-idempotent.
+- Same sequence with a different payload digest is a conflict.
+- Lower sequence or stale monitor epoch is rejected.
+- Gaps are retained as audit evidence; a gap does not prove death.
+- Heartbeat does not renew a lease and does not prove termination. Missing heartbeat causes suspect state and reconciliation only.
+- Broker receipt time drives freshness; provider observed_at is evidence metadata, not trusted as the sole clock.
+
+## 5. Retry/cancellation race and state machine
+
+Retry scheduling and cancellation are serialized through a durable compare-and-swap on state_version and cancellation_generation.
+
+- If cancellation wins, all unsent retry outbox entries are fenced and cannot start.
+- If retry provisioning wins first, cancellation increments cancellation_generation, fences later start commands, discovers the in-flight attempt and terminates/reconciles it. State remains cancelling until termination and cleanup gates pass.
+- Provider mutation commands include cancellation_generation; stale start commands are rejected after the provider/adapter observes a newer generation.
+- Outbox delivery is at-least-once; provider operations are idempotent by attempt_id/operation_id.
 
 States: accepted, provisioning, ready, running, retry_wait, cancelling, collecting, and terminal completed, rejected, failed, cancelled, timed_out, cleanup_failed.
 
-- accepted means admission and durable idempotency binding complete, not isolation verified.
-- ready requires mandatory pre-start gates; attempt identity and lease exist before launch.
+- accepted means admission and durable idempotency/outbox binding complete, not isolation verified.
+- ready means mandatory pre-start gates passed; attempt identity and lease exist before provider start.
 - running begins only after provider-confirmed launch.
-- retry_wait has no active worker and returns to provisioning only after previous attempt cleanup gates.
-- Cancellation stops future retries and requests termination. Acknowledgement means request accepted only.
-- cancelled requires termination confirmation, credential revocation and cleanup. Until then remain cancelling, expose CANCEL_UNCONFIRMED, quarantine and reconcile.
-- timed_out requires confirmed termination and cleanup. Deadline expiry alone is not termination.
-- completed requires termination, artifact collection, required independent verification, credential revocation and cleanup.
-- failed requires confirmed failure and successful cleanup. Cleanup failure yields cleanup_failed.
-- cleanup_failed is terminal for caller workflow but remains a security incident: quarantine, revoke credentials or record failure, alert and suspend admission as policy requires.
-- State transitions are broker-authoritative, append-only and compare-and-swap protected by monotonic version. Old-attempt callbacks cannot mutate the current attempt or terminal job. Terminal states are immutable.
+- retry_wait has no active worker and may transition to provisioning only after prior-attempt termination, credential revocation, cleanup and policy reapproval.
+- Cancellation acknowledgement means request accepted only. cancelled requires attempt-bound termination evidence, credential revocation and successful cleanup. Until then remain cancelling, expose CANCEL_UNCONFIRMED and quarantine.
+- timed_out requires confirmed termination and cleanup when an attempt exists. A retry_wait job with no active attempt may time out only after scheduled retries are suppressed and cleanup is confirmed.
+- completed requires termination, bounded artifact collection, required independent verification, credential revocation and successful cleanup.
+- failed requires confirmed failure and successful cleanup when no retry remains. Cleanup failure yields cleanup_failed.
+- cleanup_failed is terminal for caller workflow but remains an active security incident: quarantine, revoke credentials or record revocation failure, alert and suspend admission as policy requires.
+- State transitions are broker-authoritative, append-only and compare-and-swap protected by monotonic state_version and cancellation_generation. Old-attempt callbacks cannot mutate the active attempt or terminal job. Terminal states are immutable.
 
-## Close and reconciliation
+## 6. Termination confirmation criteria
 
-close_job is principal-authorized and idempotent. It stops retries, requests cancellation, revokes grants, terminates environments, finalizes/discards artifacts by policy and executes cleanup. Response reports separately: cancellation requested, termination confirmed, credentials revoked, artifacts finalized, cleanup confirmed and quarantine status.
+A termination request is not termination. The following are explicitly insufficient by themselves: HTTP 202/Accepted, successful submission of a delete operation, signal delivery, guest shutdown request, timeout, lost heartbeat, worker self-report or a 404 from an eventually consistent resource list.
 
-Cleanup actions are idempotent with durable operation IDs. Cleanup retry does not create a worker attempt. After broker restart/provider response loss, reconcile against provider-authoritative state. Missing response is not termination evidence. Unknown/orphan attempts remain quarantined. Never report cancelled/failed/timed_out/completed solely on timeout.
+Confirmation MUST be attempt-bound and include job_id, attempt_id, provider_id, provider_resource_id, provider_resource_generation, termination_operation_id, provider event/read reference, source identity, observation timestamp, configuration fingerprint and assurance. The provider-specific evidence profile must establish that the exact worker process tree can no longer execute and the environment is stopped/destroyed or irreversibly fenced against restart. A resource name reused for a later generation cannot satisfy earlier termination proof.
 
-## API/schema and limits
+For eventually consistent providers, a single negative read is not proof. Require a documented consistency horizon plus confirmation procedure or an authenticated signed terminal attestation. Otherwise termination_status stays unconfirmed, job remains cancelling/quarantined, and no retry/resource reuse is allowed.
 
-Submit idempotency binds the authenticated principal outside JSON payload. Lease renewal binds attempt ID, renewal ID and requested duration; broker computes expiry with monotonic time. Heartbeat is a distinct authenticated provider-monitor message. Job status exposes attempt number, lease generation and last trusted heartbeat timestamp, never lease token. Retry policy is part of immutable Job Spec and canonical digest.
+## 7. Close, cleanup and reconciliation
 
-P0 fixtures check integrity only. P1/P2 require provider implementation and disposable target. No provider test, cancellation experiment or termination test has run.
+close_job is principal-authorized and idempotent. request_id is required and bound to the canonical operation body. Same ID/body returns the original result; changed body under the same ID conflicts.
 
-## Open decisions
+Close result reports separately: cancellation requested, termination status/evidence, credentials revoked, artifacts finalized, cleanup confirmed and quarantine status. Never collapse these into one success boolean.
 
-Transport authentication/principal format; durable uniqueness store and retention; provider heartbeat cadence/threshold/trust root; lease maxima and deadline derivation; close response wire shape and artifact policy; retry allowlist by worker family/cost budget; monotonic timer behavior across broker failover. Unknown mandatory enforcement blocks real dispatch.
+Cleanup actions are idempotent with durable operation IDs. Cleanup retries do not create a worker attempt. After broker restart/provider response loss, reconcile against provider-authoritative state by attempt_id/operation_id. Missing response is not proof of termination. Unknown/orphan attempts remain quarantined. Never report cancelled/failed/timed_out/completed solely on timeout.
+
+## 8. API/schema consistency
+
+cancel_job and close_job require request_id; get_job and collect_artifacts require request_id for auditable request correlation. Reusing an operation request ID with a different canonical body is IDEMPOTENCY_CONFLICT. Lease renewal binds attempt_id, renewal_id and requested_duration_seconds; same renewal ID with changed body conflicts.
+
+Heartbeat schema includes monitor_epoch. job_status exposes broker_epoch, lease_generation, termination_status, termination_evidence_ids and cleanup_status; it never exposes lease token. Provider authenticated transport identity is outside the JSON payload.
+
+## 9. Conformance status and open items
+
+The review adds IDE-008, ATT-003, REC-004, CAN-006..007, LEA-005..006, HBT-003..004, TERM-001..003 and STA-004/RET-004. Their JSON fixtures define expected outcomes only. P0 reference-model tests must be added before the design review can pass; P1/P2 provider tests remain NOT RUN.
+
+Open implementation-profile decisions remain: transport identity format; quorum store and epoch issuance; provider enforcement of fencing; idempotent create/start and authoritative lookup; heartbeat monitor identity/epoch lifecycle; provider-specific termination proof and consistency guarantees; lease duration/clock-drift margins; cleanup/revocation guarantees. An unsupported or unproven mandatory control blocks provider qualification and real dispatch.

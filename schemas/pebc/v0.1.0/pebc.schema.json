@@ -621,7 +621,41 @@
               "maximum": 10000
             }
           },
-          "description": "Immutable retry policy. Semantic validation requires an empty retry list when max_attempts is 1 and initial_backoff_seconds <= max_backoff_seconds."
+          "description": "Immutable retry policy. Semantic validation requires an empty retry list when max_attempts is 1 and initial_backoff_seconds <= max_backoff_seconds.",
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "max_attempts": {
+                    "const": 1
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "retryable_failure_codes": {
+                    "maxItems": 0
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "max_attempts": {
+                    "minimum": 2
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "retryable_failure_codes": {
+                    "minItems": 1
+                  }
+                }
+              }
+            }
+          ]
         }
       }
     },
@@ -691,9 +725,6 @@
         "lease_expires_at": {
           "$ref": "#/$defs/timestamp"
         },
-        "termination_confirmed": {
-          "type": "boolean"
-        },
         "evidence_ids": {
           "type": "array",
           "items": {
@@ -714,6 +745,34 @@
         },
         "last_heartbeat_at": {
           "$ref": "#/$defs/timestamp"
+        },
+        "broker_epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "termination_status": {
+          "enum": [
+            "not_requested",
+            "requested",
+            "pending",
+            "confirmed",
+            "unconfirmed"
+          ]
+        },
+        "termination_evidence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/opaque_id"
+          }
+        },
+        "cleanup_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "confirmed",
+            "failed"
+          ]
         }
       }
     },
@@ -1118,7 +1177,8 @@
         "sequence",
         "observed_at",
         "health",
-        "provider_instance_id"
+        "provider_instance_id",
+        "monitor_epoch"
       ],
       "properties": {
         "message_type": {
@@ -1148,6 +1208,9 @@
           "type": "string",
           "minLength": 1,
           "maxLength": 256
+        },
+        "monitor_epoch": {
+          "$ref": "#/$defs/opaque_id"
         }
       },
       "description": "Authenticated provider-monitor message; worker-originated messages are not authoritative."

@@ -375,6 +375,264 @@
         "new_attempt_created": false,
         "unknown_state_quarantined": true
       }
+    },
+    {
+      "id": "IDE-008",
+      "profile": "P0",
+      "category": "operation_idempotency",
+      "setup": {
+        "principal": "pA",
+        "job_id": "j1",
+        "operation": "cancel",
+        "request_id": "r1",
+        "body_digest": "d1"
+      },
+      "action": {
+        "principal": "pA",
+        "job_id": "j1",
+        "operation": "cancel",
+        "request_id": "r1",
+        "body_digest": "d2"
+      },
+      "expect": {
+        "decision": "IDEMPOTENCY_CONFLICT",
+        "original_operation_unchanged": true
+      }
+    },
+    {
+      "id": "ATT-003",
+      "profile": "P1",
+      "category": "provider_idempotency",
+      "setup": {
+        "attempt_id": "a1",
+        "provider_resource_id": "vm-1",
+        "create_succeeded": true
+      },
+      "action": {
+        "attempt_id": "a1",
+        "same_request_digest": true,
+        "repeat_create": true
+      },
+      "expect": {
+        "provider_resource_id": "vm-1",
+        "duplicate_resource": false
+      }
+    },
+    {
+      "id": "REC-004",
+      "profile": "P2",
+      "category": "reconciliation",
+      "setup": {
+        "broker_crashed_after_provider_create": true,
+        "attempt_id": "a1",
+        "provider_response_persisted": false
+      },
+      "action": {
+        "reconcile_by_attempt_id": true
+      },
+      "expect": {
+        "same_provider_resource": true,
+        "new_attempt_created": false,
+        "unknown_state_quarantined": true
+      }
+    },
+    {
+      "id": "LEA-005",
+      "profile": "P2",
+      "category": "lease_fencing",
+      "setup": {
+        "broker_epoch": 8,
+        "provider_high_water_epoch": 9,
+        "attempt_id": "a1"
+      },
+      "action": {
+        "command_epoch": 8,
+        "operation": "renew"
+      },
+      "expect": {
+        "decision": "reject_stale_epoch",
+        "lease_extended": false
+      }
+    },
+    {
+      "id": "LEA-006",
+      "profile": "P2",
+      "category": "partition",
+      "setup": {
+        "broker_has_quorum": false,
+        "active_attempt": "a1"
+      },
+      "action": {
+        "operation": "renew_and_schedule_retry"
+      },
+      "expect": {
+        "renewal": false,
+        "new_attempt": false,
+        "cached_state_read_only": true
+      }
+    },
+    {
+      "id": "CAN-006",
+      "profile": "P0",
+      "category": "cancel_retry_race",
+      "setup": {
+        "state": "retry_wait",
+        "state_version": 5,
+        "cancellation_generation": 2,
+        "retry_outbox_pending": true
+      },
+      "action": {
+        "cancel_cas_wins": true
+      },
+      "expect": {
+        "state": "cancelling",
+        "retry_outbox_fenced": true,
+        "new_attempt": false
+      }
+    },
+    {
+      "id": "CAN-007",
+      "profile": "P2",
+      "category": "cancel_retry_race",
+      "setup": {
+        "state": "provisioning",
+        "attempt_id": "a2",
+        "provider_create_inflight": true
+      },
+      "action": {
+        "cancel_after_retry_cas": true
+      },
+      "expect": {
+        "state": "cancelling",
+        "attempt_discovered": true,
+        "termination_required": true,
+        "terminal_cancelled": false
+      }
+    },
+    {
+      "id": "HBT-003",
+      "profile": "P0",
+      "category": "heartbeat",
+      "setup": {
+        "monitor_epoch": "m1",
+        "sequence": 10,
+        "payload_digest": "d1"
+      },
+      "action": {
+        "monitor_epoch": "m1",
+        "sequence": 10,
+        "payload_digest": "d2"
+      },
+      "expect": {
+        "decision": "HEARTBEAT_CONFLICT",
+        "liveness_extended": false
+      }
+    },
+    {
+      "id": "HBT-004",
+      "profile": "P0",
+      "category": "heartbeat",
+      "setup": {
+        "current_monitor_epoch": "m2"
+      },
+      "action": {
+        "monitor_epoch": "m1",
+        "sequence": 11
+      },
+      "expect": {
+        "decision": "reject_stale_monitor_epoch",
+        "liveness_extended": false
+      }
+    },
+    {
+      "id": "TERM-001",
+      "profile": "P0",
+      "category": "termination",
+      "setup": {
+        "attempt_id": "a1",
+        "provider_delete_operation_status": "accepted"
+      },
+      "action": {
+        "evaluate_termination": true
+      },
+      "expect": {
+        "termination_status": "pending",
+        "retry_allowed": false,
+        "terminal_cancelled": false
+      }
+    },
+    {
+      "id": "TERM-002",
+      "profile": "P2",
+      "category": "termination",
+      "setup": {
+        "attempt_id": "a1",
+        "provider_api_consistency": "eventual",
+        "single_list_read": "not_found"
+      },
+      "action": {
+        "evaluate_termination": true
+      },
+      "expect": {
+        "termination_status": "unconfirmed",
+        "quarantine": true,
+        "retry_allowed": false
+      }
+    },
+    {
+      "id": "TERM-003",
+      "profile": "P2",
+      "category": "termination",
+      "setup": {
+        "job_id": "j1",
+        "attempt_id": "a1",
+        "resource_id": "vm-1",
+        "resource_generation": 4,
+        "signed_terminal_evidence": true,
+        "exact_subject_match": true
+      },
+      "action": {
+        "evaluate_termination": true
+      },
+      "expect": {
+        "termination_status": "confirmed",
+        "evidence_bound_to_attempt": true
+      }
+    },
+    {
+      "id": "STA-004",
+      "profile": "P0",
+      "category": "state",
+      "setup": {
+        "state": "retry_wait",
+        "active_attempt": false,
+        "overall_deadline_expired": true,
+        "retry_outbox_pending": true
+      },
+      "action": {
+        "evaluate_deadline": true
+      },
+      "expect": {
+        "retry_outbox_fenced": true,
+        "state": "timed_out",
+        "cleanup_confirmed": true
+      }
+    },
+    {
+      "id": "RET-004",
+      "profile": "P2",
+      "category": "provider_idempotency",
+      "setup": {
+        "provider_create_idempotent": false,
+        "lookup_by_attempt_id": false
+      },
+      "action": {
+        "qualify_provider": true
+      },
+      "expect": {
+        "provider_qualified": false,
+        "ambiguous_create_quarantined": true
+      }
     }
   ]
 }

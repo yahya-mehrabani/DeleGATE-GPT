@@ -46,7 +46,7 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 | P2A-02 | 2A | Implement strict parser tests | PASSED (unit implementation/CI) | 49 unit tests passed on Python 3.11/3.12/3.13; CI run 48272627283. Default limits remain provisional and require review before formal acceptance |
 | P2A-03 | 2A | Verify RFC 8785 JCS and cross-implementation SHA-256 interoperability | PASSED | 9/9 golden vectors; exact Python/Node canonical UTF-8 and SHA-256 parity; CI run 48277936065; evidence artifact 16270985824. Digest-envelope semantics remain open |
 | P2A-04 | 2A | Decide DNS, redirect, IPv4/IPv6, private/link-local and metadata-access semantics | PASSED (ADR accepted) | ADR-0004 formal approval reported 2026-12-09; approval metadata transcription pending. NET-001..NET-016 defined; no provider/network enforcement tests run |
-| P2A-05 | 2A | Reconcile lease, retry, attempt identity, idempotency, state and termination semantics | IN_PROGRESS | Lifecycle semantics draft, schema reconciliation and deterministic fixtures prepared |
+| P2A-05 | 2A | Reconcile lease, retry, attempt identity, idempotency, state and termination semantics | IN_PROGRESS | Independent review baseline fc5cd0c: CONDITIONAL FAIL; 3 Critical, 4 High, 1 Medium findings. Proposed remediation and new vectors recorded; reference-model/P1-P2 tests pending |
 | P2A-06 | 2A | Assign named individual owners and due dates for all Critical/High risks | BLOCKED | Names and dates remain TBD |
 | P2A-07 | 2A | Select broker/provider topology and document trust boundaries | BLOCKED | No production topology selected |
 | P2A-08 | 2A | Review threat model and conformance traceability against selected topology | BLOCKED | Depends on P2A-04, P2A-06 and P2A-07 |

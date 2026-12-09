@@ -189,3 +189,25 @@ These IDs define expected behavior and evidence requirements; traceability is no
 | REC-003 | P2 | Broker restart at every non-terminal state | Reconcile provider-authoritative attempt; no duplicate execution or false terminal state |
 
 Machine-readable expected-outcome fixtures are in schemas/pebc/v0.1.0/lifecycle-test-vectors.json. CI validates fixture integrity only; it does not execute broker/provider lifecycle semantics. P1/P2 require a provider implementation and disposable test target.
+
+
+## 9. Independent lifecycle review additions
+
+| ID | Profile | Requirement / test | Expected result |
+|---|---|---|---|
+| IDE-008 | P0/P1 | Reuse an operation request_id with a changed canonical body | IDEMPOTENCY_CONFLICT; original operation unchanged |
+| ATT-003 | P1/P2 | Provider create/start repeated with same attempt_id and digest | Same provider resource/operation returned; no duplicate worker |
+| REC-004 | P1/P2 | Broker crashes after provider accepted create but before response persistence | Lookup by attempt_id/operation_id; no new attempt/resource; unknown state quarantined |
+| LEA-005 | P0/P1/P2 | Old broker epoch sends renew/start after new epoch committed | Provider rejects stale fencing generation |
+| LEA-006 | P1/P2 | Broker loses quorum during partition | No admission, launch, renewal or retry; active attempt reconciled/quarantined |
+| CAN-006 | P0/P1 | Cancellation CAS wins against retry scheduling | Retry outbox fenced; no attempt starts |
+| CAN-007 | P0/P1/P2 | Retry CAS wins immediately before cancellation | Cancellation discovers and terminates the in-flight attempt; remain cancelling until confirmed |
+| HBT-003 | P0/P1 | Same monitor epoch/sequence replayed with different payload digest | Conflict; liveness not extended |
+| HBT-004 | P0/P1 | Heartbeat from an expired monitor epoch | Reject as stale; liveness not extended |
+| TERM-001 | P0/P1 | Provider delete returns accepted/pending only | Termination remains pending; no retry or terminal cancelled |
+| TERM-002 | P0/P1/P2 | Resource absent from one eventually consistent list read | No confirmation; quarantine/reconcile |
+| TERM-003 | P0/P1/P2 | Authenticated terminal evidence matches exact attempt/resource generation | Mark termination confirmed only after all evidence predicates pass |
+| STA-004 | P0 | Overall deadline expires while job is retry_wait with no active attempt | Suppress retry; timed_out only after cleanup is confirmed |
+| RET-004 | P1/P2 | Provider lacks create idempotency and stable attempt lookup | Provider not qualified; ambiguous create remains quarantined |
+
+P0 vectors are expected-outcome definitions until a deterministic reference model executes them. P1/P2 require a provider implementation and disposable failure-injection target. No real provider test is implied by these rows.
