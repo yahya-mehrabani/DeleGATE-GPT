@@ -901,6 +901,15 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
     def admit(job_id: str = "job-00000000000001", principal: str = "pA", key: str = "key-1", digest: str = "digest-1") -> JobRecord:
         return model.admit(principal, key, job_id, digest).job
 
+    def ready_and_launch(job: JobRecord, attempt: AttemptRecord, *, now_tick: int = 1) -> None:
+        if not attempt.provider_create_emitted:
+            model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
+        if job.state == JobState.PROVISIONING:
+            model.mark_ready(job.job_id, attempt.attempt_id, mandatory_gates_passed=True)
+        if attempt.lease_expires_at is None:
+            model.issue_lease(job.job_id, attempt.attempt_id, "lease-verifier", now_tick=0, ttl_seconds=60)
+        model.mark_running(job.job_id, attempt.attempt_id, now_tick=now_tick)
+
     if vector_id == "IDE-004":
         result = model.admit("pA", "k1", "j1", "d1")
         replay = model.admit("pA", "k1", "j1", "d1")
@@ -971,6 +980,8 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
     if vector_id == "LEA-002":
         job = admit()
         attempt = model.reserve_attempt(job.job_id)
+        model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
+        model.mark_ready(job.job_id, attempt.attempt_id, mandatory_gates_passed=True)
         model.issue_lease(job.job_id, attempt.attempt_id, "token-hash", now_tick=0, ttl_seconds=60)
         try:
             model.renew_lease("pB", job.job_id, attempt.attempt_id, "token-hash", "renew-1", "body", now_tick=1, requested_seconds=20, renewal_max_seconds=30, attempt_deadline_tick=100, job_deadline_tick=100)
@@ -980,12 +991,16 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
     if vector_id == "LEA-003":
         job = admit()
         attempt = model.reserve_attempt(job.job_id)
+        model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
+        model.mark_ready(job.job_id, attempt.attempt_id, mandatory_gates_passed=True)
         model.issue_lease(job.job_id, attempt.attempt_id, "token", now_tick=0, ttl_seconds=1000)
         result = model.renew_lease("pA", job.job_id, attempt.attempt_id, "token", "renew-1", "body", now_tick=0, requested_seconds=setup["requested_seconds"], renewal_max_seconds=setup["renewal_max"], attempt_deadline_tick=setup["attempt_remaining"], job_deadline_tick=setup["job_remaining"])
         return {"granted_seconds": result.result["granted_seconds"]}
     if vector_id == "LEA-004":
         job = admit()
         attempt = model.reserve_attempt(job.job_id)
+        model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
+        model.mark_ready(job.job_id, attempt.attempt_id, mandatory_gates_passed=True)
         deadline = model.issue_lease(job.job_id, attempt.attempt_id, "token", now_tick=100, ttl_seconds=setup["monotonic_deadline_seconds"] - 100)
         # Wall-clock movement is intentionally not an input to the authoritative tick.
         return {"monotonic_deadline_unchanged": deadline == setup["monotonic_deadline_seconds"]}
@@ -1148,6 +1163,8 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
     if vector_id == "LEA-007":
         job = admit()
         attempt = model.reserve_attempt(job.job_id)
+        model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
+        model.mark_ready(job.job_id, attempt.attempt_id, mandatory_gates_passed=True)
         model.issue_lease(job.job_id, attempt.attempt_id, "token-hash", now_tick=0, ttl_seconds=10)
         try:
             model.renew_lease("pA", job.job_id, attempt.attempt_id, "token-hash", "renew-1", "body", now_tick=10, requested_seconds=5, renewal_max_seconds=5, attempt_deadline_tick=20, job_deadline_tick=20)
@@ -1249,4 +1266,34 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
         except LifecycleError as exc:
             return {"decision": exc.code, "state": job.state.value, "worker_not_started": not attempt.provider_start_confirmed}
         raise AssertionError("launch occurred without quorum")
+    if vector_id == "RDY-001":
+        job = admit()
+        attempt = model.reserve_attempt(job.job_id)
+        model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
+        try:
+            model.mark_ready(job.job_id, attempt.attempt_id, mandatory_gates_passed=False)
+        except LifecycleError as exc:
+            return {"decision": exc.code, "state": job.state.value, "worker_not_started": not attempt.provider_start_confirmed}
+        raise AssertionError("ready transition passed without mandatory gates")
+    if vector_id == "RDY-002":
+        job = admit()
+        attempt = model.reserve_attempt(job.job_id)
+        model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
+        model.mark_ready(job.job_id, attempt.attempt_id, mandatory_gates_passed=True)
+        try:
+            model.mark_running(job.job_id, attempt.attempt_id, now_tick=0)
+        except LifecycleError as exc:
+            return {"decision": exc.code, "state": job.state.value, "worker_not_started": not attempt.provider_start_confirmed}
+        raise AssertionError("worker started without a lease")
+    if vector_id == "RDY-003":
+        job = admit()
+        attempt = model.reserve_attempt(job.job_id)
+        model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
+        model.mark_ready(job.job_id, attempt.attempt_id, mandatory_gates_passed=True)
+        model.issue_lease(job.job_id, attempt.attempt_id, "lease-verifier", now_tick=0, ttl_seconds=5)
+        try:
+            model.mark_running(job.job_id, attempt.attempt_id, now_tick=5)
+        except LifecycleError as exc:
+            return {"decision": exc.code, "state": job.state.value, "worker_not_started": not attempt.provider_start_confirmed}
+        raise AssertionError("worker started after lease expiry")
     raise LifecycleError("UNKNOWN_VECTOR", f"no reference-model scenario for {vector_id}")
