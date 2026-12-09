@@ -8,11 +8,13 @@
 - Timestamps: RFC 3339 UTC ending in `Z`; ordering, expiry and clock skew are semantic checks.
 - CPU: milli-vCPU (1000 = 1 vCPU); memory/disk/artifact/network transfer: bytes; PID count: integer; wall time: seconds from broker-confirmed start.
 - Optional GPU: whole allocation units; bandwidth: bytes/second; cost: integer microunits plus ISO 4217 currency.
-- Network: exact lowercase IDNA2008 hostname or one IP literal; no wildcard/CIDR. TCP/UDP transport; optional HTTP/HTTPS application protocol. DNS binding, redirect checks and metadata/private/link-local blocking are runtime obligations.
+- Network: exact lowercase IDNA2008 A-label hostname or one canonical IP literal; no wildcard, suffix matching or CIDR. The schema represents TCP/UDP transport and optional HTTP/HTTPS application protocol, but the v0.1.0 baseline admission policy rejects UDP unless a separately reviewed protocol profile is approved. Worker egress requires an external default-deny network boundary plus a separately administered application-aware gateway. The gateway owns A/AAAA/CNAME resolution, validates every terminal address against versioned IANA IPv4/IPv6 special-purpose registries and deployment deny routes, pins each connection to a validated IP, and revalidates every redirect/retry. Direct worker DNS, DoT, UDP, QUIC/HTTP3, ICMP and raw IP are denied by default. See docs/acceptance/pebc-v0.1.0/network-security-decision.md.
 - Credential grants bind a job, audience, scope, expiry, maximum lifetime and opaque revocation reference; no secret values.
 - Evidence binds a configuration fingerprint and measured component digests.
 
 ## Validation boundary
 Schema validates structure/local constraints only. It does not prove policy approval, grant validity/revocation, timestamp ordering, resource enforcement, DNS safety, filesystem path resolution, evidence authenticity, isolation or safe execution. Semantic checks are mandatory. Pin the schema; reject unknown security fields, duplicate keys, malformed UTF-8, NaN/Infinity and excessive payload/depth; enable date-time format assertion; never fetch remote references at runtime.
+
+Proposed offline network policy fixtures are in network-test-vectors.json; they are not executed test evidence. NET-001..NET-016 are specified in the provider conformance suite. No provider or network enforcement has been tested.
 
 Version 0.1.0-draft is not accepted. Changes to permission defaults, lifecycle guarantees, evidence meaning, identity or resource enforcement require renewed review.
