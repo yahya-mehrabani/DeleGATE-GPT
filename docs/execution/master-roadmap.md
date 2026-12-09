@@ -8,11 +8,11 @@ The baseline tree contained only README.md and LICENSE. No source, package stack
 ## Phases
 | Phase | Goal | Status |
 |---|---|---|
-| 0 | Repository discovery/bootstrap | CONDITIONAL: remote baseline known; Codespace diagnostics prepared, awaiting user run |
+| 0 | Repository discovery/bootstrap | PASSED for available read-only discovery; one untracked item remains unidentified |
 | 1 | Research and three Track syntheses | CONDITIONAL: partial documentary research; 33 expected reports absent |
-| 2 | Architecture/contracts/threat model | CONDITIONAL: proposal only |
+| 2 | Architecture/contracts/threat model | CONDITIONAL: proposal only; host profile and ADR-0001 drafted |
 | 3 | Execution/isolation foundation | BLOCKED for real workers; mock-only |
-| 4 | Diagnostics/evidence registry | PARTIAL: collector committed, target report and persistence pending |
+| 4 | Diagnostics/evidence registry | PARTIAL: target report reviewed; persistence pending |
 | 5 | Delegation MVP | PARTIAL: mock DAG only |
 | 6 | Benchmarks/selector evaluation | NOT STARTED |
 | 7 | Onboarding/drift | NOT STARTED |
@@ -21,11 +21,14 @@ The baseline tree contained only README.md and LICENSE. No source, package stack
 ## Direction
 Propose a modular monolith with distinct orchestration, deterministic policy, agent adapter, model/provider identity, runtime supervisor, workspace provisioner, isolation provider, evidence registry, diagnostics, evaluation and audit. Mock-only until isolation is operationally verified. Python 3.11+ is a reversible prototype experiment, not an accepted stack.
 
+## Codespaces diagnostic conclusion
+The report confirms a reachable Docker daemon, but does not qualify it as a worker isolation boundary. The current diagnostic process reports Seccomp=0, NoNewPrivs=0, namespace identifiers equal to PID 1, and unlimited CPU/memory cgroup values. Docker rootless/userns configuration, daemon exposure and effective per-container controls remain unknown. See `docs/architecture/isolation/codespaces-host-profile.md` and proposed ADR-0001.
+
 ## Validation and controls
 Deterministic tests independent of provider credentials; CI Python 3.11–3.13; static review of process args, environment allowlists, paths, policy and redaction. Security probes only in disposable enforced isolation. CI does not establish Codespaces isolation. Work on this branch; user authorized push, but no merge, tag, release or deployment.
 
 ## Next user action
-Run `python scripts/codespace-diagnostics.py --output /tmp/delegate-codespace-diagnostics.json` in the Codespace and share the printed JSON. The collector is read-only and does not execute agent CLIs or access secrets. Do not start real workers.
+Collect the remaining read-only Docker metadata from the host-profile document. Do not run containers, install/configure privileged Docker, change kernel settings, or start real agents. The report also shows one untracked item; inspect and preserve it locally before any cleanup.
 
 ## Blockers
-Accepted charter/register absent; target OS/kernel/runtime unknown; installed CLI versions/auth/ToS/quota unknown; research corpus absent; no real-agent or isolation canary tests; no subagents available (work is sequential).
+Accepted charter/register absent; Docker isolation backend unqualified; rootless/userns and daemon API exposure unknown; no real-agent or isolation canary tests; research corpus absent; installed CLI versions/auth/ToS/quota unknown; no subagents available (work is sequential).

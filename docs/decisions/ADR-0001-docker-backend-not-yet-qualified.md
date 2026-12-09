@@ -1,0 +1,32 @@
+# ADR-0001: Docker is a candidate backend, not yet a qualified isolation boundary
+
+- **Status:** Proposed; not accepted as a project-wide architecture decision
+- **Date:** 2026-12-09
+- **Context:** Codespaces diagnostic report, schema v1
+
+## Context
+
+The target Codespaces reports Docker 29.9.2-2 installed and daemon-reachable, using cgroup v2/cgroupfs. Daemon security metadata reports AppArmor default, seccomp builtin and cgroupns. However, the current process shares user, mount, PID and network namespace identifiers with PID 1, reports Seccomp=0 and NoNewPrivs=0, and the inspected CPU/memory cgroup limits are unlimited. Effective capabilities are zero. Rootless mode, userns remapping, worker-container configuration and Docker API exposure remain unknown.
+
+The host diagnostic is observational and did not launch containers or test isolation. It cannot certify the Docker daemon or any future worker.
+
+## Decision proposal
+
+1. Retain the deterministic mock as the only permitted execution mode.
+2. Treat Docker as a candidate substrate for a future runtime provider, not as an approved sandbox.
+3. Require a trusted runtime broker; never give an agent raw Docker socket/API access.
+4. Keep policy, evidence, audit and verification outside the worker trust boundary.
+5. Fail closed unless the effective worker configuration is constrained and verified, including identity, capabilities, seccomp, AppArmor, filesystem, network, resource and credential boundaries.
+6. Do not run real agents or hostile isolation tests in the current Codespaces until a separate threat-modelled canary plan is reviewed and explicitly authorized.
+
+## Consequences
+
+- No Docker worker adapter or real dispatch should be enabled by this ADR.
+- A Docker provider interface may be designed independently of a claim that the current host is safe.
+- Evidence must distinguish daemon metadata from effective per-container controls.
+- Unknown values remain Unknown and cannot satisfy an isolation gate.
+- The current diagnostic report is stored as a reviewed observation, not as Verified isolation evidence.
+
+## Revisit when
+
+Rootless/userns and daemon exposure are understood, the runtime broker's privilege model is documented, enforceable worker limits are demonstrated, and a disposable canary plan has explicit pass/fail criteria and cleanup guarantees.

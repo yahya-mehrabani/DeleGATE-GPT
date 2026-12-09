@@ -1,12 +1,15 @@
-# Checkpoint — Codespaces diagnostic handoff
+# Checkpoint — Codespaces diagnostic review
 
 - Branch: `work/autonomous-roadmap-2026-12`
-- Parent head: `b8bf296760d63a4416fb7c94cff91c0797db5433`
-- Current action: provide a read-only, stdlib-only diagnostic collector for the user's Codespace.
-- Script: `scripts/codespace-diagnostics.py`
-- Guide: `docs/operations/codespaces-diagnostics.md`
-- Execution status: NOT RUN. Only the user can run it inside their Codespace; no report has been received.
-- Data minimization: no env values, secrets, credential files, host/user names, full paths, file contents, or Git diff are collected.
-- Next: user runs the command in the guide and shares JSON; inspect report and derive a host-specific isolation profile.
-- Real agent dispatch remains denied; do not install/configure privileged Docker or change kernel settings as part of diagnostics.
+- Diagnostic report received: 2026-12-09T07:43:15Z
+- Report schema: 1
+- Reported repository head: `ab8c52691a97`
+- Host profile: `docs/architecture/isolation/codespaces-host-profile.md`
+- Decision proposal: `docs/decisions/ADR-0001-docker-backend-not-yet-qualified.md`
+- Diagnostic review status: PASSED (observations reviewed; not a security certification).
+- Docker availability: daemon reachable; backend remains unqualified.
+- Key blockers: current process has Seccomp=0 and NoNewPrivs=0; namespace identifiers match PID 1; CPU/memory cgroup limits are unlimited; Docker rootless/userns and API exposure are unknown; no agent CLIs are installed.
+- Git status report shows one untracked item. Its identity/content was not collected; do not overwrite or clean it without the user's inspection.
+- Next: collect the limited read-only Docker metadata described in the host profile, then review the threat model and canary plan.
+- Real agent dispatch remains denied. No containers, agents, hostile workloads, escape tests, or canaries were run.
 - No merge, tag, release or deployment.

@@ -1,0 +1,81 @@
+# Codespaces host profile — diagnostic review
+
+**Evidence date:** 2026-12-09  
+**Diagnostic schema:** 1  
+**Repository head reported by the collector:** `ab8c52691a97`  
+**Status:** Observed profile; not a security certification.
+
+## Executive decision
+
+Docker is installed and its daemon is reachable, so Docker is a plausible backend to investigate. The available evidence does **not** qualify this Codespaces environment as a safe boundary for untrusted coding agents. Keep real worker dispatch disabled and retain the mock-only execution path.
+
+The most important distinction is between (a) the security posture of the current Codespaces process/container, (b) the Docker daemon's advertised configuration, and (c) the effective configuration of a future worker container. This report only gives partial evidence for the first two and none for the third.
+
+## Observed facts
+
+| Area | Reported value | Evidence interpretation |
+|---|---|---|
+| OS / kernel | Ubuntu 24.04.5 LTS; Azure Linux kernel 6.8.0-1070 | Observed platform metadata |
+| Architecture | x86_64 | Observed |
+| Python | 3.14.2 | Present; outside the currently documented CI matrix (3.11–3.13) |
+| Namespace comparison | user, mount, PID and network all `false` versus PID 1 | Current process shares these namespace identifiers with PID 1; this does not establish whether PID 1 is host or container init |
+| Process Seccomp | `0` | Current process reports no seccomp filter |
+| NoNewPrivs | `0` | Current process does not report no-new-privileges |
+| Effective capabilities | `0000000000000000` | No effective Linux capabilities reported for current process |
+| User namespaces | max 31737; unprivileged clone setting 1 | Kernel settings appear to permit user namespaces; actual creation/mapping was not tested |
+| cgroup | v2; controllers include cpu, memory, pids | Controllers are available in the reported hierarchy |
+| cgroup limits | CPU `max 100000`; memory `max`; PIDs `9521` | CPU and memory are unlimited at the inspected cgroup; a PID ceiling is reported |
+| Docker | client and daemon reachable; server 29.9.2-2 | Docker is available to this environment |
+| Docker cgroups | cgroupfs; v2 | Daemon-reported configuration |
+| Docker security options | AppArmor default, seccomp builtin, cgroupns | Daemon-reported options; not proof of worker-container enforcement |
+| Podman | unavailable | No Podman path currently observed |
+| Agent CLIs | Claude Code, Codex CLI, Antigravity CLI unavailable | No local CLI adapter smoke test is currently possible |
+| Devcontainer config | absent | No repository-owned devcontainer policy was detected |
+| Git working tree | 0 modified/deleted; 1 untracked | One untracked item exists; its identity/content was not collected and must not be overwritten |
+
+## What this evidence does not establish
+
+- Whether the Docker daemon is rootless, uses user-namespace remapping, or is a remote/shared daemon.
+- Whether the current user can create privileged containers, mount sensitive host paths, or access the Docker socket from a worker process.
+- Which runtime, storage driver, daemon flags, default seccomp profile, or effective AppArmor profile a future worker would receive.
+- Whether worker containers can access host services, metadata endpoints, sibling containers, or credentials.
+- Whether cgroup limits can be delegated and enforced for nested worker containers.
+- Whether the kernel, daemon, or Codespaces host configuration is managed by an external control plane.
+- Whether any namespace, seccomp, filesystem, network, or credential-isolation escape tests pass.
+
+A successful `docker info` query only proves that the diagnostic user can query the daemon. Depending on daemon privilege and socket exposure, Docker API access can itself be a high-trust capability. Do not mount the raw Docker socket into workers.
+
+## Candidate backend direction
+
+Treat Docker as a **candidate execution substrate**, not as a certified sandbox. Before implementation can be enabled, the architecture should separate the trusted orchestration/control plane from the untrusted worker plane:
+
+1. Keep policy evaluation and evidence storage outside worker control.
+2. Do not expose the Docker socket or unrestricted daemon API to agents.
+3. Put container creation behind a narrowly scoped trusted runtime broker.
+4. Require explicit resource ceilings for CPU, memory, PIDs, disk and wall-clock time; reject missing/unlimited limits.
+5. Use non-root identities, dropped capabilities, no-new-privileges, read-only base filesystems, narrowly scoped writable workspaces, and an explicit seccomp/AppArmor policy.
+6. Deny network by default; add explicit destinations only when a reviewed task requires them.
+7. Do not pass host credentials, SSH agents, cloud metadata access, or ambient environment variables into workers.
+8. Treat workspace input and worker output as untrusted; verify changes independently outside the worker.
+9. Bind runtime evidence to a fingerprint of the complete effective configuration and expire it on any relevant drift.
+
+These are design requirements, not claims about the current Codespaces environment.
+
+## Additional evidence required
+
+Before a disposable, non-hostile canary is considered, collect read-only Docker metadata for:
+
+- whether `rootless` or `userns` appears in daemon security options;
+- default runtime and storage driver;
+- whether the Docker API endpoint is local/shared and how access is granted;
+- whether the intended broker can enforce non-privileged containers and resource limits.
+
+Then review the threat model and define the canary's exact scope, cleanup, expected controls, and abort conditions. No escape payloads, hostile workloads, or real agents should be run as part of this metadata step.
+
+## Gate outcome
+
+- Host diagnostics: **PASSED** (report received and reviewed).
+- Docker backend qualification: **NOT PASSED / INSUFFICIENT EVIDENCE**.
+- Isolation canary: **NOT AUTHORIZED YET**.
+- Real interactive or unattended agent dispatch: **DENIED**.
+- Mock-only workflows: **REMAIN ALLOWED**.
