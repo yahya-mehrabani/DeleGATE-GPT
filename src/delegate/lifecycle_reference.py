@@ -927,7 +927,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
         job = admit()
         first = model.reserve_attempt(job.job_id)
         model.provider_create(first.attempt_id, "d", "provider", "resource", 1)
-        model.mark_running(job.job_id, first.attempt_id)
+        ready_and_launch(job, first)
         model.mark_retry_wait(job.job_id, first.attempt_id, "PROVIDER_UNAVAILABLE")
         model.confirm_termination(_strong_evidence(job.job_id, first))
         model.mark_credentials_revoked(first.attempt_id)
@@ -942,7 +942,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
         job = admit()
         first = model.reserve_attempt(job.job_id)
         model.provider_create(first.attempt_id, job.spec_digest, "provider", "resource", 1)
-        model.mark_running(job.job_id, first.attempt_id)
+        ready_and_launch(job, first)
         model.mark_retry_wait(job.job_id, first.attempt_id, "PROVIDER_UNAVAILABLE")
         try:
             model.schedule_retry(job.job_id, expected_version=job.state_version, failure_code="PROVIDER_UNAVAILABLE", max_attempts=3, retryable_failure_codes=["PROVIDER_UNAVAILABLE"], now_tick=1, deadline_tick=100)
@@ -953,7 +953,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
         job = admit()
         attempt = model.reserve_attempt(job.job_id)
         model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
-        model.mark_running(job.job_id, attempt.attempt_id)
+        ready_and_launch(job, attempt)
         model.mark_retry_wait(job.job_id, attempt.attempt_id, action["failure_code"])
         allowed = model.can_retry(job.job_id, failure_code=action["failure_code"], max_attempts=setup["max_attempts"], retryable_failure_codes=setup["retryable_failure_codes"], now_tick=1, deadline_tick=100)
         return {"retry": allowed, "reason": "failure_not_allowlisted"}
@@ -963,7 +963,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
         job = admit()
         attempt = model.reserve_attempt(job.job_id)
         model.provider_create(attempt.attempt_id, job.spec_digest, "provider", "resource", 1)
-        model.mark_running(job.job_id, attempt.attempt_id)
+        ready_and_launch(job, attempt)
         model.mark_retry_wait(job.job_id, attempt.attempt_id, setup["failure_code"])
         allowed = model.can_retry(job.job_id, failure_code=setup["failure_code"], max_attempts=3, retryable_failure_codes=[setup["failure_code"]], now_tick=1, deadline_tick=100)
         job.quarantined = not allowed
@@ -1030,7 +1030,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
         job = admit("j1", "pA", "key", "digest")
         attempt = model.reserve_attempt(job.job_id)
         model.provider_create(attempt.attempt_id, "d", "provider", "resource", 1)
-        model.mark_running(job.job_id, attempt.attempt_id)
+        ready_and_launch(job, attempt)
         model.request_termination(job.job_id, attempt.attempt_id)
         return {"state": job.state.value, "error": "CANCEL_UNCONFIRMED", "terminal": job.state in TERMINAL_STATES, "quarantine": not model.confirm_termination(TerminationEvidence(job.job_id, attempt.attempt_id, "provider", "resource", 1, "term-op", "fp", "provider", 1, "Observed", False, False, False))}
     if vector_id == "CAN-005":
