@@ -1,7 +1,7 @@
 # PEBC Security Hardening & Formal Acceptance
 
 - **Phase:** 2A (pre-Python-interface gate)
-- **Status:** BLOCKED — P2A-02 parser unit tests passed; remaining acceptance evidence pending
+- **Status:** BLOCKED — P2A-02 passed; P2A-03 implementation prepared, CI evidence pending
 - **Date:** 2026-12-09
 - **Contract under review:** PEBC v0.1.0-draft
 
@@ -15,7 +15,7 @@ This phase is deliberately separate from Python Interface design. It does not im
 
 ### WS-1 — Strict input parsing and resource limits (P0)
 
-Implementation is introduced in `src/delegate/strict_json.py`; unit tests are in `tests/test_strict_json.py`. The parser is an ingress primitive only; callers must still perform schema validation, semantic validation and deterministic policy evaluation.
+Implementation is introduced in \`src/delegate/strict_json.py\`; unit tests are in \`tests/test_strict_json.py\`. The parser is an ingress primitive only; callers must still perform schema validation, semantic validation and deterministic policy evaluation.
 
 Required behavior:
 - Accept raw bytes only; reject malformed UTF-8, including truncated sequences, invalid continuation bytes, overlong encodings and surrogate encodings.
@@ -37,21 +37,19 @@ Prototype defaults (not normative PEBC limits; require review before acceptance)
 | Array items | 4,096 per array |
 | Numeric token | 128 source characters |
 
-The payload ceiling and pre-parse depth check bound decoder input and recursion. Object/array/string post-parse checks are defense-in-depth and are not a substitute for the overall byte ceiling. Review defaults against PEBC resource ceilings and actual provider limits before declaring them normative.
-
-Required evidence: tests, exact vectors, expected rejection stage, actual CI result, Python version, commit and review of limit rationale. A schema validator alone is not parser-hardening evidence.
-
 ### WS-2 — RFC 8785 JCS interoperability (P0)
 
-- Adopt RFC 8785 JSON Canonicalization Scheme as normative, or explicitly decide otherwise before implementation.
-- Use at least two independently maintained implementations in different language/runtime stacks.
-- Run the same positive and negative vector corpus against both.
-- Compare canonical UTF-8 bytes exactly, then compare SHA-256 digests.
-- Include property-order permutations, nested objects/arrays, Unicode/escaping, number serialization boundaries, negative zero and invalid inputs.
-- Bind digest construction to the exact accepted schema/version and immutable Job Specification; document the canonicalized object boundary.
-- Never normalize or repair invalid input before digesting.
+Two language/runtime-distinct implementations and a pinned test harness have been prepared:
+- Python: \`rfc8785==0.1.4\`, Python 3.12 in the dedicated CI job.
+- JavaScript: \`canonicalize@2.1.0\`, Node.js 22.
+- Nine golden vectors: three based on RFC 8785 examples and six PEBC-specific cases.
+- Python \`hashlib\` and Node.js \`node:crypto\` independently calculate SHA-256.
+- The harness compares each canonical byte sequence against golden UTF-8 bytes, then compares the Python and Node outputs byte-for-byte and digest-for-digest.
+- CI emits a JSON evidence report containing package/runtime versions, vector provenance, canonical bytes (hex/Base64) and both digests.
 
-Required evidence: implementation names/versions, vector provenance, canonical bytes, SHA-256 outputs, cross-implementation comparison and CI logs. A single implementation's self-test is insufficient.
+The strict ingress parser rejects malformed UTF-8, duplicate names, non-finite numbers and invalid Unicode before the canonicalization step. The JCS packages are not treated as PEBC ingress validators.
+
+Required evidence: successful pinned CI run, retained machine-readable output, and review of canonicalization/digest boundary. A digest-only match is insufficient.
 
 ### WS-3 — Network security decision (P0)
 
@@ -79,17 +77,14 @@ Resolve contract/schema/conformance/threat-model mismatches; map normative requi
 
 ## 3. Acceptance Package
 
-Controlled artifacts are maintained under `docs/acceptance/pebc-v0.1.0/`:
-
-| Artifact | Purpose | Current state |
-|---|---|---|
-| `README.md` | Manifest, scope, status and evidence index | Draft |
-| `test-results.md` | Parser, schema, conformance and CI evidence | Partial; parser unit tests passed; limits provisional |
-| `jcs-interoperability-report.md` | RFC 8785 cross-implementation evidence | Not started |
-| `network-security-decision.md` | DNS/redirect/IP/metadata decisions | Open |
-| `risk-register.md` | Named Critical/High owners, dates and treatments | Incomplete |
-| `topology-decision.md` | Broker/provider topology and trust boundaries | Open |
-| `formal-acceptance.md` | Version-pinned sign-off | Not accepted |
+Controlled artifacts are maintained under \`docs/acceptance/pebc-v0.1.0/\`:
+- \`README.md\`: manifest, scope, status and evidence index.
+- \`test-results.md\`: parser, schema, conformance and CI evidence.
+- \`jcs-interoperability-report.md\`: RFC 8785 cross-implementation evidence.
+- \`network-security-decision.md\`: DNS/redirect/IP/metadata decisions.
+- \`risk-register.md\`: named Critical/High owners, dates and treatments.
+- \`topology-decision.md\`: broker/provider topology and trust boundaries.
+- \`formal-acceptance.md\`: version-pinned sign-off.
 
 ## 4. Exit criteria (all mandatory)
 
@@ -122,4 +117,4 @@ Controlled artifacts are maintained under `docs/acceptance/pebc-v0.1.0/`:
 
 ## 7. Current status
 
-**BLOCKED.** The strict parser implementation and unit tests passed in CI run [48272315425](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272315425) across Python 3.11, 3.12 and 3.13. Default limits are provisional and still require review. JCS interoperability, network enforcement, topology-specific assurance, named owners/dates and formal acceptance remain incomplete.
+**BLOCKED.** P2A-02 strict parser unit tests passed in CI run [48272627283](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48272627283). P2A-03 source, vectors and cross-runtime harness are prepared, but the pinned CI execution has not yet been inspected. Network semantics, topology-specific assurance, named owners/dates and formal acceptance remain incomplete.

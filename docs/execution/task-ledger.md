@@ -23,7 +23,7 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 | P2-05 | 2 | Execution threat model | PASSED (initial draft) | Initial threat model; provider-specific review pending |
 | P2-06 | 2 | Cross-artifact consistency and acceptance review | IN_PROGRESS | Phase 2A owns remaining acceptance work |
 | P2-07 | 2 | Dual independent schema validation | PASSED (structural baseline) | Python jsonschema and Ajv 2020-12 both passed 10/10 shared vectors in CI run 48267289803 |
-| P2-08 | 2 | Semantic parser/JCS validation | IN_PROGRESS | P2A-02 parser suite passed; JCS remains not started |
+| P2-08 | 2 | Semantic parser/JCS validation | IN_PROGRESS | P2A-02 parser suite passed; JCS awaiting pinned cross-runtime CI |
 | P2-09 | 2 | Critical/High risk ownership and topology review | BLOCKED | Named individuals/due dates and selected provider topology absent |
 | P2-GATE | 2 | Accept architecture/contracts/schema/suite/threat model | BLOCKED | Phase 2A evidence and explicit approval pending |
 | P3-01 | 3 | Mock-only execution | PASSED | No-op mock |
@@ -44,7 +44,7 @@ Statuses: NOT_STARTED, READY, IN_PROGRESS, BLOCKED, FAILED, PASSED, DEFERRED_WIT
 |---|---:|---|---|---|
 | P2A-01 | 2A | Establish controlled, auditable Acceptance Package and gate | PASSED (scaffold only) | Acceptance package exists; no acceptance implied |
 | P2A-02 | 2A | Implement strict parser tests | PASSED (unit implementation/CI) | 49 unit tests passed on Python 3.11/3.12/3.13; CI run 48272627283. Default limits remain provisional and require review before formal acceptance |
-| P2A-03 | 2A | Verify RFC 8785 JCS and cross-implementation SHA-256 interoperability | NOT_STARTED | No implementation/vector run recorded |
+| P2A-03 | 2A | Verify RFC 8785 JCS and cross-implementation SHA-256 interoperability | IN_PROGRESS | 9 RFC/PEBC vectors, Python rfc8785 0.1.4 and Node canonicalize 2.1.0; pinned CI execution and byte/digest equality pending |
 | P2A-04 | 2A | Decide DNS, redirect, IPv4/IPv6, private/link-local and metadata-access semantics | BLOCKED | Network decision open |
 | P2A-05 | 2A | Reconcile lease, retry, attempt identity, idempotency, state and termination semantics | NOT_STARTED | Detailed semantic review and tests pending |
 | P2A-06 | 2A | Assign named individual owners and due dates for all Critical/High risks | BLOCKED | Names and dates remain TBD |
