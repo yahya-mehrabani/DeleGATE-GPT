@@ -50,3 +50,24 @@ CI run 48250903056 passed on hosted runners for Python 3.11, 3.12 and 3.13. Loca
 
 ## Current safety gate
 Mock-only remains the sole permitted execution mode. No provider test, container, VM, agent, canary, escape test or hostile workload was run in this increment. P3 security qualification requires separate written scope, disposable target and explicit authorization.
+
+
+## Phase 2A — PEBC Security Hardening & Formal Acceptance
+
+| ID | Phase | Task | Status | Evidence / blocker |
+|---|---:|---|---|---|
+| P2A-01 | 2A | Establish controlled, auditable Acceptance Package and gate | PASSED (scaffold only) | `docs/acceptance/pebc-v0.1.0/README.md`; no acceptance implied |
+| P2A-02 | 2A | Implement strict parser tests: duplicate keys, malformed UTF-8, NaN/Infinity, depth and payload limits | NOT_STARTED | Test design/results template created; no semantic parser test executed |
+| P2A-03 | 2A | Verify RFC 8785 JCS and cross-implementation SHA-256 digest interoperability | NOT_STARTED | Interoperability report template created; no implementation/vector run recorded |
+| P2A-04 | 2A | Decide DNS, redirect, IPv4/IPv6, private/link-local and metadata-access semantics | BLOCKED | Network decision template created; enforcement behavior and edge cases unresolved |
+| P2A-05 | 2A | Reconcile lease, retry, attempt identity, idempotency, state and termination semantics | NOT_STARTED | Included in phase plan; detailed semantic review and tests pending |
+| P2A-06 | 2A | Assign named individual owners and due dates for all Critical/High risks | BLOCKED | Role owners exist; individual names and dates remain TBD |
+| P2A-07 | 2A | Select broker/provider topology and document trust boundaries | BLOCKED | Topology decision template created; no production topology selected |
+| P2A-08 | 2A | Review threat model and conformance traceability against selected topology | BLOCKED | Depends on P2A-04, P2A-06 and P2A-07 |
+| P2A-09 | 2A | Close cross-artifact contradictions and publish complete evidence bundle | NOT_STARTED | Package index and reports scaffolded; evidence pending |
+| P2A-10 | 2A | Record explicit PEBC, Schema, Conformance Suite and Threat Model acceptance | BLOCKED | Formal sign-off template only; no approval recorded |
+| P2A-GATE | 2A | Exit gate: formal acceptance before Python interface design | BLOCKED | All mandatory evidence, owners, topology review and approvals required |
+
+Phase 2A does not authorize implementation of Python interfaces, broker/provider runtime, containers, VMs, Agents, canaries or hostile security tests. P2A-02/P2A-03 are offline parser/canonicalization test work only. Any provider-facing or isolation test requires separate written authorization and a disposable target.
+
+**Current execution rule:** Python Interface = NOT STARTED; real dispatch = DENIED; mock-only = sole permitted execution mode.

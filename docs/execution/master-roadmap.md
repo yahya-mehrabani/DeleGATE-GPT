@@ -10,8 +10,8 @@ The baseline tree contained only README.md and LICENSE. No source, package stack
 |---|---|---|
 | 0 | Repository discovery/bootstrap | PASSED for available read-only discovery; one untracked item remains unidentified |
 | 1 | Research and three Track syntheses | CONDITIONAL: partial documentary research; 33 expected reports absent |
-| 2 | Architecture/contracts/threat model | IN PROGRESS: PEBC, canonical schema, conformance suite and initial threat model are drafts; review/acceptance pending |
-| 3 | Execution/isolation foundation | BLOCKED for real workers; mock-only |
+| 2 | Architecture/contracts/threat model | IN PROGRESS: design artifacts drafted; formal acceptance delegated to Phase 2A |
+| 2A | PEBC Security Hardening & Formal Acceptance | BLOCKED: acceptance package scaffolded; semantic/JCS/network/topology/risk/sign-off evidence pending |\n| 3 | Execution/isolation foundation | BLOCKED for real workers; mock-only |
 | 4 | Diagnostics/evidence registry | PARTIAL: target report and Docker metadata reviewed; persistence pending |
 | 5 | Delegation MVP | PARTIAL: mock DAG only |
 | 6 | Benchmarks/selector evaluation | NOT STARTED |
@@ -71,3 +71,16 @@ Dual-validator CI jobs use Python jsonschema and Ajv 2020-12 against shared vect
 3. Review DNS/network, lease/state/termination and authentication semantics.
 4. Assign named owners/due dates and review Critical/High risks against a concrete topology.
 5. Obtain explicit acceptance. Only then design Python interfaces; real dispatch remains denied.
+
+
+## Phase 2A — PEBC Security Hardening & Formal Acceptance
+
+Phase 2A is a distinct pre-interface acceptance phase. Its purpose is to produce an auditable acceptance package for PEBC v0.1.0, its JSON Schema, provider conformance suite and execution threat model. The phase does not implement Python interfaces, a broker, a provider adapter or an execution runtime.
+
+The phase plan is `docs/execution/pebc-security-hardening-acceptance-plan.md`; the controlled package is `docs/acceptance/pebc-v0.1.0/`.
+
+**Exit gate:** all parser-hardening and JCS tests pass; network semantics are decided and testable; lease/retry/attempt/termination semantics are reconciled; a real broker/provider topology is selected and threat-modelled; every Critical/High risk has a named individual owner, due date, treatment and disposition; cross-artifact contradictions are closed; and required reviewers record explicit acceptance. A missing, unknown or unverified security-critical item keeps the gate BLOCKED.
+
+**Current status:** BLOCKED. The package is a set of controlled templates and baseline evidence, not an acceptance claim. The previous dual-validator CI result (Python jsonschema 10/10 and Ajv 10/10 on the shared structural vectors) is recorded as a limited baseline only. Semantic parser, JCS interoperability, network enforcement, provider topology and formal approvals remain unproven.
+
+**Safety boundary:** Python Interface remains NOT STARTED and gated by P2A acceptance. Real worker dispatch remains DENIED; mock-only remains the sole permitted execution mode. No container, VM, Agent, Canary, escape test or real security test is authorized by this phase scaffold. Any future P3 test requires its own written scope, disposable target, rollback plan, safety review and explicit authorization.

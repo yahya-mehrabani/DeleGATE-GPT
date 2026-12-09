@@ -34,3 +34,12 @@ CI now has independent jobs using Python jsonschema Draft202012Validator with Fo
 8. Record explicit approval; no implied acceptance.
 
 Python interfaces remain not started. Real dispatch remains denied; mock-only remains the sole permitted execution mode.
+
+
+## Phase 2A handoff — controlled acceptance package
+
+A separate **PEBC Security Hardening & Formal Acceptance** phase is now tracked in `docs/execution/pebc-security-hardening-acceptance-plan.md`. Its auditable package is maintained under `docs/acceptance/pebc-v0.1.0/`.
+
+The package records the existing dual-validator outcome as structural baseline evidence only; it does not upgrade the draft contract to accepted status. Parser-hardening, JCS interoperability, network decisions, lifecycle semantics, named risk ownership, topology-specific threat review and formal signatures remain open. No sign-off is pre-populated.
+
+The Phase 2A exit gate is fail-closed. Python interface design remains gated until explicit acceptance. Real dispatch remains denied and mock-only remains the sole permitted execution mode. No runtime, container, VM, Agent, canary or real security test was performed or authorized by creating these documents.

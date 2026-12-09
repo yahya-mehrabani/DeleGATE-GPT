@@ -1,0 +1,45 @@
+# PEBC v0.1.0 Acceptance Package
+
+- **Package status:** DRAFT / INCOMPLETE / NOT ACCEPTED
+- **Contract status:** PEBC v0.1.0-draft
+- **Created:** 2026-12-09
+- **Controlling phase:** Phase 2A — PEBC Security Hardening & Formal Acceptance
+- **Gate:** P2A-GATE (BLOCKED)
+
+## Purpose
+
+This directory is the controlled evidence bundle for formal acceptance of PEBC, its canonical JSON Schema, provider conformance suite and execution threat model. It is not a security certification or provider qualification.
+
+## Artifact manifest
+
+| Artifact | Current status | Evidence location |
+|---|---|---|
+| Parser/schema test results | PARTIAL — structural schema baseline only | [test-results.md](test-results.md) |
+| RFC 8785 JCS interoperability | NOT STARTED | [jcs-interoperability-report.md](jcs-interoperability-report.md) |
+| Network security decision | OPEN | [network-security-decision.md](network-security-decision.md) |
+| Critical/High risk register | INCOMPLETE | [risk-register.md](risk-register.md) |
+| Broker/provider topology | NOT SELECTED | [topology-decision.md](topology-decision.md) |
+| Formal acceptance | NOT ACCEPTED | [formal-acceptance.md](formal-acceptance.md) |
+
+## Controlled source artifacts
+
+- Contract: `docs/architecture/execution-broker-contract.md`
+- Schema: `schemas/pebc/v0.1.0/pebc.schema.json`
+- Schema vectors: `schemas/pebc/v0.1.0/test-vectors.json`
+- Conformance catalog: `docs/architecture/provider-conformance-suite.md`
+- Threat model: `docs/security/threat-model-execution.md`
+- Cross-artifact review: `docs/architecture/cross-artifact-review.md`
+- Phase plan: `docs/execution/pebc-security-hardening-acceptance-plan.md`
+
+## Evidence integrity rules
+
+1. Every result identifies exact artifact version/digest, test/tool version, execution environment, timestamp and CI/run reference.
+2. Distinguish NOT RUN, PASS, FAIL, BLOCKED, WAIVED and NOT APPLICABLE. Never report NOT RUN as PASS.
+3. A waiver requires named authority, scope, rationale, compensating control and expiry. Security-critical unknowns and mandatory isolation evidence cannot be waived by adapter self-attestation.
+4. Every decision records options, rationale, consequences, owner, reviewers and date.
+5. Every signature identifies the exact package/artifact digests accepted. A signature on a moving branch name alone is insufficient.
+6. Changes to contract, schema, conformance catalog, threat model, topology or policy after acceptance invalidate or trigger review of affected approvals.
+
+## Current safety decision
+
+Python Interface remains NOT STARTED and gated. Real worker dispatch remains DENIED. Mock-only remains the sole permitted execution mode. Creating this package does not authorize containers, VMs, Agents, canaries, escape tests or real security tests.
