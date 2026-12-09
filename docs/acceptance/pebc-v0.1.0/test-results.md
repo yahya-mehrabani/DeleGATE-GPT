@@ -116,3 +116,12 @@ Per-vector digests, byte lengths and full canonical UTF-8 hex/Base64 are recorde
 - **P3 restriction:** NET-013 gateway-bypass testing requires separate written authorization and a disposable target.
 - **Residual limitation:** pass-through HTTPS CONNECT cannot inspect encrypted inner HTTP Host/path without TLS termination.
 - **Acceptance:** independent security review and formal ADR/PEBC approval remain pending; P2A-GATE remains BLOCKED.
+
+
+## P2A-05 lifecycle fixture validation
+
+- Lifecycle semantic baseline: docs/architecture/lifecycle-semantics.md.
+- Contract and schema changes: retry_policy is part of immutable Job Spec; lease renewal is attempt-bound and duration-based; heartbeat is a distinct provider-monitor message; status includes attempt/lease/heartbeat metadata and retry_wait/cancelling states.
+- Lifecycle expected-outcome fixtures: 21 vectors covering idempotency, attempt identity, retry, lease, heartbeat, cancellation, state transitions, cleanup and reconciliation.
+- CI run: [48288961455](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48288961455) — lifecycle fixture integrity passed; Python unit tests, Python JSON Schema, Ajv 2020-12 and JCS parity also passed.
+- Important limitation: fixture-integrity CI checks structure and unique IDs only. It does not execute lifecycle semantics, a broker, provider, worker, cancellation, termination or cleanup. P1/P2 conformance remains NOT RUN.

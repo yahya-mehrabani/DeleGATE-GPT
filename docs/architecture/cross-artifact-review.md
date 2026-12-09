@@ -26,12 +26,12 @@ CI now has independent jobs using Python jsonschema Draft202012Validator with Fo
 
 1. Both validator jobs must complete green; inspect and fix any divergence.
 2. Add semantic duplicate-key, malformed UTF-8, NaN/Infinity, payload/depth-limit and RFC 8785 JCS tests.
-3. Independently review proposed ADR-0004 and network-security-decision.md; proposed 26 P0 fixtures are in network-test-vectors.json but are not executed. Implementation/provider enforcement and topology-specific evidence remain NOT RUN.
+3. ADR-0004 independent review and formal approval were confirmed by the repository owner on 2026-12-09; approval metadata transcription remains open. The 26 P0 fixtures are not executed provider tests. Implementation/provider enforcement and topology-specific evidence remain NOT RUN.
 4. Review lease, retry, attempt identity, state transition and termination semantics.
 5. Decide transport/authentication and principal binding for idempotency.
 6. Assign named individuals and due dates to Critical/High risks; obtain Project Owner/Security Lead review.
 7. Select actual broker/provider deployment topology before claiming provider-specific threat-model completeness.
-8. Record explicit approval; no implied acceptance.
+8. ADR-0004 approval is reported and recorded in the ADR. Record remaining package-level, digest-pinned approvals; no implied PEBC package acceptance.
 
 Python interfaces remain not started. Real dispatch remains denied; mock-only remains the sole permitted execution mode.
 

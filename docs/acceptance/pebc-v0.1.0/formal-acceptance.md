@@ -42,8 +42,8 @@ Do not sign against a mutable branch name without recording exact content digest
 |---|---|---|
 | Strict parser tests pass | PARSE-001..011, exact limits and CI evidence | NOT COMPLETE |
 | Two independent JCS implementations interoperate | Canonical byte and SHA-256 equality report | NOT COMPLETE |
-| Network semantics decided and tested | Signed network decision and test evidence | NOT COMPLETE |
-| Lifecycle/idempotency/lease/attempt/termination semantics reconciled | Cross-artifact traceability and conformance evidence | NOT COMPLETE |
+| Network semantics decided and tested | Accepted ADR-0004 plus provider enforcement evidence | NOT COMPLETE — decision accepted; provider evidence absent |
+| Lifecycle/idempotency/lease/attempt/termination semantics reconciled | P2A-05 reviewed contract/schema/vectors and conformance evidence | IN PROGRESS — draft and P0 fixtures present; review/provider tests pending |
 | Every Critical/High risk has named owner and due date | Completed risk register | NOT COMPLETE |
 | Concrete topology selected | Approved topology decision and diagrams | NOT COMPLETE |
 | Threat model reviewed against topology | Updated threat model and review record | NOT COMPLETE |
@@ -74,6 +74,6 @@ No waiver may convert unknown mandatory isolation evidence or worker-to-control-
 
 ## 6. Decision
 
-**Current decision: NOT ACCEPTED — P2A-GATE BLOCKED.**
+**Current decision: NOT ACCEPTED — P2A-GATE BLOCKED.** ADR-0004 is separately reported formally approved and is not equivalent to acceptance of the full PEBC package.
 
 Python Interface remains NOT STARTED. Real worker dispatch remains DENIED. Mock-only remains the sole permitted execution mode. Even after this design package is accepted, provider qualification and real execution require separate implementation, testing, risk review and authorization gates.
