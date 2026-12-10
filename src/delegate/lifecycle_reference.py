@@ -52,6 +52,9 @@ class AttemptRecord:
     provider_resource_id: str | None = None
     provider_resource_generation: int | None = None
     provider_id: str | None = None
+    provider_configuration_fingerprint: str | None = None
+    provider_evidence_source_identity: str | None = None
+    termination_operation_id: str | None = None
     termination_status: str = "not_requested"
     termination_evidence_digest: str | None = None
     credentials_revoked: bool = False
@@ -148,12 +151,14 @@ class LifecycleReferenceModel:
         self.jobs: dict[str, JobRecord] = {}
         self._idempotency: dict[tuple[str, str], tuple[str, str]] = {}
         self._operations: dict[tuple[str, str, str, str], tuple[str, dict[str, Any]]] = {}
+        self._renewal_operations: dict[tuple[str, str, str, str], tuple[str, dict[str, Any]]] = {}
         self._provider_creates: dict[str, tuple[str, str, int, str]] = {}
         self._provider_operations: dict[tuple[str, str], tuple[str, dict[str, Any]]] = {}
         self._cleanup_operations: dict[tuple[str, str], tuple[str, dict[str, Any]]] = {}
         self.broker_epoch = 1
         self.has_quorum = True
         self.provider_high_water_epoch: dict[str, int] = {}
+        self.provider_high_water_lease_generation: dict[tuple[str, str], int] = {}
         self.provider_idempotency_supported = True
         self.provider_attempt_lookup_supported = True
         self._monitor_epochs: dict[tuple[str, str], str] = {}
@@ -281,20 +286,42 @@ class LifecycleReferenceModel:
         resource_id: str,
         resource_generation: int,
         cancellation_generation: int = 0,
+        *,
+        broker_epoch: int | None = None,
+        lease_generation: int | None = None,
+        operation_id: str | None = None,
+        configuration_fingerprint: str = "fp",
+        evidence_source_identity: str = "provider",
     ) -> Mapping[str, Any]:
         self._require_text("attempt_id", attempt_id)
+        self._require_text("provider_id", provider_id)
+        self._require_text("resource_id", resource_id)
+        self._require_text("operation_id", operation_id or f"create:{attempt_id}")
         with self._lock:
-            if not self.has_quorum:
-                raise LifecycleError("NO_QUORUM", "provider create is unavailable without quorum")
             job, attempt = self._find_attempt(attempt_id)
-            if cancellation_generation != job.cancellation_generation:
-                raise LifecycleError("STALE_CANCELLATION_GENERATION", "provider create is fenced by a newer cancellation generation")
             if not self.provider_idempotency_supported and attempt_id in self._provider_creates:
                 raise LifecycleError("PROVIDER_NOT_IDEMPOTENT", "provider create idempotency is unavailable")
+            epoch = self.broker_epoch if broker_epoch is None else broker_epoch
+            generation = attempt.lease_generation if lease_generation is None else lease_generation
+            op_id = operation_id or f"create:{attempt_id}"
+            self.provider_mutation(
+                provider_id=provider_id,
+                broker_epoch=epoch,
+                job_id=job.job_id,
+                attempt_id=attempt_id,
+                lease_generation=generation,
+                operation_id=op_id,
+                operation="create",
+                request_digest=request_digest,
+                cancellation_generation=cancellation_generation,
+            )
             old = self._provider_creates.get(attempt_id)
             if old is not None:
                 old_digest, old_provider, old_generation, old_resource = old
-                if old_digest != request_digest:
+                if (
+                    old_digest != request_digest
+                    or old_provider != provider_id
+                ):
                     raise LifecycleError("IDEMPOTENCY_CONFLICT", "attempt create ID reused with another request")
                 return {
                     "decision": "return_existing",
@@ -309,6 +336,8 @@ class LifecycleReferenceModel:
             attempt.provider_id = provider_id
             attempt.provider_resource_id = resource_id
             attempt.provider_resource_generation = resource_generation
+            attempt.provider_configuration_fingerprint = configuration_fingerprint
+            attempt.provider_evidence_source_identity = evidence_source_identity
             self._provider_creates[attempt_id] = (request_digest, provider_id, resource_generation, resource_id)
             return {
                 "decision": "created",
@@ -354,7 +383,17 @@ class LifecycleReferenceModel:
             job.state = JobState.READY
             job.state_version += 1
 
-    def mark_running(self, job_id: str, attempt_id: str, *, now_tick: int) -> None:
+    def mark_running(
+        self,
+        job_id: str,
+        attempt_id: str,
+        *,
+        now_tick: int,
+        broker_epoch: int | None = None,
+        lease_generation: int | None = None,
+        operation_id: str | None = None,
+        cancellation_generation: int | None = None,
+    ) -> None:
         with self._lock:
             if not self.has_quorum:
                 raise LifecycleError("NO_QUORUM", "launch is unavailable without quorum")
@@ -364,12 +403,23 @@ class LifecycleReferenceModel:
                 raise LifecycleError("STALE_ATTEMPT", "attempt is not the active ready attempt")
             if not attempt.prestart_gates_passed:
                 raise LifecycleError("PRESTART_GATES_FAILED", "pre-start evidence has not passed")
-            if not attempt.provider_create_emitted:
+            if not attempt.provider_create_emitted or not attempt.provider_id:
                 raise LifecycleError("PROVIDER_RESOURCE_UNKNOWN", "provider create has not been recorded")
             if not attempt.lease_token_digest or attempt.lease_expires_at is None:
                 raise LifecycleError("LEASE_REQUIRED", "a valid attempt lease is required before launch")
             if now_tick >= attempt.lease_expires_at:
                 raise LifecycleError("LEASE_EXPIRED", "attempt lease expired before launch")
+            self.provider_mutation(
+                provider_id=attempt.provider_id,
+                broker_epoch=self.broker_epoch if broker_epoch is None else broker_epoch,
+                job_id=job_id,
+                attempt_id=attempt_id,
+                lease_generation=attempt.lease_generation if lease_generation is None else lease_generation,
+                operation_id=operation_id or f"start:{attempt_id}",
+                operation="start",
+                request_digest=attempt.request_digest,
+                cancellation_generation=job.cancellation_generation if cancellation_generation is None else cancellation_generation,
+            )
             attempt.provider_start_confirmed = True
             job.provider_outbox_pending = False
             job.state = JobState.RUNNING
@@ -487,6 +537,8 @@ class LifecycleReferenceModel:
         request_digest: str,
         cancellation_generation: int = 0,
     ) -> OperationResult:
+        self._require_text("provider_id", provider_id)
+        self._require_text("operation_id", operation_id)
         with self._lock:
             if not self.has_quorum:
                 raise LifecycleError("NO_QUORUM", "provider mutation is disabled without quorum")
@@ -504,17 +556,15 @@ class LifecycleReferenceModel:
                 raise LifecycleError("STALE_CANCELLATION_GENERATION", "provider mutation is fenced by a newer cancellation generation")
             if lease_generation != attempt.lease_generation:
                 raise LifecycleError("STALE_LEASE_GENERATION", "provider mutation uses stale lease generation")
-            high_water = self.provider_high_water_epoch.get(provider_id, 0)
-            if broker_epoch < high_water:
+            if attempt.provider_id is not None and attempt.provider_id != provider_id:
+                raise LifecycleError("PROVIDER_IDENTITY_MISMATCH", "provider mutation targets a different provider identity")
+            high_water_epoch = self.provider_high_water_epoch.get(provider_id, 0)
+            high_water_generation = self.provider_high_water_lease_generation.get((provider_id, job_id), 0)
+            if broker_epoch < high_water_epoch:
                 raise LifecycleError("STALE_EPOCH", "provider has already observed a newer broker epoch")
+            if lease_generation < high_water_generation:
+                raise LifecycleError("STALE_LEASE_GENERATION", "provider has already observed a newer lease generation")
             key = (provider_id, operation_id)
-            old = self._provider_operations.get(key)
-            if old is not None:
-                old_digest, old_result = old
-                if old_digest != request_digest:
-                    raise LifecycleError("IDEMPOTENCY_CONFLICT", "provider operation ID reused with another body")
-                return OperationResult("return_existing", dict(old_result), True)
-            self.provider_high_water_epoch[provider_id] = max(high_water, broker_epoch)
             result = {
                 "provider_id": provider_id,
                 "operation": operation,
@@ -522,9 +572,19 @@ class LifecycleReferenceModel:
                 "attempt_id": attempt_id,
                 "broker_epoch": broker_epoch,
                 "lease_generation": lease_generation,
+                "cancellation_generation": cancellation_generation,
+                "request_digest": request_digest,
             }
+            old = self._provider_operations.get(key)
+            if old is not None:
+                old_digest, old_result = old
+                if old_digest != request_digest or old_result != result:
+                    raise LifecycleError("IDEMPOTENCY_CONFLICT", "provider operation ID reused with another command")
+                return OperationResult("return_existing", dict(old_result), True)
+            self.provider_high_water_epoch[provider_id] = max(high_water_epoch, broker_epoch)
+            self.provider_high_water_lease_generation[(provider_id, job_id)] = max(high_water_generation, lease_generation)
             self._provider_operations[key] = (request_digest, result)
-            return OperationResult("accepted", result, False)
+            return OperationResult("accepted", dict(result), False)
 
     def issue_lease(
         self, job_id: str, attempt_id: str, token_digest: str, *, now_tick: int, ttl_seconds: int
@@ -562,8 +622,8 @@ class LifecycleReferenceModel:
     ) -> OperationResult:
         with self._lock:
             job = self._owned_job(principal_id, job_id)
-            op_key = (principal_id, job_id, "renew_lease", renewal_id)
-            old = self._operations.get(op_key)
+            op_key = (principal_id, job_id, attempt_id, renewal_id)
+            old = self._renewal_operations.get(op_key)
             if old is not None:
                 old_digest, old_result = old
                 if old_digest != body_digest:
@@ -594,13 +654,16 @@ class LifecycleReferenceModel:
                 "expires_at_tick": attempt.lease_expires_at,
                 "granted_seconds": grant,
             }
-            self._operations[op_key] = (body_digest, result)
+            self._renewal_operations[op_key] = (body_digest, result)
             return OperationResult("renewed", result, False)
 
     def register_monitor(self, provider_id: str, attempt_id: str, monitor_epoch: str) -> None:
+        self._require_text("provider_id", provider_id)
         self._require_text("monitor_epoch", monitor_epoch)
         with self._lock:
-            self._find_attempt(attempt_id)
+            _, attempt = self._find_attempt(attempt_id)
+            if attempt.provider_id is None or attempt.provider_id != provider_id:
+                raise LifecycleError("PROVIDER_IDENTITY_MISMATCH", "monitor provider does not match the attempt provider")
             self._monitor_epochs[(provider_id, attempt_id)] = monitor_epoch
 
     def heartbeat(
@@ -617,6 +680,8 @@ class LifecycleReferenceModel:
         with self._lock:
             job = self.jobs[job_id]
             _, attempt = self._find_attempt(attempt_id)
+            if attempt.provider_id is None or attempt.provider_id != provider_id:
+                raise LifecycleError("PROVIDER_IDENTITY_MISMATCH", "heartbeat provider does not match the attempt provider")
             current_epoch = self._monitor_epochs.get((provider_id, attempt_id))
             if current_epoch is None or monitor_epoch != current_epoch:
                 raise LifecycleError("STALE_MONITOR_EPOCH", "heartbeat monitor epoch is not current")
@@ -644,12 +709,19 @@ class LifecycleReferenceModel:
                 return "suspect_reconcile"
             return "healthy_observed"
 
-    def request_termination(self, job_id: str, attempt_id: str) -> str:
+    def request_termination(
+        self, job_id: str, attempt_id: str, operation_id: str | None = None
+    ) -> str:
         with self._lock:
             job = self.jobs[job_id]
             _, attempt = self._find_attempt(attempt_id)
+            requested_id = operation_id or f"terminate:{attempt_id}"
+            self._require_text("operation_id", requested_id)
             if attempt.termination_status == "confirmed":
                 return "confirmed"
+            if attempt.termination_operation_id is not None and attempt.termination_operation_id != requested_id:
+                raise LifecycleError("IDEMPOTENCY_CONFLICT", "termination operation ID changed for the same attempt")
+            attempt.termination_operation_id = requested_id
             attempt.termination_status = "pending"
             if job.active_attempt_id == attempt_id:
                 job.state = JobState.CANCELLING
@@ -671,9 +743,13 @@ class LifecycleReferenceModel:
             )
             valid = (
                 exact_subject
-                and bool(evidence.operation_id)
-                and bool(evidence.source_identity)
-                and bool(evidence.configuration_fingerprint)
+                and attempt.termination_status == "pending"
+                and attempt.termination_operation_id is not None
+                and evidence.operation_id == attempt.termination_operation_id
+                and attempt.provider_evidence_source_identity is not None
+                and evidence.source_identity == attempt.provider_evidence_source_identity
+                and attempt.provider_configuration_fingerprint is not None
+                and evidence.configuration_fingerprint == attempt.provider_configuration_fingerprint
                 and evidence.assurance == "Verified"
                 and evidence.terminal
                 and not evidence.process_tree_executable
@@ -738,7 +814,23 @@ class LifecycleReferenceModel:
             job = self.jobs[job_id]
             if job.state in TERMINAL_STATES:
                 return job.state == target
-            attempt = job.attempts.get(job.active_attempt_id or "")
+
+            allowed_sources = {
+                JobState.COMPLETED: {JobState.COLLECTING},
+                JobState.CANCELLED: {JobState.CANCELLING},
+                JobState.FAILED: {JobState.PROVISIONING, JobState.READY, JobState.RUNNING, JobState.COLLECTING},
+                JobState.TIMED_OUT: {JobState.PROVISIONING, JobState.READY, JobState.RUNNING, JobState.COLLECTING, JobState.RETRY_WAIT},
+            }
+            if job.state not in allowed_sources[target]:
+                return False
+            if target == JobState.COMPLETED and job.active_attempt_id is None:
+                return False
+
+            attempt = (
+                job.attempts.get(job.active_attempt_id)
+                if job.active_attempt_id is not None
+                else (max(job.attempts.values(), key=lambda item: item.number) if job.attempts else None)
+            )
             if attempt is not None:
                 if attempt.provider_create_emitted and attempt.termination_status != "confirmed":
                     job.quarantined = True
@@ -750,6 +842,9 @@ class LifecycleReferenceModel:
                 ):
                     return False
             elif job.cleanup_status != "confirmed":
+                return False
+
+            if attempt is not None and job.cleanup_status != "confirmed":
                 return False
             job.state = target
             job.active_attempt_id = None
@@ -777,14 +872,9 @@ class LifecycleReferenceModel:
                     raise LifecycleError("IDEMPOTENCY_CONFLICT", "cancellation request ID was reused with another body")
                 return dict(old_result)
             self._check_version(job, expected_version)
-            operation_result = {"job_id": job_id, "request_id": request_id, "state": "cancelling"}
-            replay = self.bind_operation(
-                principal_id, job_id, "cancel", request_id, body_digest, operation_result
-            )
-            if replay.replayed:
-                return dict(replay.result)
             if job.state in TERMINAL_STATES:
                 raise LifecycleError("TERMINAL_STATE", "terminal job cannot be cancelled")
+
             job.cancellation_generation += 1
             job.retry_outbox_pending = False
             job.state = JobState.CANCELLING
@@ -795,23 +885,23 @@ class LifecycleReferenceModel:
                 # Fence an unsent create/start outbox item. A command already emitted
                 # must instead be reconciled and, if a resource exists, terminated.
                 job.provider_outbox_pending = False
-            if attempt is not None and attempt.provider_create_emitted:
+                operation_result = {
+                    "job_id": job_id, "request_id": request_id,
+                    "state": "cancelling", "attempt_discovered": False,
+                    "termination_required": False, "cleanup_required": True,
+                }
+            else:
+                termination_id = f"terminate:{attempt.attempt_id}:cancel:{request_id}"
+                if attempt.termination_operation_id is not None and attempt.termination_operation_id != termination_id:
+                    raise LifecycleError("IDEMPOTENCY_CONFLICT", "attempt already has a different termination operation")
+                attempt.termination_operation_id = termination_id
                 attempt.termination_status = "pending"
                 operation_result = {
                     "job_id": job_id, "request_id": request_id,
                     "state": "cancelling", "attempt_discovered": True,
                     "termination_required": True,
                 }
-            else:
-                operation_result = {
-                    "job_id": job_id, "request_id": request_id,
-                    "state": "cancelling", "attempt_discovered": False,
-                    "termination_required": False, "cleanup_required": True,
-                }
-            # Store the final canonical outcome under the same request ID.
-            self._operations[(principal_id, job_id, "cancel", request_id)] = (
-                body_digest, dict(operation_result)
-            )
+            self._operations[op_key] = (body_digest, dict(operation_result))
             return operation_result
 
     def expire_retry_wait(self, job_id: str, *, deadline_expired: bool) -> bool:
@@ -881,9 +971,9 @@ def _strong_evidence(job_id: str, attempt: AttemptRecord) -> TerminationEvidence
         provider_id=attempt.provider_id,
         resource_id=attempt.provider_resource_id,
         resource_generation=attempt.provider_resource_generation,
-        operation_id=f"terminate:{attempt.attempt_id}",
-        configuration_fingerprint="sha256:" + ("a" * 64),
-        source_identity="provider-monitor:test",
+        operation_id=attempt.termination_operation_id or f"terminate:{attempt.attempt_id}",
+        configuration_fingerprint=attempt.provider_configuration_fingerprint or "fp",
+        source_identity=attempt.provider_evidence_source_identity or "provider",
         observed_at=10,
         assurance="Verified",
         process_tree_executable=False,
@@ -938,6 +1028,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
         model.provider_create(first.attempt_id, "d", "provider", "resource", 1)
         ready_and_launch(job, first)
         model.mark_retry_wait(job.job_id, first.attempt_id, "PROVIDER_UNAVAILABLE")
+        model.request_termination(job.job_id, first.attempt_id)
         model.confirm_termination(_strong_evidence(job.job_id, first))
         model.mark_credentials_revoked(first.attempt_id)
         model.cleanup(job.job_id, first.attempt_id, "cleanup-1", "clean-digest", success=True)
@@ -1046,7 +1137,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
         attempt = model.reserve_attempt(job.job_id)
         model.provider_create(attempt.attempt_id, "d", "provider", "resource", 1)
         ready_and_launch(job, attempt)
-        model.request_termination(job.job_id, attempt.attempt_id)
+        model.request_termination(job.job_id, attempt.attempt_id, "term-op")
         return {"state": job.state.value, "error": "CANCEL_UNCONFIRMED", "terminal": job.state in TERMINAL_STATES, "quarantine": not model.confirm_termination(TerminationEvidence(job.job_id, attempt.attempt_id, "provider", "resource", 1, "term-op", "fp", "provider", 1, "Observed", False, False, False))}
     if vector_id == "CAN-005":
         job = admit()
@@ -1125,8 +1216,10 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
             model.request_termination(job.job_id, attempt.attempt_id)
             return {"termination_status": attempt.termination_status, "retry_allowed": attempt.termination_status == "confirmed", "terminal_cancelled": job.state == JobState.CANCELLED}
         if vector_id == "TERM-002":
+            model.request_termination(job.job_id, attempt.attempt_id, "term-op")
             evidence = TerminationEvidence(job.job_id, attempt.attempt_id, "provider", "resource", 4, "term-op", "fp", "provider", 3, "Verified", False, False, False, consistency="eventual", consistency_horizon_elapsed=False)
         else:
+            model.request_termination(job.job_id, attempt.attempt_id)
             evidence = _strong_evidence(job.job_id, attempt)
         confirmed = model.confirm_termination(evidence)
         return {
@@ -1200,6 +1293,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
         job = admit("j1", "pA", "key", "digest")
         attempt = model.reserve_attempt(job.job_id)
         model.provider_create(attempt.attempt_id, "d", "provider", "resource", 7)
+        model.request_termination(job.job_id, attempt.attempt_id, "term-op")
         if vector_id == "TERM-004":
             evidence = TerminationEvidence(job.job_id, attempt.attempt_id, "provider", "resource", 8, "term-op", "fp", "provider", 1, "Verified", False, True, True)
         elif vector_id == "TERM-005":
@@ -1222,6 +1316,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
     if vector_id == "HBT-005":
         job = admit()
         attempt = model.reserve_attempt(job.job_id)
+        model.provider_create(attempt.attempt_id, "digest", "provider-good", "resource", 1)
         model.register_monitor("provider-good", attempt.attempt_id, "monitor-1")
         try:
             model.heartbeat(provider_id="provider-attacker", job_id=job.job_id, attempt_id=attempt.attempt_id, monitor_epoch="monitor-1", sequence=1, payload_digest="d", received_at_tick=1)
