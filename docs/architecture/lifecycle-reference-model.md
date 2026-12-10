@@ -108,8 +108,8 @@ pytest
 
 ## Re-review regression coverage (2026-12-10)
 
-Six additional unit-test groups cover RVR-001..RVR-006: stable terminal-cancel rejection replay, source-state/finalization gates, stale provider epoch and lease-generation rejection on create/start, exact termination operation/source/configuration binding, monitor-provider identity, and attempt-scoped lease-renewal idempotency. Schema vectors add valid/invalid artifact-collection request cases and a TCP-only UDP rejection case.
+Six additional unit-test groups plus quorum-gated monitor-epoch issuance checks cover RVR-001..RVR-006: stable terminal-cancel rejection replay, source-state/finalization gates, stale provider epoch and lease-generation rejection on create/start, exact termination operation/source/configuration binding, monitor-provider identity, and attempt-scoped lease-renewal idempotency. Schema vectors add valid/invalid artifact-collection request cases and a TCP-only UDP rejection case.
 
-Latest code CI at the time of this update: [run 48474930088](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48474930088), all eight jobs successful; 54/54 lifecycle vectors; 117 unit tests for each supported Python version; Python jsonschema and Ajv 2020-12 both successful.
+Latest code CI at the time of this update: [run 48475265656](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48474930088), all eight jobs successful; 54/54 lifecycle vectors; 117 unit tests for each supported Python version; Python jsonschema and Ajv 2020-12 both successful.
 
 The model remains in-memory and does not qualify a distributed broker, provider, authenticated evidence source or runtime.
