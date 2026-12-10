@@ -1,0 +1,104 @@
+name: tests
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  unit:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - run: python -m pip install --upgrade pip
+      - run: python -m pip install -e ".[dev]"
+      - run: pytest
+
+  schema-python:
+    name: PEBC schema — Python jsonschema
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install "jsonschema[format]>=4.23,<5"
+      - run: python scripts/validate-pebc-schema.py
+
+  schema-ajv:
+    name: PEBC schema — Ajv 2020-12
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm install --no-save --no-package-lock ajv@8 ajv-formats@3
+      - run: node scripts/validate-pebc-schema.mjs
+
+  lifecycle-vector-integrity:
+    name: PEBC lifecycle vector integrity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python scripts/validate-lifecycle-vectors.py
+
+  lifecycle-reference-model:
+    name: PEBC lifecycle reference model — executable vectors
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: python -m pip install -e .
+      - run: python scripts/validate-lifecycle-vectors.py
+      - run: python scripts/run-lifecycle-reference-model.py
+
+  jcs-interoperability:
+    name: RFC 8785 JCS — Python / Node.js byte and digest parity
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Install pinned Python canonicalizer
+        run: |
+          python -m pip install --upgrade pip
+          python -m pip install -e .
+          python -m pip install "rfc8785==0.1.4"
+      - name: Install pinned JavaScript canonicalizer
+        run: npm install --no-save --no-package-lock canonicalize@2.1.0
+      - name: Run cross-implementation vectors
+        run: python scripts/verify-jcs-interoperability.py
+      - name: Publish job summary
+        if: always()
+        run: |
+          if [ -f artifacts/jcs-interoperability/summary.md ]; then
+            cat artifacts/jcs-interoperability/summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+      - name: Upload canonical bytes and digest evidence
+        if: always() && hashFiles('artifacts/jcs-interoperability/cross-implementation-results.json') != ''
+        uses: actions/upload-artifact@v4
+        with:
+          name: pebc-jcs-interoperability-evidence
+          path: artifacts/jcs-interoperability/
+          if-no-files-found: error
+          retention-days: 90

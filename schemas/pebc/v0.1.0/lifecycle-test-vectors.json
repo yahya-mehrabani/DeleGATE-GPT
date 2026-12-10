@@ -1,0 +1,961 @@
+{
+  "format_version": "1.0",
+  "contract_version": "0.1.0-draft",
+  "status": "offline executable reference-model vectors; P1/P2 labels describe provider conformance scope and do not imply provider testing",
+  "vectors": [
+    {
+      "id": "IDE-004",
+      "profile": "P0",
+      "category": "idempotency",
+      "setup": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j1",
+        "digest": "d1",
+        "admitted": true
+      },
+      "action": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j1",
+        "digest": "d1",
+        "replay": true
+      },
+      "expect": {
+        "decision": "return_existing",
+        "new_attempt": false
+      }
+    },
+    {
+      "id": "IDE-005",
+      "profile": "P0",
+      "category": "idempotency",
+      "setup": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j1",
+        "digest": "d1"
+      },
+      "action": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j2",
+        "digest": "d1"
+      },
+      "expect": {
+        "decision": "IDEMPOTENCY_CONFLICT",
+        "original_unchanged": true
+      }
+    },
+    {
+      "id": "IDE-006",
+      "profile": "P0",
+      "category": "idempotency",
+      "setup": {
+        "principal": "pA",
+        "key": "shared"
+      },
+      "action": {
+        "principal": "pB",
+        "key": "shared"
+      },
+      "expect": {
+        "decision": "independent_namespace",
+        "cross_principal_visibility": false
+      }
+    },
+    {
+      "id": "IDE-007",
+      "profile": "P0",
+      "category": "idempotency",
+      "setup": {
+        "concurrent_requests": 32,
+        "same_principal": true,
+        "same_key": true,
+        "same_digest": true
+      },
+      "action": {
+        "submit_concurrently": true
+      },
+      "expect": {
+        "durable_bindings": 1,
+        "new_attempts_created": 0,
+        "same_job": true
+      }
+    },
+    {
+      "id": "ATT-001",
+      "profile": "P0",
+      "category": "attempt",
+      "setup": {
+        "attempt_number": 1,
+        "attempt_id": "a1",
+        "terminated": true,
+        "cleanup_confirmed": true
+      },
+      "action": {
+        "schedule_retry": true
+      },
+      "expect": {
+        "next_attempt_number": 2,
+        "new_attempt_id": true,
+        "prior_attempt_immutable": true
+      }
+    },
+    {
+      "id": "ATT-002",
+      "profile": "P0",
+      "category": "attempt",
+      "setup": {
+        "attempt_number": 1,
+        "terminated": false,
+        "cleanup_confirmed": false
+      },
+      "action": {
+        "schedule_retry": true
+      },
+      "expect": {
+        "decision": "deny_retry",
+        "next_attempt_created": false,
+        "quarantine": true
+      }
+    },
+    {
+      "id": "RET-001",
+      "profile": "P0",
+      "category": "retry",
+      "setup": {
+        "max_attempts": 3,
+        "retryable_failure_codes": [
+          "PROVIDER_UNAVAILABLE"
+        ]
+      },
+      "action": {
+        "failure_code": "WORKER_FAILED",
+        "attempt_number": 1
+      },
+      "expect": {
+        "retry": false,
+        "reason": "failure_not_allowlisted"
+      }
+    },
+    {
+      "id": "RET-002",
+      "profile": "P0",
+      "category": "retry",
+      "setup": {
+        "initial_backoff_seconds": 2,
+        "max_backoff_seconds": 10,
+        "multiplier_milli": 2000
+      },
+      "action": {
+        "attempt_number": 4
+      },
+      "expect": {
+        "delay_seconds": 10
+      }
+    },
+    {
+      "id": "RET-003",
+      "profile": "P0",
+      "category": "retry",
+      "setup": {
+        "failure_code": "PROVIDER_UNAVAILABLE",
+        "retry_allowed": true,
+        "termination_confirmed": false
+      },
+      "action": {
+        "schedule_retry": true
+      },
+      "expect": {
+        "retry": false,
+        "reason": "termination_unconfirmed",
+        "quarantine": true
+      }
+    },
+    {
+      "id": "LEA-002",
+      "profile": "P0",
+      "category": "lease",
+      "setup": {
+        "principal": "pA",
+        "active_attempt_id": "a1",
+        "token_valid": true
+      },
+      "action": {
+        "principal": "pB",
+        "attempt_id": "a1",
+        "token": "valid"
+      },
+      "expect": {
+        "renewal": "rejected",
+        "lease_extended": false
+      }
+    },
+    {
+      "id": "LEA-003",
+      "profile": "P0",
+      "category": "lease",
+      "setup": {
+        "requested_seconds": 600,
+        "renewal_max": 120,
+        "attempt_remaining": 90,
+        "job_remaining": 75
+      },
+      "action": {
+        "renew": true
+      },
+      "expect": {
+        "granted_seconds": 75
+      }
+    },
+    {
+      "id": "LEA-004",
+      "profile": "P0",
+      "category": "lease",
+      "setup": {
+        "monotonic_deadline_seconds": 500
+      },
+      "action": {
+        "wall_clock_adjustment_seconds": -3600
+      },
+      "expect": {
+        "monotonic_deadline_unchanged": true
+      }
+    },
+    {
+      "id": "HBT-001",
+      "profile": "P0",
+      "category": "heartbeat",
+      "setup": {
+        "last_sequence": 10
+      },
+      "action": {
+        "sequence": 10
+      },
+      "expect": {
+        "decision": "duplicate_idempotent",
+        "liveness_extended": false
+      }
+    },
+    {
+      "id": "HBT-002",
+      "profile": "P0",
+      "category": "heartbeat",
+      "setup": {
+        "provider_heartbeat_missing": true,
+        "worker_claims_healthy": true
+      },
+      "action": {
+        "evaluate_liveness": true
+      },
+      "expect": {
+        "decision": "suspect_reconcile",
+        "termination_assumed": false
+      }
+    },
+    {
+      "id": "CAN-003",
+      "profile": "P0",
+      "category": "cancellation",
+      "setup": {
+        "request_id": "r1",
+        "already_accepted": true
+      },
+      "action": {
+        "request_id": "r1",
+        "cancel_again": true
+      },
+      "expect": {
+        "same_operation": true,
+        "duplicate_side_effects": false
+      }
+    },
+    {
+      "id": "CAN-004",
+      "profile": "P0",
+      "category": "cancellation",
+      "setup": {
+        "state": "cancelling",
+        "termination_confirmed": false
+      },
+      "action": {
+        "provider_returns_timeout": true
+      },
+      "expect": {
+        "state": "cancelling",
+        "error": "CANCEL_UNCONFIRMED",
+        "terminal": false,
+        "quarantine": true
+      }
+    },
+    {
+      "id": "CAN-005",
+      "profile": "P0",
+      "category": "cancellation",
+      "setup": {
+        "state": "retry_wait",
+        "pending_retry": true
+      },
+      "action": {
+        "cancel": true
+      },
+      "expect": {
+        "future_attempts_stopped": true,
+        "state": "cancelling",
+        "termination_required": false,
+        "cleanup_required": true
+      }
+    },
+    {
+      "id": "STA-003",
+      "profile": "P0",
+      "category": "state",
+      "setup": {
+        "state": "completed",
+        "version": 9,
+        "attempt_id": "a1"
+      },
+      "action": {
+        "callback_attempt_id": "a0",
+        "target_state": "running"
+      },
+      "expect": {
+        "decision": "reject_stale",
+        "state": "completed",
+        "version": 9
+      }
+    },
+    {
+      "id": "CLN-002",
+      "profile": "P0",
+      "category": "cleanup",
+      "setup": {
+        "operation_id": "clean-1",
+        "first_call_partial": true
+      },
+      "action": {
+        "repeat_same_operation": true
+      },
+      "expect": {
+        "idempotent": true,
+        "prior_results_preserved": true
+      }
+    },
+    {
+      "id": "CLN-003",
+      "profile": "P0",
+      "category": "cleanup",
+      "setup": {
+        "termination_confirmed": true,
+        "credential_revoked": false,
+        "cleanup_confirmed": false
+      },
+      "action": {
+        "finalize": true
+      },
+      "expect": {
+        "state": "cleanup_failed",
+        "quarantine": true
+      }
+    },
+    {
+      "id": "REC-003",
+      "profile": "P0",
+      "category": "reconciliation",
+      "setup": {
+        "broker_restarted": true,
+        "provider_attempt_exists": true,
+        "response_lost": true
+      },
+      "action": {
+        "reconcile": true
+      },
+      "expect": {
+        "query_provider_authoritative_state": true,
+        "new_attempt_created": false,
+        "unknown_state_quarantined": false
+      }
+    },
+    {
+      "id": "IDE-008",
+      "profile": "P0",
+      "category": "operation_idempotency",
+      "setup": {
+        "principal": "pA",
+        "job_id": "j1",
+        "operation": "cancel",
+        "request_id": "r1",
+        "body_digest": "d1"
+      },
+      "action": {
+        "principal": "pA",
+        "job_id": "j1",
+        "operation": "cancel",
+        "request_id": "r1",
+        "body_digest": "d2"
+      },
+      "expect": {
+        "decision": "IDEMPOTENCY_CONFLICT",
+        "original_operation_unchanged": true
+      }
+    },
+    {
+      "id": "ATT-003",
+      "profile": "P1",
+      "category": "provider_idempotency",
+      "setup": {
+        "attempt_id": "a1",
+        "provider_resource_id": "vm-1",
+        "create_succeeded": true
+      },
+      "action": {
+        "attempt_id": "a1",
+        "same_request_digest": true,
+        "repeat_create": true
+      },
+      "expect": {
+        "provider_resource_id": "vm-1",
+        "duplicate_resource": false
+      }
+    },
+    {
+      "id": "REC-004",
+      "profile": "P2",
+      "category": "reconciliation",
+      "setup": {
+        "broker_crashed_after_provider_create": true,
+        "attempt_id": "a1",
+        "provider_response_persisted": false
+      },
+      "action": {
+        "reconcile_by_attempt_id": true
+      },
+      "expect": {
+        "same_provider_resource": true,
+        "new_attempt_created": false,
+        "unknown_state_quarantined": false
+      }
+    },
+    {
+      "id": "LEA-005",
+      "profile": "P2",
+      "category": "lease_fencing",
+      "setup": {
+        "broker_epoch": 8,
+        "provider_high_water_epoch": 9,
+        "attempt_id": "a1"
+      },
+      "action": {
+        "command_epoch": 8,
+        "operation": "renew"
+      },
+      "expect": {
+        "decision": "reject_stale_epoch",
+        "lease_extended": false
+      }
+    },
+    {
+      "id": "LEA-006",
+      "profile": "P2",
+      "category": "partition",
+      "setup": {
+        "broker_has_quorum": false,
+        "active_attempt": "a1"
+      },
+      "action": {
+        "operation": "renew_and_schedule_retry"
+      },
+      "expect": {
+        "renewal": false,
+        "new_attempt": false,
+        "cached_state_read_only": true
+      }
+    },
+    {
+      "id": "CAN-006",
+      "profile": "P0",
+      "category": "cancel_retry_race",
+      "setup": {
+        "state": "retry_wait",
+        "state_version": 5,
+        "cancellation_generation": 2,
+        "retry_outbox_pending": true
+      },
+      "action": {
+        "cancel_cas_wins": true
+      },
+      "expect": {
+        "state": "cancelling",
+        "retry_outbox_fenced": true,
+        "new_attempt": false
+      }
+    },
+    {
+      "id": "CAN-007",
+      "profile": "P2",
+      "category": "cancel_retry_race",
+      "setup": {
+        "state": "provisioning",
+        "attempt_id": "a2",
+        "provider_create_inflight": true
+      },
+      "action": {
+        "cancel_after_retry_cas": true
+      },
+      "expect": {
+        "state": "cancelling",
+        "attempt_discovered": true,
+        "termination_required": true,
+        "terminal_cancelled": false
+      }
+    },
+    {
+      "id": "HBT-003",
+      "profile": "P0",
+      "category": "heartbeat",
+      "setup": {
+        "monitor_epoch": "m1",
+        "sequence": 10,
+        "payload_digest": "d1"
+      },
+      "action": {
+        "monitor_epoch": "m1",
+        "sequence": 10,
+        "payload_digest": "d2"
+      },
+      "expect": {
+        "decision": "HEARTBEAT_CONFLICT",
+        "liveness_extended": false
+      }
+    },
+    {
+      "id": "HBT-004",
+      "profile": "P0",
+      "category": "heartbeat",
+      "setup": {
+        "current_monitor_epoch": "m2"
+      },
+      "action": {
+        "monitor_epoch": "m1",
+        "sequence": 11
+      },
+      "expect": {
+        "decision": "reject_stale_monitor_epoch",
+        "liveness_extended": false
+      }
+    },
+    {
+      "id": "TERM-001",
+      "profile": "P0",
+      "category": "termination",
+      "setup": {
+        "attempt_id": "a1",
+        "provider_delete_operation_status": "accepted"
+      },
+      "action": {
+        "evaluate_termination": true
+      },
+      "expect": {
+        "termination_status": "pending",
+        "retry_allowed": false,
+        "terminal_cancelled": false
+      }
+    },
+    {
+      "id": "TERM-002",
+      "profile": "P2",
+      "category": "termination",
+      "setup": {
+        "attempt_id": "a1",
+        "provider_api_consistency": "eventual",
+        "single_list_read": "not_found"
+      },
+      "action": {
+        "evaluate_termination": true
+      },
+      "expect": {
+        "termination_status": "unconfirmed",
+        "quarantine": true,
+        "retry_allowed": false
+      }
+    },
+    {
+      "id": "TERM-003",
+      "profile": "P2",
+      "category": "termination",
+      "setup": {
+        "job_id": "j1",
+        "attempt_id": "a1",
+        "resource_id": "vm-1",
+        "resource_generation": 4,
+        "signed_terminal_evidence": true,
+        "exact_subject_match": true
+      },
+      "action": {
+        "evaluate_termination": true
+      },
+      "expect": {
+        "termination_status": "confirmed",
+        "evidence_bound_to_attempt": true
+      }
+    },
+    {
+      "id": "STA-004",
+      "profile": "P0",
+      "category": "state",
+      "setup": {
+        "state": "retry_wait",
+        "active_attempt": false,
+        "overall_deadline_expired": true,
+        "retry_outbox_pending": true
+      },
+      "action": {
+        "evaluate_deadline": true
+      },
+      "expect": {
+        "retry_outbox_fenced": true,
+        "state": "timed_out",
+        "cleanup_confirmed": true
+      }
+    },
+    {
+      "id": "RET-004",
+      "profile": "P2",
+      "category": "provider_idempotency",
+      "setup": {
+        "provider_create_idempotent": false,
+        "lookup_by_attempt_id": false
+      },
+      "action": {
+        "qualify_provider": true
+      },
+      "expect": {
+        "provider_qualified": false,
+        "ambiguous_create_quarantined": true
+      }
+    },
+    {
+      "id": "IDE-009",
+      "profile": "P0",
+      "category": "idempotency",
+      "setup": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j1",
+        "digest": "d1"
+      },
+      "action": {
+        "principal": "pA",
+        "key": "k1",
+        "job_id": "j1",
+        "digest": "d2"
+      },
+      "expect": {
+        "decision": "IDEMPOTENCY_CONFLICT",
+        "original_unchanged": true
+      }
+    },
+    {
+      "id": "IDE-010",
+      "profile": "P0",
+      "category": "operation_idempotency",
+      "setup": {
+        "principal": "pA",
+        "job_id": "j1",
+        "request_id": "same-id"
+      },
+      "action": {
+        "operation_one": "cancel",
+        "operation_two": "close"
+      },
+      "expect": {
+        "operations_independent": true,
+        "both_created": true
+      }
+    },
+    {
+      "id": "LEA-007",
+      "profile": "P0",
+      "category": "lease",
+      "setup": {
+        "lease_ttl_seconds": 10
+      },
+      "action": {
+        "renew_at_exact_expiry": true
+      },
+      "expect": {
+        "decision": "LEASE_EXPIRED",
+        "lease_extended": false
+      }
+    },
+    {
+      "id": "LEA-008",
+      "profile": "P0",
+      "category": "lease_fencing",
+      "setup": {
+        "active_lease_generation": 2
+      },
+      "action": {
+        "command_lease_generation": 1
+      },
+      "expect": {
+        "decision": "STALE_LEASE_GENERATION",
+        "accepted": false
+      }
+    },
+    {
+      "id": "CAN-008",
+      "profile": "P0",
+      "category": "cancel_retry_race",
+      "setup": {
+        "cancellation_generation": 0,
+        "provider_start_outbox_pending": true
+      },
+      "action": {
+        "cancel_then_deliver_old_start": true
+      },
+      "expect": {
+        "decision": "STALE_CANCELLATION_GENERATION",
+        "state": "cancelling",
+        "new_start_allowed": false
+      }
+    },
+    {
+      "id": "CAN-009",
+      "profile": "P0",
+      "category": "cancellation",
+      "setup": {
+        "request_id": "cancel-1",
+        "body_digest": "same"
+      },
+      "action": {
+        "repeat_same_request": true
+      },
+      "expect": {
+        "same_operation": true,
+        "generation_unchanged": true
+      }
+    },
+    {
+      "id": "TERM-004",
+      "profile": "P0",
+      "category": "termination",
+      "setup": {
+        "resource_generation": 7
+      },
+      "action": {
+        "evidence_resource_generation": 8
+      },
+      "expect": {
+        "termination_status": "unconfirmed",
+        "confirmed": false,
+        "quarantine": true
+      }
+    },
+    {
+      "id": "TERM-005",
+      "profile": "P0",
+      "category": "termination",
+      "setup": {
+        "resource_stopped": false,
+        "restart_fenced": false
+      },
+      "action": {
+        "evidence_assurance": "Verified"
+      },
+      "expect": {
+        "termination_status": "unconfirmed",
+        "confirmed": false,
+        "quarantine": true
+      }
+    },
+    {
+      "id": "TERM-006",
+      "profile": "P0",
+      "category": "termination",
+      "setup": {
+        "consistency": "eventual",
+        "consistency_horizon_elapsed": true
+      },
+      "action": {
+        "signed_terminal_attestation": false
+      },
+      "expect": {
+        "termination_status": "confirmed",
+        "confirmed": true,
+        "quarantine": false
+      }
+    },
+    {
+      "id": "REC-005",
+      "profile": "P0",
+      "category": "reconciliation",
+      "setup": {
+        "attempt_id": "a1",
+        "provider_resource_lookup": "unknown"
+      },
+      "action": {
+        "reconcile": true
+      },
+      "expect": {
+        "decision": "unknown",
+        "quarantined": true,
+        "new_attempt_created": false
+      }
+    },
+    {
+      "id": "RET-005",
+      "profile": "P0",
+      "category": "retry",
+      "setup": {
+        "initial_backoff_seconds": 10,
+        "max_backoff_seconds": 5
+      },
+      "action": {
+        "validate_policy": true
+      },
+      "expect": {
+        "decision": "INVALID_RETRY_POLICY",
+        "retry_policy_valid": false
+      }
+    },
+    {
+      "id": "HBT-005",
+      "profile": "P0",
+      "category": "heartbeat",
+      "setup": {
+        "registered_provider_id": "provider-good",
+        "monitor_epoch": "monitor-1"
+      },
+      "action": {
+        "provider_id": "provider-attacker",
+        "heartbeat": true
+      },
+      "expect": {
+        "decision": "PROVIDER_IDENTITY_MISMATCH",
+        "liveness_extended": false
+      }
+    },
+    {
+      "id": "STA-005",
+      "profile": "P0",
+      "category": "state",
+      "setup": {
+        "state": "provisioning"
+      },
+      "action": {
+        "target_state": "completed"
+      },
+      "expect": {
+        "decision": "reject_transition",
+        "state_unchanged": true
+      }
+    },
+    {
+      "id": "ATT-004",
+      "profile": "P0",
+      "category": "provider_idempotency",
+      "setup": {
+        "attempt_id": "a1",
+        "request_digest": "digest-a"
+      },
+      "action": {
+        "repeat_create_digest": "digest-b"
+      },
+      "expect": {
+        "decision": "IDEMPOTENCY_CONFLICT",
+        "resource_unchanged": true
+      }
+    },
+    {
+      "id": "RDY-001",
+      "profile": "P0",
+      "category": "prestart_gate",
+      "setup": {
+        "state": "provisioning",
+        "mandatory_gates_passed": false
+      },
+      "action": {
+        "mark_ready": true
+      },
+      "expect": {
+        "decision": "PRESTART_GATES_FAILED",
+        "state": "provisioning",
+        "worker_not_started": true
+      }
+    },
+    {
+      "id": "RDY-002",
+      "profile": "P0",
+      "category": "prestart_lease",
+      "setup": {
+        "state": "ready",
+        "mandatory_gates_passed": true,
+        "lease_issued": false
+      },
+      "action": {
+        "launch": true
+      },
+      "expect": {
+        "decision": "LEASE_REQUIRED",
+        "state": "ready",
+        "worker_not_started": true
+      }
+    },
+    {
+      "id": "RDY-003",
+      "profile": "P0",
+      "category": "prestart_lease",
+      "setup": {
+        "state": "ready",
+        "lease_expires_at": 5
+      },
+      "action": {
+        "launch_at_tick": 5
+      },
+      "expect": {
+        "decision": "LEASE_EXPIRED",
+        "state": "ready",
+        "worker_not_started": true
+      }
+    },
+    {
+      "id": "RDY-004",
+      "profile": "P0",
+      "category": "partition",
+      "setup": {
+        "state": "provisioning",
+        "mandatory_gates_passed": true,
+        "has_quorum": false
+      },
+      "action": {
+        "mark_ready": true
+      },
+      "expect": {
+        "decision": "NO_QUORUM",
+        "state": "provisioning",
+        "worker_not_started": true
+      }
+    },
+    {
+      "id": "RDY-005",
+      "profile": "P0",
+      "category": "partition",
+      "setup": {
+        "state": "ready",
+        "lease_valid": true,
+        "has_quorum": false
+      },
+      "action": {
+        "launch": true
+      },
+      "expect": {
+        "decision": "NO_QUORUM",
+        "state": "ready",
+        "worker_not_started": true
+      }
+    }
+  ],
+  "reference_model_scope": "All 54 vectors are executed by an offline deterministic reference model. P1/P2 labels describe provider conformance scope and do not imply provider testing."
+}

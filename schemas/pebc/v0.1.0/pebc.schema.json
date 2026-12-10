@@ -1,0 +1,1266 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://delegate.dev/schemas/pebc/v0.1.0/pebc.schema.json",
+  "title": "DeleGATE Provider-neutral Execution Broker Contract 0.1.0-draft",
+  "description": "Canonical wire/data model for PEBC draft. Validation is necessary but never sufficient for dispatch authorization.",
+  "oneOf": [
+    {
+      "$ref": "#/$defs/job_spec"
+    },
+    {
+      "$ref": "#/$defs/submit_request"
+    },
+    {
+      "$ref": "#/$defs/job_status"
+    },
+    {
+      "$ref": "#/$defs/cancel_request"
+    },
+    {
+      "$ref": "#/$defs/lease_renewal_request"
+    },
+    {
+      "$ref": "#/$defs/artifact_manifest"
+    },
+    {
+      "$ref": "#/$defs/capabilities_response"
+    },
+    {
+      "$ref": "#/$defs/evidence_record"
+    },
+    {
+      "$ref": "#/$defs/problem"
+    },
+    {
+      "$ref": "#/$defs/get_job_request"
+    },
+    {
+      "$ref": "#/$defs/collect_artifacts_request"
+    },
+    {
+      "$ref": "#/$defs/close_job_request"
+    },
+    {
+      "$ref": "#/$defs/heartbeat_request"
+    }
+  ],
+  "$defs": {
+    "digest": {
+      "type": "string",
+      "pattern": "^sha256:[a-f0-9]{64}$"
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "pattern": "Z$",
+      "description": "RFC 3339 UTC timestamp ending in Z; expiry/order/clock-skew are semantic checks."
+    },
+    "opaque_id": {
+      "type": "string",
+      "minLength": 16,
+      "maxLength": 128,
+      "pattern": "^[A-Za-z0-9][A-Za-z0-9._:-]*$"
+    },
+    "resource_limits": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "cpu_millicores",
+        "memory_bytes",
+        "pids",
+        "writable_bytes",
+        "artifact_bytes",
+        "wall_time_seconds"
+      ],
+      "properties": {
+        "cpu_millicores": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Milli-vCPU; 1000 = one vCPU."
+        },
+        "memory_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Bytes."
+        },
+        "pids": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Maximum process/thread count."
+        },
+        "writable_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Writable workspace/output bytes."
+        },
+        "artifact_bytes": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Aggregate artifact byte ceiling."
+        },
+        "wall_time_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Hard wall-clock maximum from broker-confirmed worker start."
+        },
+        "gpu_units": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Whole accelerator allocation units."
+        },
+        "egress_bytes": {
+          "type": "integer",
+          "minimum": 0,
+          "description": "Optional aggregate egress bytes."
+        },
+        "egress_bytes_per_second": {
+          "type": "integer",
+          "minimum": 1,
+          "description": "Optional bandwidth ceiling in bytes/second."
+        },
+        "cost_limit": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "amount_microunits",
+            "currency"
+          ],
+          "properties": {
+            "amount_microunits": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "currency": {
+              "type": "string",
+              "pattern": "^[A-Z]{3}$",
+              "description": "ISO 4217 alphabetic currency code."
+            }
+          }
+        }
+      }
+    },
+    "effect": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "capability",
+        "resource"
+      ],
+      "properties": {
+        "capability": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "resource": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "operations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 64
+          },
+          "uniqueItems": true,
+          "default": []
+        }
+      }
+    },
+    "network_policy": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "mode",
+        "rules"
+      ],
+      "properties": {
+        "mode": {
+          "enum": [
+            "deny_all",
+            "allow_list"
+          ]
+        },
+        "rules": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "destination",
+              "protocol",
+              "ports"
+            ],
+            "properties": {
+              "destination": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 253,
+                "description": "Exact lowercase IDNA2008 A-label hostname or one IP literal; no wildcard/CIDR. Runtime must bind DNS resolution to connection and block metadata/private/link-local destinations unless separately approved."
+              },
+              "protocol": {
+                "const": "tcp",
+                "description": "PEBC 0.1.0-draft baseline is TCP-only; UDP requires a separately versioned and reviewed contract extension."
+              },
+              "ports": {
+                "type": "array",
+                "minItems": 1,
+                "uniqueItems": true,
+                "items": {
+                  "type": "integer",
+                  "minimum": 1,
+                  "maximum": 65535
+                }
+              },
+              "application_protocol": {
+                "enum": [
+                  "http",
+                  "https"
+                ]
+              }
+            }
+          }
+        }
+      },
+      "allOf": [
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "deny_all"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rules": {
+                "maxItems": 0,
+                "type": "array"
+              }
+            }
+          }
+        },
+        {
+          "if": {
+            "properties": {
+              "mode": {
+                "const": "allow_list"
+              }
+            }
+          },
+          "then": {
+            "properties": {
+              "rules": {
+                "minItems": 1,
+                "type": "array"
+              }
+            }
+          }
+        }
+      ]
+    },
+    "credential_grant": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "grant_id",
+        "subject_job_id",
+        "audience",
+        "scope",
+        "expires_at",
+        "max_lifetime_seconds",
+        "revocation_ref"
+      ],
+      "properties": {
+        "grant_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "subject_job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "audience": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 253
+        },
+        "scope": {
+          "type": "array",
+          "minItems": 1,
+          "uniqueItems": true,
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          }
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "max_lifetime_seconds": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "max_uses": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "revocation_ref": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512,
+          "description": "Opaque revocation reference, not a secret."
+        }
+      }
+    },
+    "job_spec": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "schema_version",
+        "job_id",
+        "idempotency_key",
+        "task",
+        "worker_profile",
+        "workspace",
+        "effects",
+        "resources",
+        "network",
+        "credentials",
+        "artifacts",
+        "verification",
+        "policy",
+        "provenance",
+        "retry_policy"
+      ],
+      "properties": {
+        "schema_version": {
+          "const": "0.1.0-draft"
+        },
+        "job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "idempotency_key": {
+          "type": "string",
+          "minLength": 16,
+          "maxLength": 256
+        },
+        "task": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "objective",
+            "instructions",
+            "acceptance_criteria"
+          ],
+          "properties": {
+            "objective": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 4000
+            },
+            "instructions": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 20000
+            },
+            "expected_outputs": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512
+              },
+              "maxItems": 100
+            },
+            "acceptance_criteria": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 2000
+              },
+              "maxItems": 100
+            }
+          }
+        },
+        "worker_profile": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "family",
+            "version"
+          ],
+          "properties": {
+            "family": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "requirements": {
+              "type": "array",
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "uniqueItems": true
+            }
+          }
+        },
+        "workspace": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "snapshot_ref",
+            "digest"
+          ],
+          "properties": {
+            "snapshot_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 1024
+            },
+            "digest": {
+              "$ref": "#/$defs/digest"
+            },
+            "mount_mode": {
+              "enum": [
+                "read_only",
+                "read_only_with_output_area"
+              ]
+            }
+          }
+        },
+        "effects": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/effect"
+          },
+          "uniqueItems": true,
+          "default": []
+        },
+        "resources": {
+          "$ref": "#/$defs/resource_limits"
+        },
+        "network": {
+          "$ref": "#/$defs/network_policy"
+        },
+        "credentials": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/credential_grant"
+          },
+          "uniqueItems": true,
+          "default": []
+        },
+        "artifacts": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "allowed_paths",
+            "max_files",
+            "max_total_bytes",
+            "retention_seconds"
+          ],
+          "properties": {
+            "allowed_paths": {
+              "type": "array",
+              "minItems": 0,
+              "maxItems": 100,
+              "uniqueItems": true,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+              }
+            },
+            "max_files": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "max_total_bytes": {
+              "type": "integer",
+              "minimum": 0
+            },
+            "retention_seconds": {
+              "type": "integer",
+              "minimum": 0
+            }
+          }
+        },
+        "verification": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "required_checks",
+            "verifier_policy_ref"
+          ],
+          "properties": {
+            "required_checks": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "uniqueItems": true
+            },
+            "verifier_policy_ref": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 512
+            }
+          }
+        },
+        "policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "decision_id",
+            "policy_version",
+            "approval_scope",
+            "expires_at"
+          ],
+          "properties": {
+            "decision_id": {
+              "$ref": "#/$defs/opaque_id"
+            },
+            "policy_version": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 128
+            },
+            "approval_scope": {
+              "type": "array",
+              "minItems": 1,
+              "items": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "uniqueItems": true
+            },
+            "expires_at": {
+              "$ref": "#/$defs/timestamp"
+            }
+          }
+        },
+        "provenance": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "requester_id",
+            "created_at",
+            "correlation_id"
+          ],
+          "properties": {
+            "requester_id": {
+              "type": "string",
+              "minLength": 1,
+              "maxLength": 256
+            },
+            "created_at": {
+              "$ref": "#/$defs/timestamp"
+            },
+            "correlation_id": {
+              "$ref": "#/$defs/opaque_id"
+            }
+          }
+        },
+        "retry_policy": {
+          "type": "object",
+          "additionalProperties": false,
+          "required": [
+            "max_attempts",
+            "retryable_failure_codes",
+            "initial_backoff_seconds",
+            "max_backoff_seconds",
+            "backoff_multiplier_milli"
+          ],
+          "properties": {
+            "max_attempts": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 5
+            },
+            "retryable_failure_codes": {
+              "type": "array",
+              "uniqueItems": true,
+              "items": {
+                "enum": [
+                  "PROVIDER_UNAVAILABLE",
+                  "PROVISION_FAILED",
+                  "START_FAILED",
+                  "WORKER_FAILED",
+                  "DEADLINE_EXCEEDED"
+                ]
+              }
+            },
+            "initial_backoff_seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 3600
+            },
+            "max_backoff_seconds": {
+              "type": "integer",
+              "minimum": 0,
+              "maximum": 86400
+            },
+            "backoff_multiplier_milli": {
+              "type": "integer",
+              "minimum": 1000,
+              "maximum": 10000
+            }
+          },
+          "description": "Immutable retry policy. Semantic validation requires an empty retry list when max_attempts is 1 and initial_backoff_seconds <= max_backoff_seconds.",
+          "allOf": [
+            {
+              "if": {
+                "properties": {
+                  "max_attempts": {
+                    "const": 1
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "retryable_failure_codes": {
+                    "maxItems": 0,
+                    "type": "array"
+                  }
+                }
+              }
+            },
+            {
+              "if": {
+                "properties": {
+                  "max_attempts": {
+                    "minimum": 2,
+                    "type": "integer"
+                  }
+                }
+              },
+              "then": {
+                "properties": {
+                  "retryable_failure_codes": {
+                    "minItems": 1,
+                    "type": "array"
+                  }
+                }
+              }
+            }
+          ]
+        }
+      }
+    },
+    "submit_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "spec"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "submit_job"
+        },
+        "spec": {
+          "$ref": "#/$defs/job_spec"
+        }
+      }
+    },
+    "job_status": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "job_id",
+        "state",
+        "updated_at",
+        "spec_digest"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "job_status"
+        },
+        "job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "state": {
+          "enum": [
+            "accepted",
+            "provisioning",
+            "retry_wait",
+            "ready",
+            "running",
+            "cancelling",
+            "collecting",
+            "completed",
+            "rejected",
+            "failed",
+            "cancelled",
+            "timed_out",
+            "cleanup_failed"
+          ]
+        },
+        "updated_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "spec_digest": {
+          "$ref": "#/$defs/digest"
+        },
+        "provider_environment_id": {
+          "type": "string",
+          "maxLength": 256
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "lease_expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/opaque_id"
+          },
+          "uniqueItems": true
+        },
+        "error": {
+          "$ref": "#/$defs/problem"
+        },
+        "attempt_number": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "lease_generation": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "last_heartbeat_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "broker_epoch": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "termination_status": {
+          "enum": [
+            "not_requested",
+            "requested",
+            "pending",
+            "confirmed",
+            "unconfirmed"
+          ]
+        },
+        "termination_evidence_ids": {
+          "type": "array",
+          "uniqueItems": true,
+          "items": {
+            "$ref": "#/$defs/opaque_id"
+          }
+        },
+        "cleanup_status": {
+          "enum": [
+            "not_started",
+            "in_progress",
+            "confirmed",
+            "failed"
+          ]
+        }
+      }
+    },
+    "cancel_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "job_id",
+        "reason",
+        "request_id"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "cancel_job"
+        },
+        "job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "request_id": {
+          "$ref": "#/$defs/opaque_id"
+        }
+      }
+    },
+    "lease_renewal_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "job_id",
+        "attempt_id",
+        "lease_token",
+        "renewal_id",
+        "requested_duration_seconds"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "renew_lease"
+        },
+        "job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "lease_token": {
+          "type": "string",
+          "minLength": 32,
+          "maxLength": 512,
+          "writeOnly": true
+        },
+        "renewal_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "requested_duration_seconds": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 86400
+        }
+      }
+    },
+    "artifact_manifest": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "job_id",
+        "attempt_id",
+        "collected_at",
+        "artifacts"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "artifact_manifest"
+        },
+        "job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "collected_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "artifacts": {
+          "type": "array",
+          "maxItems": 1000,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "artifact_id",
+              "path",
+              "media_type",
+              "size_bytes",
+              "digest",
+              "collected_at"
+            ],
+            "properties": {
+              "artifact_id": {
+                "$ref": "#/$defs/opaque_id"
+              },
+              "path": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 512,
+                "pattern": "^(?!/)(?!.*(?:^|/)\\.\\.(?:/|$))(?!.*\\\\).+$"
+              },
+              "media_type": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "size_bytes": {
+                "type": "integer",
+                "minimum": 0
+              },
+              "digest": {
+                "$ref": "#/$defs/digest"
+              },
+              "collected_at": {
+                "$ref": "#/$defs/timestamp"
+              }
+            }
+          }
+        }
+      }
+    },
+    "capabilities_response": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "contract_versions",
+        "provider_id",
+        "adapter_version",
+        "capabilities",
+        "observed_at"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "capabilities"
+        },
+        "contract_versions": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "string"
+          },
+          "uniqueItems": true
+        },
+        "provider_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "adapter_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "capabilities": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "minLength": 1,
+            "maxLength": 128
+          },
+          "uniqueItems": true
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "evidence_ids": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/opaque_id"
+          },
+          "uniqueItems": true
+        }
+      }
+    },
+    "evidence_record": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "evidence_id",
+        "schema_version",
+        "evidence_type",
+        "subject",
+        "source",
+        "collected_at",
+        "expires_at",
+        "assurance",
+        "result",
+        "limitations",
+        "configuration_fingerprint",
+        "measurements"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "evidence_record"
+        },
+        "evidence_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "schema_version": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 32
+        },
+        "evidence_type": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "source": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 512
+        },
+        "collection_method": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "collected_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "expires_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "configuration_fingerprint": {
+          "$ref": "#/$defs/digest"
+        },
+        "assurance": {
+          "enum": [
+            "Declared",
+            "Observed",
+            "Inferred",
+            "Verified",
+            "Unknown",
+            "Contradicted"
+          ]
+        },
+        "result": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 4000
+        },
+        "limitations": {
+          "type": "array",
+          "items": {
+            "type": "string",
+            "maxLength": 1000
+          }
+        },
+        "signer": {
+          "type": "string",
+          "maxLength": 512
+        },
+        "measurements": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "additionalProperties": false,
+            "required": [
+              "component",
+              "digest"
+            ],
+            "properties": {
+              "component": {
+                "type": "string",
+                "minLength": 1,
+                "maxLength": 128
+              },
+              "digest": {
+                "$ref": "#/$defs/digest"
+              }
+            }
+          }
+        },
+        "failure_details": {
+          "type": "string",
+          "maxLength": 4000
+        }
+      }
+    },
+    "problem": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "code",
+        "retryable",
+        "correlation_id",
+        "summary"
+      ],
+      "properties": {
+        "code": {
+          "enum": [
+            "AUTHENTICATION_FAILED",
+            "AUTHORIZATION_DENIED",
+            "POLICY_REJECTED",
+            "INVALID_SPEC",
+            "UNSUPPORTED_SCHEMA",
+            "UNSUPPORTED_REQUIREMENT",
+            "CAPABILITY_UNKNOWN",
+            "EVIDENCE_MISSING",
+            "EVIDENCE_STALE",
+            "EVIDENCE_CONTRADICTED",
+            "QUOTA_EXCEEDED",
+            "PROVIDER_UNAVAILABLE",
+            "PROVISION_FAILED",
+            "START_FAILED",
+            "WORKER_FAILED",
+            "DEADLINE_EXCEEDED",
+            "CANCEL_UNCONFIRMED",
+            "ARTIFACT_REJECTED",
+            "COLLECTION_FAILED",
+            "CLEANUP_FAILED",
+            "INTERNAL_ERROR",
+            "IDEMPOTENCY_CONFLICT",
+            "INVALID_ARGUMENT",
+            "INVALID_STATE",
+            "ATTEMPT_ACTIVE",
+            "PREVIOUS_ATTEMPT_NOT_CLEAN",
+            "PRESTART_GATES_FAILED",
+            "PROVIDER_RESOURCE_UNKNOWN",
+            "PROVIDER_NOT_IDEMPOTENT",
+            "PROVIDER_IDENTITY_MISMATCH",
+            "NO_QUORUM",
+            "STALE_EPOCH",
+            "FUTURE_EPOCH",
+            "STALE_STATE_VERSION",
+            "STALE_LEASE_GENERATION",
+            "STALE_CANCELLATION_GENERATION",
+            "LEASE_EXPIRED",
+            "LEASE_REQUIRED",
+            "LEASE_LIMIT_REACHED",
+            "HEARTBEAT_CONFLICT",
+            "STALE_HEARTBEAT",
+            "STALE_MONITOR_EPOCH",
+            "RETRY_NOT_ELIGIBLE",
+            "TERMINAL_STATE",
+            "UNKNOWN_ATTEMPT"
+          ]
+        },
+        "retryable": {
+          "type": "boolean"
+        },
+        "correlation_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "summary": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        }
+      }
+    },
+    "get_job_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "job_id",
+        "request_id"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "get_job"
+        },
+        "job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "request_id": {
+          "$ref": "#/$defs/opaque_id"
+        }
+      }
+    },
+    "collect_artifacts_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "job_id",
+        "request_id"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "collect_artifacts"
+        },
+        "job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "request_id": {
+          "$ref": "#/$defs/opaque_id"
+        }
+      }
+    },
+    "close_job_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "job_id",
+        "reason",
+        "request_id"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "close_job"
+        },
+        "job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "reason": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 1000
+        },
+        "request_id": {
+          "$ref": "#/$defs/opaque_id"
+        }
+      }
+    },
+    "heartbeat_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "job_id",
+        "attempt_id",
+        "sequence",
+        "observed_at",
+        "health",
+        "provider_instance_id",
+        "monitor_epoch"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "heartbeat"
+        },
+        "job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "attempt_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "sequence": {
+          "type": "integer",
+          "minimum": 1
+        },
+        "observed_at": {
+          "$ref": "#/$defs/timestamp"
+        },
+        "health": {
+          "enum": [
+            "healthy",
+            "unhealthy",
+            "stopping"
+          ]
+        },
+        "provider_instance_id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 256
+        },
+        "monitor_epoch": {
+          "$ref": "#/$defs/opaque_id"
+        }
+      },
+      "description": "Authenticated provider-monitor message; worker-originated messages are not authoritative."
+    }
+  }
+}

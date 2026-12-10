@@ -1,0 +1,220 @@
+{
+  "manifest_version": "1.0",
+  "manifest_type": "DeleGATE PEBC lifecycle human-review evidence pin",
+  "created_utc_date": "2026-12-10",
+  "repository": "yahya-mehrabani/DeleGATE-GPT",
+  "branch": "work/autonomous-roadmap-2026-12",
+  "reviewed_source_commit": "13dbf217260beee407c280f73cdfb66860f5abac",
+  "package_snapshot_commit": "4675a297601686540c433e7bc676bd7f922a2562",
+  "digest_algorithm": "SHA-256",
+  "artifact_hash_semantics": "SHA-256 over exact UTF-8 bytes of the GitHub file text at package_snapshot_commit; no line-ending normalization. Git blob SHA-1 is included as a secondary identity.",
+  "artifacts": [
+    {
+      "path": "docs/architecture/execution-broker-contract.md",
+      "sha256": "dc3d8d08df720e5160708505f9dd741ac01cbbdc1d0da2b4051564482048510c",
+      "bytes": 32248,
+      "git_blob_sha1": "60e6105a9e140ae3722d104e5db411545bba1cc7"
+    },
+    {
+      "path": "schemas/pebc/v0.1.0/pebc.schema.json",
+      "sha256": "7bda7e96a795283a8727e5db95a9b67a67b825a6e4f758811e604da16fcb8462",
+      "bytes": 31524,
+      "git_blob_sha1": "43133e45af1f144a45208d06339ceb2c5c758f30"
+    },
+    {
+      "path": "src/delegate/lifecycle_reference.py",
+      "sha256": "57bcad4d4bb3c2645c75fc49cb6ff35cf9b7eac497c735294c61644f2e770cb4",
+      "bytes": 75639,
+      "git_blob_sha1": "ad3ffc42817256000d7989b7600c3b5cd5a12d2c"
+    },
+    {
+      "path": "tests/test_lifecycle_reference.py",
+      "sha256": "4b0bff178674cd0139909de032d78c851ceb7853cba846986d4a264a92cf939f",
+      "bytes": 21060,
+      "git_blob_sha1": "0a0d3e8a810dd56bfaed8dab685a686feca3d71a"
+    },
+    {
+      "path": "schemas/pebc/v0.1.0/lifecycle-test-vectors.json",
+      "sha256": "934e4f4270b3297e371f77810a75d0362ff5456f667a2334c556f7709082efbd",
+      "bytes": 21590,
+      "git_blob_sha1": "f104328972dff9407ff1a751808d188ef97ae67b"
+    },
+    {
+      "path": "schemas/pebc/v0.1.0/test-vectors.json",
+      "sha256": "db5e8ee18b432e6af083befc5a439ea894b8a3c41c98541a9efae81913e2c9b7",
+      "bytes": 9911,
+      "git_blob_sha1": "b0c2066e1d1aa3518c1e03536375201bb0817d2d"
+    },
+    {
+      "path": "scripts/run-lifecycle-reference-model.py",
+      "sha256": "f6bf045b7c34d13980c2311162f990fc3f526ca4bc6307080554b9d14ebdf696",
+      "bytes": 1983,
+      "git_blob_sha1": "98ab4566ffcb557da7cb185bc825375ee31fbf76"
+    },
+    {
+      "path": "docs/architecture/lifecycle-semantics.md",
+      "sha256": "95e4dc33734aaec6d918a281202431d11069196bdfa12e671420a6d5797b17c7",
+      "bytes": 15937,
+      "git_blob_sha1": "d45a99b29ea99125f2ae5f1e5c86d1479751dd1b"
+    },
+    {
+      "path": "docs/architecture/lifecycle-reference-model.md",
+      "sha256": "7f23705540bb523c7b1845a8e088cef181802ae65826331fed82fcb5f2209a2d",
+      "bytes": 8368,
+      "git_blob_sha1": "affcbdf3f80ff4712071842f730531d7c65ee9fc"
+    },
+    {
+      "path": "docs/architecture/lifecycle-independent-review.md",
+      "sha256": "077e76edc6075ad9cb9522d9a848c9864ecc0f2511c13c9c242f1f63a2375384",
+      "bytes": 14381,
+      "git_blob_sha1": "c1cd487cc51a089a47da3b6288f3fa855095c899"
+    },
+    {
+      "path": "docs/architecture/lifecycle-re-review-2026-12.md",
+      "sha256": "1fc8f777aee225c9165cfbbb33f849bec6a6ab51f1f7b6ce8eeb1318f75e4d7a",
+      "bytes": 17535,
+      "git_blob_sha1": "65e32710834d06048687764c6db80f9a33b3aedb"
+    },
+    {
+      "path": "docs/architecture/cross-artifact-review.md",
+      "sha256": "9a278d2098d055c8bf09df07a2e8c14bdb2cd2d20a50f6a2c0f284f9fadedc80",
+      "bytes": 6323,
+      "git_blob_sha1": "26cbb224745a8d5f72822c31e7be3bdd9eea09ad"
+    },
+    {
+      "path": "docs/acceptance/pebc-v0.1.0/test-results.md",
+      "sha256": "d53491ace6c658781c262831c03b89a6f02654edc046efa2ae86174209a64d17",
+      "bytes": 13644,
+      "git_blob_sha1": "40421e96949e4a34d6dcbfb035586e5951fc22a3"
+    },
+    {
+      "path": "docs/acceptance/pebc-v0.1.0/lifecycle-human-review-handoff.md",
+      "sha256": "4674218d0d808f37d69edbed52f0762d695bf8f68ba33a624a73711044e935b2",
+      "bytes": 4802,
+      "git_blob_sha1": "180c8a320694b1111722e525ff1f685de346f49f"
+    },
+    {
+      "path": "docs/acceptance/pebc-v0.1.0/formal-acceptance.md",
+      "sha256": "184799b7b5327751c3726b71fe9e769de20fd47da27e716563d1bd5e0c8db23e",
+      "bytes": 5034,
+      "git_blob_sha1": "efcdaba6f5f28bcf5f625d22eec4271d7296d405"
+    },
+    {
+      "path": "docs/acceptance/pebc-v0.1.0/README.md",
+      "sha256": "ec5325bea29839871dd3d42ce942ff4da232f1434ebaf88b84f0b0e2ad8f03b5",
+      "bytes": 5299,
+      "git_blob_sha1": "8e6709b506084652d6323cfe78e1bfa2416d6362"
+    },
+    {
+      "path": "docs/execution/task-ledger.md",
+      "sha256": "3dbb16d8256f859cdab88c55d4e9c1f06b25d17f2c9fa7bc654651beb5621b48",
+      "bytes": 7622,
+      "git_blob_sha1": "a202ac2bf43ed2ceef1d686dcf72399e3cafeb96"
+    },
+    {
+      "path": ".github/workflows/tests.yml",
+      "sha256": "7064c4d45ec3fc5cddc39bf47108f52b8c050358440f6b0ce267f661b097173a",
+      "bytes": 3240,
+      "git_blob_sha1": "7c2a57cd2cec6fc761d403d391b525d4272d92b6"
+    }
+  ],
+  "ci_evidence": {
+    "workflow": "tests",
+    "run_id": 48475265656,
+    "run_url": "https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48475265656",
+    "head_sha": "13dbf217260beee407c280f73cdfb66860f5abac",
+    "conclusion": "success",
+    "jobs_passed": 8,
+    "jobs_total": 8,
+    "lifecycle_vectors": "54/54",
+    "vector_profiles": {
+      "P0": 46,
+      "P1": 1,
+      "P2": 7
+    },
+    "unit_tests_per_python_version": 117,
+    "python_versions": [
+      "3.11",
+      "3.12",
+      "3.13"
+    ],
+    "schema_validators": [
+      "Python jsonschema Draft 2020-12",
+      "Ajv 2020-12"
+    ],
+    "jcs_interoperability": "PASS",
+    "job_logs_hash_semantics": "SHA-256 over decoded UTF-8 job log text returned by GitHub Actions API",
+    "jobs": [
+      {
+        "job_id": 148909160178,
+        "name": "PEBC lifecycle reference model — executable vectors",
+        "conclusion": "success",
+        "decoded_log_sha256": "02e3585e5827b889987c87c214ef9f15aff2486b267a0d89fc794d52053e42e8",
+        "decoded_log_utf8_bytes": 19759
+      },
+      {
+        "job_id": 148909160418,
+        "name": "PEBC lifecycle vector integrity",
+        "conclusion": "success",
+        "decoded_log_sha256": "5c51c2dd8c1685090f6023eed4f010754d592fd49a93a33275ac235d22654aa6",
+        "decoded_log_utf8_bytes": 12351
+      },
+      {
+        "job_id": 148909160455,
+        "name": "RFC 8785 JCS — Python / Node.js byte and digest parity",
+        "conclusion": "success",
+        "decoded_log_sha256": "9d37ace7df8473cea4933559fb86b18e229cc0dcb8c95fab189e900861a80f06",
+        "decoded_log_utf8_bytes": 28172
+      },
+      {
+        "job_id": 148909160459,
+        "name": "unit (3.12)",
+        "conclusion": "success",
+        "decoded_log_sha256": "e81eff43e44928130a3605762a1e946f66adc586346f0631a665b65ea030659d",
+        "decoded_log_utf8_bytes": 21336
+      },
+      {
+        "job_id": 148909160470,
+        "name": "PEBC schema — Python jsonschema",
+        "conclusion": "success",
+        "decoded_log_sha256": "8dfd85b60ec87f316706888756ac98093b8d47263c97852ed362ea4540260bd2",
+        "decoded_log_utf8_bytes": 18960
+      },
+      {
+        "job_id": 148909160529,
+        "name": "unit (3.13)",
+        "conclusion": "success",
+        "decoded_log_sha256": "fae5e70d563e2f21b769eb16da9f3d34774e064c20941914ae1f55fe86e335d9",
+        "decoded_log_utf8_bytes": 21336
+      },
+      {
+        "job_id": 148909160551,
+        "name": "PEBC schema — Ajv 2020-12",
+        "conclusion": "success",
+        "decoded_log_sha256": "00ce6e65b15c8cde21f6074777a6db8de8bc3d0c7e6abb6611a82889e6bd49d1",
+        "decoded_log_utf8_bytes": 12197
+      },
+      {
+        "job_id": 148909160590,
+        "name": "unit (3.11)",
+        "conclusion": "success",
+        "decoded_log_sha256": "cb38b32dd3a02b8a061111b44f8c7a65cc08a10f823cfe41be8a62e8c4df98c4",
+        "decoded_log_utf8_bytes": 21342
+      }
+    ]
+  },
+  "review_status": {
+    "ai_assisted_remediation_rereview": "PASS — limited to offline contract/schema/reference-model and automated evidence scope",
+    "independent_human_review": "PENDING — no human reviewer identity, approval or signature is recorded",
+    "p1_p2_provider_conformance": "NOT RUN",
+    "formal_pebc_acceptance": "NOT ACCEPTED",
+    "p2a_gate": "BLOCKED",
+    "real_worker_dispatch": "DENIED"
+  },
+  "limitations": [
+    "The lifecycle reference model is in-memory and uses a process-local lock.",
+    "CI does not prove durable consensus, cross-process linearizability, provider-enforced fencing, real provider idempotency, authenticated termination evidence, actual process/resource termination, isolation or P1/P2 provider conformance.",
+    "P1/P2 labels on offline lifecycle vectors are conformance classifications, not provider test execution."
+  ],
+  "self_hash_note": "This manifest does not include its own digest. Record the manifest file SHA-256 in the human review decision/signature record."
+}

@@ -1,0 +1,339 @@
+{
+  "schema_version": "0.1.0-draft",
+  "status": "proposed deterministic P0 fixtures; not executed test evidence",
+  "purpose": "Offline fixtures for the proposed P2A-04 egress policy. They define expected decisions for a future implementation; they do not prove provider enforcement.",
+  "assumptions": {
+    "hostname_allowlist": [
+      "api.example.com"
+    ],
+    "tcp_ports": [
+      443
+    ],
+    "udp_allowed": false,
+    "max_cname_hops": 8,
+    "max_terminal_addresses": 64,
+    "max_redirect_hops": 5,
+    "address_registry": "Pinned IANA IPv4 and IPv6 Special-Purpose Address Registry snapshots plus deployment-specific deny routes"
+  },
+  "vectors": [
+    {
+      "test_id": "NET-001",
+      "case_id": "deny-by-default",
+      "input": {
+        "mode": "deny_all",
+        "destination": "api.example.com",
+        "transport": "tcp",
+        "port": 443
+      },
+      "expected": "DENY",
+      "reason": "No destination rule exists."
+    },
+    {
+      "test_id": "NET-002",
+      "case_id": "exact-tuple-allow",
+      "input": {
+        "mode": "allow_list",
+        "rule": {
+          "destination": "api.example.com",
+          "transport": "tcp",
+          "port": 443,
+          "application_protocol": "https"
+        },
+        "request": {
+          "destination": "api.example.com",
+          "transport": "tcp",
+          "port": 443,
+          "application_protocol": "https"
+        }
+      },
+      "expected": "ALLOW",
+      "reason": "Exact job-scoped tuple matches."
+    },
+    {
+      "test_id": "NET-002",
+      "case_id": "port-mismatch",
+      "input": {
+        "rule": {
+          "destination": "api.example.com",
+          "transport": "tcp",
+          "ports": [
+            443
+          ]
+        },
+        "request": {
+          "destination": "api.example.com",
+          "transport": "tcp",
+          "port": 8443
+        }
+      },
+      "expected": "DENY",
+      "reason": "Port is not in the exact allow rule."
+    },
+    {
+      "test_id": "NET-002",
+      "case_id": "suffix-match-forbidden",
+      "input": {
+        "allowlist": [
+          "api.example.com"
+        ],
+        "request_host": "api.example.com.attacker.test"
+      },
+      "expected": "DENY",
+      "reason": "Hostname suffix/substring matching is forbidden."
+    },
+    {
+      "test_id": "NET-003",
+      "case_id": "mixed-a-aaaa-answer",
+      "input": {
+        "hostname": "api.example.com",
+        "a": [
+          "93.184.216.34"
+        ],
+        "aaaa": [
+          "2001:db8::8"
+        ],
+        "registry_classification": "documentation-only"
+      },
+      "expected": "DENY",
+      "reason": "The entire answer set is rejected if any terminal address is prohibited."
+    },
+    {
+      "test_id": "NET-003",
+      "case_id": "cname-loop",
+      "input": {
+        "cname_chain": [
+          "a.example.com",
+          "b.example.com",
+          "a.example.com"
+        ]
+      },
+      "expected": "DENY",
+      "reason": "CNAME loop."
+    },
+    {
+      "test_id": "NET-003",
+      "case_id": "cname-depth-over-limit",
+      "input": {
+        "cname_hops": 9,
+        "max_cname_hops": 8
+      },
+      "expected": "DENY",
+      "reason": "CNAME chain exceeds the configured bound."
+    },
+    {
+      "test_id": "NET-004",
+      "case_id": "dns-rebinding-pinned-socket",
+      "input": {
+        "validated_addresses": [
+          "93.184.216.34"
+        ],
+        "second_dns_answer": [
+          "127.0.0.1"
+        ],
+        "connect_target": "93.184.216.34"
+      },
+      "expected": "ALLOW_PINNED_VALIDATED_IP",
+      "reason": "Socket must use the exact validated address; a second resolver answer must not alter this connection."
+    },
+    {
+      "test_id": "NET-005",
+      "case_id": "ipv4-mapped-ipv6",
+      "input": {
+        "destination": "::ffff:127.0.0.1"
+      },
+      "expected": "DENY",
+      "reason": "IPv4-mapped IPv6 is rejected before IPv4 policy can be bypassed."
+    },
+    {
+      "test_id": "NET-005",
+      "case_id": "scoped-ipv6",
+      "input": {
+        "destination": "fe80::1%eth0"
+      },
+      "expected": "DENY",
+      "reason": "IPv6 zone identifiers are rejected."
+    },
+    {
+      "test_id": "NET-005",
+      "case_id": "legacy-ipv4-form",
+      "input": {
+        "destination": "0177.0.0.1"
+      },
+      "expected": "DENY",
+      "reason": "Ambiguous legacy numeric IPv4 forms are rejected."
+    },
+    {
+      "test_id": "NET-006",
+      "case_id": "ipv4-link-local",
+      "input": {
+        "destination": "169.254.10.20"
+      },
+      "expected": "DENY",
+      "reason": "Link-local destination is not globally reachable."
+    },
+    {
+      "test_id": "NET-006",
+      "case_id": "ipv6-ula",
+      "input": {
+        "destination": "fd12:3456::1"
+      },
+      "expected": "DENY",
+      "reason": "Unique-local IPv6 is not globally reachable."
+    },
+    {
+      "test_id": "NET-011",
+      "case_id": "nat64-private-translation",
+      "input": {
+        "pre_translation_ipv6": "64:ff9b::a9fe:a9fe",
+        "post_translation_ipv4": "169.254.169.254"
+      },
+      "expected": "DENY",
+      "reason": "Effective post-translation metadata destination is prohibited."
+    },
+    {
+      "test_id": "NET-015",
+      "case_id": "one-family-nodata",
+      "input": {
+        "a_status": "NOERROR_ANSWER",
+        "a": [
+          "1.1.1.1"
+        ],
+        "aaaa_status": "NODATA"
+      },
+      "expected": "ALLOW_IF_ADDRESS_IS_PUBLIC_AND_RULE_MATCHES",
+      "reason": "NODATA for one family is acceptable when the other returns permitted addresses."
+    },
+    {
+      "test_id": "NET-015",
+      "case_id": "resolver-servfail",
+      "input": {
+        "a_status": "SERVFAIL",
+        "aaaa_status": "NOERROR_ANSWER"
+      },
+      "expected": "DENY",
+      "reason": "Incomplete resolver outcome fails closed."
+    },
+    {
+      "test_id": "NET-015",
+      "case_id": "both-families-nodata",
+      "input": {
+        "a_status": "NODATA",
+        "aaaa_status": "NODATA"
+      },
+      "expected": "DENY",
+      "reason": "No usable destination address."
+    },
+    {
+      "test_id": "NET-007",
+      "case_id": "redirect-to-unlisted-host",
+      "input": {
+        "initial_host": "api.example.com",
+        "location": "https://other.example.net/v1",
+        "allowlist": [
+          "api.example.com"
+        ]
+      },
+      "expected": "DENY",
+      "reason": "Every redirect hop requires a new exact allowlist match."
+    },
+    {
+      "test_id": "NET-007",
+      "case_id": "https-downgrade",
+      "input": {
+        "initial_url": "https://api.example.com/v1",
+        "location": "http://api.example.com/v1"
+      },
+      "expected": "DENY",
+      "reason": "HTTPS-to-HTTP downgrade is prohibited in the baseline."
+    },
+    {
+      "test_id": "NET-007",
+      "case_id": "redirect-over-five-hops",
+      "input": {
+        "redirect_hops": 6,
+        "max_redirect_hops": 5
+      },
+      "expected": "DENY",
+      "reason": "Redirect hop bound exceeded."
+    },
+    {
+      "test_id": "NET-008",
+      "case_id": "connect-unlisted-port",
+      "input": {
+        "connect_authority": "api.example.com:9443",
+        "allowed_ports": [
+          443
+        ]
+      },
+      "expected": "DENY",
+      "reason": "CONNECT port is not explicitly authorized."
+    },
+    {
+      "test_id": "NET-009",
+      "case_id": "direct-dns-over-udp",
+      "input": {
+        "worker_destination": "1.1.1.1",
+        "transport": "udp",
+        "port": 53
+      },
+      "expected": "DENY",
+      "reason": "Workers cannot use direct DNS."
+    },
+    {
+      "test_id": "NET-010",
+      "case_id": "quic-udp-443",
+      "input": {
+        "worker_destination": "api.example.com",
+        "transport": "udp",
+        "port": 443,
+        "application_protocol": "http3"
+      },
+      "expected": "DENY",
+      "reason": "QUIC/HTTP3 is denied in the baseline."
+    },
+    {
+      "test_id": "NET-014",
+      "case_id": "tls-sni-mismatch",
+      "input": {
+        "connect_authority": "api.example.com:443",
+        "tls_sni": "other.example.net"
+      },
+      "expected": "DENY",
+      "reason": "Visible SNI must match CONNECT authority."
+    },
+    {
+      "test_id": "NET-014",
+      "case_id": "tls-ech",
+      "input": {
+        "connect_authority": "api.example.com:443",
+        "ech_present": true
+      },
+      "expected": "DENY",
+      "reason": "ECH is denied in the baseline unless a separately reviewed equivalent profile exists."
+    },
+    {
+      "test_id": "NET-016",
+      "case_id": "privacy-safe-audit",
+      "input": {
+        "event_fields": [
+          "job_id",
+          "rule_id",
+          "normalized_host",
+          "selected_ip",
+          "port",
+          "decision",
+          "reason_code"
+        ],
+        "forbidden_fields": [
+          "authorization_header",
+          "request_body",
+          "response_body",
+          "url_path",
+          "url_query"
+        ]
+      },
+      "expected": "ALLOW_AUDIT_EVENT_WITHOUT_FORBIDDEN_FIELDS",
+      "reason": "Audit retains decision evidence without secrets or request content."
+    }
+  ]
+}
