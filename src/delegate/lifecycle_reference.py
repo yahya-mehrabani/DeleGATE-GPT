@@ -657,14 +657,23 @@ class LifecycleReferenceModel:
             self._renewal_operations[op_key] = (body_digest, result)
             return OperationResult("renewed", result, False)
 
-    def register_monitor(self, provider_id: str, attempt_id: str, monitor_epoch: str) -> None:
+    def issue_monitor_epoch(self, provider_id: str, attempt_id: str, monitor_epoch: str) -> None:
+        """Trusted broker control-plane action; workers cannot mint monitor epochs."""
         self._require_text("provider_id", provider_id)
         self._require_text("monitor_epoch", monitor_epoch)
         with self._lock:
-            _, attempt = self._find_attempt(attempt_id)
+            if not self.has_quorum:
+                raise LifecycleError("NO_QUORUM", "monitor epoch issuance is unavailable without quorum")
+            job, attempt = self._find_attempt(attempt_id)
+            if job.active_attempt_id != attempt_id:
+                raise LifecycleError("STALE_ATTEMPT", "monitor epoch can only be issued for the active attempt")
             if attempt.provider_id is None or attempt.provider_id != provider_id:
                 raise LifecycleError("PROVIDER_IDENTITY_MISMATCH", "monitor provider does not match the attempt provider")
             self._monitor_epochs[(provider_id, attempt_id)] = monitor_epoch
+
+    def register_monitor(self, provider_id: str, attempt_id: str, monitor_epoch: str) -> None:
+        """Compatibility alias for the broker-only epoch issuance operation."""
+        self.issue_monitor_epoch(provider_id, attempt_id, monitor_epoch)
 
     def heartbeat(
         self,
@@ -678,6 +687,8 @@ class LifecycleReferenceModel:
         received_at_tick: int,
     ) -> str:
         with self._lock:
+            if not self.has_quorum:
+                raise LifecycleError("NO_QUORUM", "heartbeat recording is unavailable without quorum")
             job = self.jobs[job_id]
             _, attempt = self._find_attempt(attempt_id)
             if attempt.provider_id is None or attempt.provider_id != provider_id:
