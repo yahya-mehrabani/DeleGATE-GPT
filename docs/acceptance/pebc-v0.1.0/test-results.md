@@ -147,8 +147,8 @@ The reference model is pure Python and in-memory. Its lock serializes operations
 
 ## P2A-05C lifecycle re-review remediation — SOFTWARE/SCHEMA CI PASS
 
-- Reviewed code baseline before docs-only handoff: `a555cfca7190f20692a7047b8d7eb8d2cf4ffd17`.
-- CI: [run 48474930088](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48474930088) — **8/8 jobs PASS**.
+- Reviewed code baseline before docs-only handoff: `13dbf217260beee407c280f73cdfb66860f5abac`.
+- CI: [run 48475265656](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48474930088) — **8/8 jobs PASS**.
 - Lifecycle reference model: **54/54 vectors PASS** (P0=46, P1=1, P2=7; P1/P2 labels do not imply provider testing).
 - Unit tests: **117 passed** on Python 3.11, **117 passed** on Python 3.12, **117 passed** on Python 3.13.
 - Schema: Python jsonschema PASS; Ajv 2020-12 PASS. The schema vector set now includes explicit collection-request and TCP-only/UDP-negative cases.
