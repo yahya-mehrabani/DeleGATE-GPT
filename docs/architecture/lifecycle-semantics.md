@@ -126,3 +126,18 @@ The model refuses readiness or launch without quorum. Lease authority is an inje
 P2A-05B **passes at the offline reference-model level**. This does not mark P2A-05 formally passed. The reference model is in-memory and uses a process-local lock. It does not prove a distributed store is linearizable, an outbox survives crashes, provider fencing is enforced, provider idempotency exists, termination evidence is cryptographically authentic, or a real process/resource has stopped.
 
 The P1/P2 labels on seven vectors preserve provider-conformance classification; executing them against the offline model is not P1/P2 provider testing. Independent human re-review and provider-specific failure-injection remain required.
+
+
+## P2A-05C adversarial re-review remediation
+
+The 2026-12-10 re-review findings RVR-001..RVR-007 were remediated in the reference model, regression suite, Contract and Schema:
+
+- Terminal cancellation checks terminal state before recording an accepted idempotency outcome; rejected cancellation replay remains a rejection.
+- Finalization is guarded by target-specific source states and validates the exact latest attempt; `completed` requires collecting state, attempt-bound termination, credential revocation, cleanup, finalized artifacts and independent verification.
+- Provider create and start both pass through provider fencing checks. The model tracks provider high-water broker epochs and per-provider/per-job lease generations.
+- Termination evidence must match the persisted termination operation ID, provider configuration fingerprint and authorized source identity associated with the attempt.
+- Monitor registration and heartbeat receipt enforce the attempt's provider identity.
+- Lease renewal idempotency is scoped by principal, job, attempt and renewal ID.
+- Schema defines `collect_artifacts_request`, includes it in the message union and restricts v0.1.0-draft network transport to TCP. Future UDP support requires a reviewed, versioned extension.
+
+Regression evidence: 117 unit tests pass on Python 3.11/3.12/3.13; all 54 lifecycle vectors pass in the offline reference model; both Draft 2020-12 validators pass. This remains model/software evidence, not provider qualification or independent human approval.
