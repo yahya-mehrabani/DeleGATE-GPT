@@ -143,3 +143,28 @@ Principal-scoped idempotency, operation-body replay conflicts, concurrent duplic
 The reference model is pure Python and in-memory. Its lock serializes operations only inside one process; it does not prove durable database linearizability, a production transactional outbox, broker split-brain prevention, provider-side fencing, external provider idempotency, attestation authenticity or actual process/resource termination. No provider API, network endpoint, broker service, worker, container or VM was called or started. P1/P2 provider failure-injection remains **NOT RUN**.
 
 **Gate effect:** P2A-05B passes at the offline reference-model level. P2A-05 remains IN_PROGRESS pending independent human re-review and provider-specific P1/P2 tests. P2A-GATE remains BLOCKED.
+
+
+## P2A-05C lifecycle re-review remediation — SOFTWARE/SCHEMA CI PASS
+
+- Reviewed code baseline before docs-only handoff: `a555cfca7190f20692a7047b8d7eb8d2cf4ffd17`.
+- CI: [run 48474930088](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48474930088) — **8/8 jobs PASS**.
+- Lifecycle reference model: **54/54 vectors PASS** (P0=46, P1=1, P2=7; P1/P2 labels do not imply provider testing).
+- Unit tests: **117 passed** on Python 3.11, **117 passed** on Python 3.12, **117 passed** on Python 3.13.
+- Schema: Python jsonschema PASS; Ajv 2020-12 PASS. The schema vector set now includes explicit collection-request and TCP-only/UDP-negative cases.
+- JCS Python/Node canonical-byte and SHA-256 parity: PASS.
+- Lifecycle fixture integrity: PASS.
+
+### RVR remediation map
+
+| Finding | Implemented correction | Regression evidence |
+|---|---|---|
+| RVR-001 | Check terminal state before persisting a successful cancellation idempotency result | `test_terminal_cancel_rejection_is_stable_across_replay` |
+| RVR-002 | Restrict finalization by source state and exact attempt gates; completed requires artifacts and independent verification | `test_finalize_requires_legal_source_and_completed_verification_gates` |
+| RVR-003 | Provider create/start use fenced provider-mutation path; high-water epoch and lease-generation checks | `test_provider_create_and_start_enforce_epoch_and_lease_fencing` |
+| RVR-004 | Termination operation ID, source identity and configuration fingerprint must match attempt-bound expectations | `test_termination_evidence_must_match_operation_source_and_configuration` |
+| RVR-005 | Monitor registration and heartbeat must match attempt provider identity | `test_monitor_registration_and_heartbeat_are_bound_to_attempt_provider` |
+| RVR-006 | Renewal idempotency key includes attempt ID | `test_lease_renewal_idempotency_scope_includes_attempt_id` |
+| RVR-007 | Added collect_artifacts_request and TCP-only v0.1.0-draft schema rule | `COLLECT-VALID-001`, `COLLECT-INVALID-001`, `NETWORK-INVALID-UDP-001` schema vectors |
+
+**Limit:** this is AI-assisted code/schema review plus automated CI, not a separate human review. No broker/provider endpoint, container, VM, worker, network gateway or actual termination was exercised. P1/P2 provider conformance remains NOT RUN. P2A-05 remains IN_PROGRESS pending digest-pinned independent human review and provider testing.
