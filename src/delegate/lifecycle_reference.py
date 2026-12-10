@@ -743,7 +743,7 @@ class LifecycleReferenceModel:
             )
             valid = (
                 exact_subject
-                and attempt.termination_status == "pending"
+                and attempt.termination_status in {"pending", "unconfirmed"}
                 and attempt.termination_operation_id is not None
                 and evidence.operation_id == attempt.termination_operation_id
                 and attempt.provider_evidence_source_identity is not None
@@ -891,9 +891,7 @@ class LifecycleReferenceModel:
                     "termination_required": False, "cleanup_required": True,
                 }
             else:
-                termination_id = f"terminate:{attempt.attempt_id}:cancel:{request_id}"
-                if attempt.termination_operation_id is not None and attempt.termination_operation_id != termination_id:
-                    raise LifecycleError("IDEMPOTENCY_CONFLICT", "attempt already has a different termination operation")
+                termination_id = attempt.termination_operation_id or f"terminate:{attempt.attempt_id}:cancel:{request_id}"
                 attempt.termination_operation_id = termination_id
                 attempt.termination_status = "pending"
                 operation_result = {
