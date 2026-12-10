@@ -179,3 +179,36 @@ A separate human reviewer should, at minimum:
 6. Keep P1/P2 provider tests separate from this document review; they require a selected broker/provider, dedicated disposable non-production environment, synthetic data/credentials, cost limits, cleanup/revocation evidence, and explicit authorization.
 
 **No human approval is implied by this report or by green CI.**
+
+
+---
+
+## 7. Remediation verification — 2026-12-10
+
+This follow-up preserves the original **CONDITIONAL FAIL** as the result for the originally reviewed commit. The seven RVR findings have since been remediated at the offline model / schema / contract level:
+
+| Finding | Current correction | Regression evidence |
+|---|---|---|
+| RVR-001 | Terminal state is checked before a successful cancellation result is persisted; rejected replay remains rejected | `test_terminal_cancel_rejection_is_stable_across_replay` |
+| RVR-002 | Target-specific source-state guards and per-attempt finalization gates; completed requires artifacts and independent verification | `test_finalize_requires_legal_source_and_completed_verification_gates` |
+| RVR-003 | Create and start use fenced provider-mutation validation; epoch and provider/job lease-generation high-water marks are checked | `test_provider_create_and_start_enforce_epoch_and_lease_fencing` |
+| RVR-004 | Termination evidence matches the exact pending operation ID, provider source identity and configuration fingerprint | `test_termination_evidence_must_match_operation_source_and_configuration` |
+| RVR-005 | Monitor identity is provider/attempt-bound; monitor epoch issuance is an explicit quorum-backed broker action | `test_monitor_registration_and_heartbeat_are_bound_to_attempt_provider` |
+| RVR-006 | Renewal idempotency key includes authenticated principal, job, attempt and renewal ID | `test_lease_renewal_idempotency_scope_includes_attempt_id` |
+| RVR-007 | Schema exposes `collect_artifacts_request`; v0.1.0-draft baseline is TCP-only; public lifecycle error vocabulary is aligned | `COLLECT-VALID-001`, `COLLECT-INVALID-001`, `NETWORK-INVALID-UDP-001`, `PROBLEM-VALID-LIFECYCLE-001` |
+
+### Verified CI
+
+- Reviewed source commit: [`13dbf217260beee407c280f73cdfb66860f5abac`](https://github.com/yahya-mehrabani/DeleGATE-GPT/commit/13dbf217260beee407c280f73cdfb66860f5abac)
+- CI run: [48475265656](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48475265656)
+- Eight of eight workflow jobs: PASS.
+- Lifecycle reference model: 54/54 vectors PASS (P0=46, P1=1, P2=7).
+- Unit tests: 117 passed on each of Python 3.11, 3.12 and 3.13.
+- Python jsonschema and Ajv 2020-12: PASS.
+- RFC 8785 Python/Node canonical-byte and SHA-256 parity: PASS.
+
+### Re-review disposition
+
+**AI-assisted remediation re-review: PASS, limited to the inspected model/schema/contract and automated evidence.** The findings' stated correction criteria are covered by implementation and regression tests in the offline reference-model scope.
+
+**Independent Human Review: PENDING.** This report is not a human audit or approval signature. A separate reviewer must inspect the exact digest-pinned package and record their own outcome. P1/P2 provider conformance remains NOT RUN; P2A-05 and P2A-GATE remain open/blocked. No Python interface or real worker dispatch is authorized.
