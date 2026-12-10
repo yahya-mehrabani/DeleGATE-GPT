@@ -10,7 +10,7 @@
 |---|---|---|---|
 | XAR-01 | API had get_job/close_job but schema omitted requests | Added get_job_request and close_job_request to root union | Transport/auth envelope remains open |
 | XAR-02 | Credential grant lacked job binding, max lifetime and revocation reference | Made subject_job_id, max_lifetime_seconds and revocation_ref mandatory | Grant authenticity/delivery/revocation are semantic |
-| XAR-03 | HTTPS mixed transport and application protocol | TCP/UDP transport; optional HTTP/HTTPS application protocol; exact host/IP model documented | DNS rebinding/redirect/IP enforcement require runtime evidence |
+| XAR-03 | HTTPS mixed transport and application protocol | PEBC 0.1.0-draft Schema and Contract are TCP-only; HTTP/HTTPS remain TCP application protocols; exact host/IP model documented | DNS rebinding/redirect/IP enforcement require runtime evidence |
 | XAR-04 | Resource units ambiguous | Defined milli-vCPU, bytes, seconds, whole GPU units, bytes/s and ISO-currency microunits | Provider enforcement mapping still unproven |
 | XAR-05 | Timestamp timezone unclear | Draft requires RFC3339 UTC Z; added negative vector for offset | Expiry/order/clock skew are semantic |
 | XAR-06 | Evidence lacked mandatory fingerprint/measurements | Both fields now required | Trust roots/signatures/independent collection unresolved |
