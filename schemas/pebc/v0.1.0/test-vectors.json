@@ -345,6 +345,17 @@
           }
         ]
       }
+    },
+    {
+      "id": "PROBLEM-VALID-LIFECYCLE-001",
+      "target": "#/$defs/problem",
+      "expect": "valid",
+      "instance": {
+        "code": "NO_QUORUM",
+        "retryable": true,
+        "correlation_id": "corr:0123456789abcdef",
+        "summary": "Authoritative lifecycle mutations are unavailable without quorum"
+      }
     }
   ]
 }
