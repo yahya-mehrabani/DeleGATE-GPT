@@ -141,3 +141,10 @@ The 2026-12-10 re-review findings RVR-001..RVR-007 were remediated in the refere
 - Schema defines `collect_artifacts_request`, includes it in the message union and restricts v0.1.0-draft network transport to TCP. Future UDP support requires a reviewed, versioned extension.
 
 Regression evidence: 117 unit tests pass on Python 3.11/3.12/3.13; all 54 lifecycle vectors pass in the offline reference model; both Draft 2020-12 validators pass. This remains model/software evidence, not provider qualification or independent human approval.
+
+
+### Additional monitor and error-vocabulary closure
+
+Monitor epoch creation is broker control-plane state: the reference model exposes `issue_monitor_epoch`, requires quorum, and binds issuance to the active attempt's recorded provider. Heartbeat recording also fails closed without quorum and rejects a provider identity that does not match the attempt. The older `register_monitor` method is retained only as a compatibility alias to that broker-side issuance path.
+
+The Contract's public lifecycle problem-code vocabulary and Schema enum now include quorum, epoch, state-version, lease-generation, cancellation-generation, heartbeat replay, provider identity and terminal-state outcomes. Test-harness-only codes such as `UNKNOWN_VECTOR` are not public wire codes.
