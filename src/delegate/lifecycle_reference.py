@@ -1096,6 +1096,7 @@ def evaluate_lifecycle_vector(vector: Mapping[str, Any]) -> Mapping[str, Any]:
     if vector_id in {"HBT-001", "HBT-003", "HBT-004"}:
         job = admit()
         attempt = model.reserve_attempt(job.job_id)
+        model.provider_create(attempt.attempt_id, "digest", "provider", "resource", 1)
         epoch = setup.get("monitor_epoch", "m2")
         if vector_id == "HBT-004":
             model.register_monitor("provider", attempt.attempt_id, setup["current_monitor_epoch"])
