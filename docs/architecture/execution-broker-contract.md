@@ -253,8 +253,9 @@ Typed error categories:
 - `START_FAILED`, `WORKER_FAILED`, `DEADLINE_EXCEEDED`;
 - `CANCEL_UNCONFIRMED`, `ARTIFACT_REJECTED`, `COLLECTION_FAILED`;
 - `CLEANUP_FAILED`, `INTERNAL_ERROR`.
+- Lifecycle concurrency/fencing outcomes: `NO_QUORUM`, `STALE_EPOCH`, `FUTURE_EPOCH`, `STALE_STATE_VERSION`, `STALE_LEASE_GENERATION`, `STALE_CANCELLATION_GENERATION`, `LEASE_EXPIRED`, `LEASE_REQUIRED`, `LEASE_LIMIT_REACHED`, `HEARTBEAT_CONFLICT`, `STALE_HEARTBEAT`, `STALE_MONITOR_EPOCH`, `PROVIDER_IDENTITY_MISMATCH`, `TERMINAL_STATE`, `RETRY_NOT_ELIGIBLE`, and `UNKNOWN_ATTEMPT`.
 
-Errors expose a stable code, retryability, correlation ID and safe diagnostic summary. They MUST NOT disclose secrets, host paths, provider credentials or sensitive infrastructure details.
+Errors expose a stable code, retryability, correlation ID and safe diagnostic summary. The JSON Schema problem-code enum is the public wire vocabulary; implementation-only diagnostics (for example test-harness `UNKNOWN_VECTOR`) MUST NOT be serialized as public errors. They MUST NOT disclose secrets, host paths, provider credentials or sensitive infrastructure details.
 
 Retries follow §6.2 and never resolve ambiguous submit/termination outcomes. A timeout or transport failure must be reconciled via `get_job` before resubmission. Cleanup is attempted on every terminal path. If termination or cleanup cannot be confirmed, quarantine the environment, revoke credentials, raise an alert, record evidence, and fail closed for further dispatch according to policy.
 
