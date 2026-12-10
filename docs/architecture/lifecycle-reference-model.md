@@ -104,3 +104,12 @@ pytest
 8. Named risk owners, due dates, topology review and package-level digest-pinned approvals.
 
 **Decision:** P2A-05B passes at the offline reference-model level. P2A-05 remains IN_PROGRESS pending independent human re-review and P1/P2 provider evidence. P2A-GATE remains BLOCKED; Python Interface remains NOT STARTED; real dispatch remains DENIED; mock-only remains the sole permitted execution mode.
+
+
+## Re-review regression coverage (2026-12-10)
+
+Six additional unit-test groups cover RVR-001..RVR-006: stable terminal-cancel rejection replay, source-state/finalization gates, stale provider epoch and lease-generation rejection on create/start, exact termination operation/source/configuration binding, monitor-provider identity, and attempt-scoped lease-renewal idempotency. Schema vectors add valid/invalid artifact-collection request cases and a TCP-only UDP rejection case.
+
+Latest code CI at the time of this update: [run 48474930088](https://github.com/yahya-mehrabani/DeleGATE-GPT/actions/runs/48474930088), all eight jobs successful; 54/54 lifecycle vectors; 117 unit tests for each supported Python version; Python jsonschema and Ajv 2020-12 both successful.
+
+The model remains in-memory and does not qualify a distributed broker, provider, authenticated evidence source or runtime.
