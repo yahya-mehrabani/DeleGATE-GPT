@@ -35,6 +35,9 @@
       "$ref": "#/$defs/get_job_request"
     },
     {
+      "$ref": "#/$defs/collect_artifacts_request"
+    },
+    {
       "$ref": "#/$defs/close_job_request"
     },
     {
@@ -198,10 +201,8 @@
                 "description": "Exact lowercase IDNA2008 A-label hostname or one IP literal; no wildcard/CIDR. Runtime must bind DNS resolution to connection and block metadata/private/link-local destinations unless separately approved."
               },
               "protocol": {
-                "enum": [
-                  "tcp",
-                  "udp"
-                ]
+                "const": "tcp",
+                "description": "PEBC 0.1.0-draft baseline is TCP-only; UDP requires a separately versioned and reviewed contract extension."
               },
               "ports": {
                 "type": "array",
@@ -1135,6 +1136,26 @@
       "properties": {
         "message_type": {
           "const": "get_job"
+        },
+        "job_id": {
+          "$ref": "#/$defs/opaque_id"
+        },
+        "request_id": {
+          "$ref": "#/$defs/opaque_id"
+        }
+      }
+    },
+    "collect_artifacts_request": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": [
+        "message_type",
+        "job_id",
+        "request_id"
+      ],
+      "properties": {
+        "message_type": {
+          "const": "collect_artifacts"
         },
         "job_id": {
           "$ref": "#/$defs/opaque_id"
