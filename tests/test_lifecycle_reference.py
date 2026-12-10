@@ -389,6 +389,11 @@ def test_monitor_registration_and_heartbeat_are_bound_to_attempt_provider():
     assert wrong_registration.value.code == "PROVIDER_IDENTITY_MISMATCH"
 
     model.register_monitor("provider-A", attempt.attempt_id, "monitor-1")
+    model.set_quorum(False)
+    with pytest.raises(LifecycleError) as unavailable_epoch_issuance:
+        model.issue_monitor_epoch("provider-A", attempt.attempt_id, "monitor-2")
+    assert unavailable_epoch_issuance.value.code == "NO_QUORUM"
+    model.set_quorum(True)
     with pytest.raises(LifecycleError) as wrong_heartbeat:
         model.heartbeat(
             provider_id="provider-B", job_id=job.job_id, attempt_id=attempt.attempt_id,
