@@ -833,7 +833,7 @@
         "heartbeat": true
       },
       "expect": {
-        "decision": "STALE_MONITOR_EPOCH",
+        "decision": "PROVIDER_IDENTITY_MISMATCH",
         "liveness_extended": false
       }
     },
