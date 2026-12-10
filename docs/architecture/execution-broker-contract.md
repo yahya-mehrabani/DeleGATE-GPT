@@ -75,7 +75,7 @@ All six base limits are required for real dispatch. Missing, unlimited, silently
 
 ### 3.2 Effects and network
 
-Effects are explicit capabilities, not free-form shell permissions. Empty effects and deny-all egress are defaults. Allow-list destinations are exact lowercase IDNA2008 A-label hostnames or single canonical IP literals (no wildcard, suffix matching or CIDR); transport is TCP/UDP and ports are explicit. HTTP and HTTPS application protocols are TCP-only in the baseline. UDP rules are rejected by v0.1.0 admission unless a separately reviewed protocol profile and enforcing gateway capability are approved.
+Effects are explicit capabilities, not free-form shell permissions. Empty effects and deny-all egress are defaults. Allow-list destinations are exact lowercase IDNA2008 A-label hostnames or single canonical IP literals (no wildcard, suffix matching or CIDR); PEBC 0.1.0-draft permits TCP only and ports are explicit. HTTP and HTTPS application protocols are TCP-only. UDP, QUIC/HTTP/3 and other datagram transports are rejected by the v0.1.0-draft schema and admission path. Any future UDP support requires a separately versioned contract/schema revision, explicit policy approval, and an independently evidenced enforcing gateway profile.
 
 **Normative egress requirements:**
 
@@ -133,7 +133,7 @@ The following is a logical API, not a transport binding. HTTP, gRPC, message que
 | `cancel_job(job_id, reason, request_id)` | Request cancellation | Idempotent for (principal, job, operation, request ID); same body replays, changed body conflicts; acknowledge separately from termination |
 | `renew_lease(job_id, attempt_id, lease_token, renewal_id, requested_duration)` | Renew bounded attempt lease | Authenticated principal and active attempt must match; broker clamps duration; duplicate renewal ID returns original result |
 | `record_heartbeat(job_id, attempt_id, monitor_epoch, sequence, health)` | Record trusted provider heartbeat | Authenticated provider monitor only; monotonic sequence; worker self-report is not authoritative |
-| `collect_artifacts(job_id, request_id)` | Retrieve outputs | Principal-scoped; return immutable attempt-bound manifest and bounded content references after broker validation |
+| `collect_artifacts(job_id, request_id)` | Retrieve outputs | Principal-scoped; request_id is required and bound to the canonical request body; return immutable attempt-bound manifest and bounded content references after broker validation |
 | `close_job(job_id, reason, request_id)` | Finalize and release | Idempotent for (principal, job, operation, request ID); revoke grants, terminate environment and trigger cleanup |
 | `get_capabilities()` | Discover provider support | Return versioned, evidence-backed capability declarations, not marketing claims |
 
@@ -286,7 +286,7 @@ The contract uses explicit schema versions. Additive optional fields may be intr
 ## 13. Open decisions before implementation
 
 - Transport and authentication mechanism between control plane and broker.
-- Lease and heartbeat semantics under network partitions.
+- Concrete quorum-store, leader-election, provider-fencing implementation and monitor-identity lifecycle under network partitions. The normative fail-closed invariant is defined in §6.3; its production implementation profile remains open.
 - Minimum attestation assurance and trusted measurement roots.
 - Artifact scanning and patch-application boundary.
 - Credential delivery protocol and revocation guarantees.
